@@ -15,6 +15,7 @@
 #include <sdbusplus/asio/object_server.hpp>
 
 #include <flat_map>
+#include <map>
 #include <optional>
 #include <string>
 #include <unordered_set>
@@ -100,8 +101,8 @@ class EntityManager
     std::unique_ptr<sdbusplus::match> interfacesAddedMatch = nullptr;
     std::unique_ptr<sdbusplus::match> interfacesRemovedMatch = nullptr;
 
-    bool scannedPowerOff = false;
-    bool scannedPowerOn = false;
+    std::map<size_t, bool> scannedPowerOff;
+    std::map<size_t, bool> scannedPowerOn;
 
     bool propertiesChangedInProgress = false;
     boost::asio::steady_timer propertiesChangedTimer;

@@ -9,6 +9,7 @@
 #include "configuration.hpp"
 #include "dbus_interface.hpp"
 #include "log_device_inventory.hpp"
+#include "managed_host.hpp"
 #include "overlay.hpp"
 #include "perform_scan.hpp"
 #include "topology.hpp"
@@ -24,6 +25,7 @@
 #include <sdbusplus/asio/connection.hpp>
 #include <sdbusplus/asio/object_server.hpp>
 #include <xyz/openbmc_project/Association/Definitions/common.hpp>
+#include <xyz/openbmc_project/Inventory/Decorator/ManagedHost/common.hpp>
 #include <xyz/openbmc_project/Inventory/Item/Bmc/common.hpp>
 #include <xyz/openbmc_project/Inventory/Item/common.hpp>
 
@@ -468,18 +470,36 @@ static void pruneDevice(const nlohmann::json& systemConfiguration,
     logDeviceRemoved(name, device, cachedBaseline);
 }
 
+static size_t hostIndexForDevice(const std::string& name,
+                                 const EMConfig& device)
+{
+    const nlohmann::json::object_t config = device.toJsonObject();
+    return managed_host::getManagedHostIndex(name, &config);
+}
+
 void EntityManager::startRemovedTimer(boost::asio::steady_timer& timer)
 {
     if (systemConfiguration.empty() || lastConfig.empty())
     {
         return; // not ready yet
     }
-    if (scannedPowerOn)
-    {
-        return;
-    }
 
-    if (!powerStatus.isPowerOn() && scannedPowerOff)
+    bool needsScan = false;
+    for (const auto& [name, device] : lastConfig)
+    {
+        const size_t hostIndex = hostIndexForDevice(name, device);
+        if (scannedPowerOn[hostIndex])
+        {
+            continue;
+        }
+        if (!powerStatus.isPowerOn(hostIndex) && scannedPowerOff[hostIndex])
+        {
+            continue;
+        }
+        needsScan = true;
+        break;
+    }
+    if (!needsScan)
     {
         return;
     }
@@ -491,16 +511,20 @@ void EntityManager::startRemovedTimer(boost::asio::steady_timer& timer)
             return;
         }
 
-        bool powerOff = !powerStatus.isPowerOn();
         for (const auto& [name, device] : lastConfig)
         {
             pruneDevice(systemConfiguration, cachedBaseline, name, device);
         }
 
-        scannedPowerOff = true;
-        if (!powerOff)
+        for (const auto& [name, device] : lastConfig)
         {
-            scannedPowerOn = true;
+            const size_t hostIndex = hostIndexForDevice(name, device);
+            const bool powerOff = !powerStatus.isPowerOn(hostIndex);
+            scannedPowerOff[hostIndex] = true;
+            if (!powerOff)
+            {
+                scannedPowerOn[hostIndex] = true;
+            }
         }
     });
 }
