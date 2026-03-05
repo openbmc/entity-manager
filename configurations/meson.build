@@ -373,6 +373,7 @@ configs = [
     'nvidia/bluefield4_b4240v.json',
     'nvidia/bmc_p3809.json',
     'nvidia/cable_cartridge.json',
+    'nvidia/clover_cx9.json',
     'nvidia/cx7_mezzanine_module.json',
     'nvidia/cx8_mezzanine_module.json',
     'nvidia/cx8_pcie_module.json',
