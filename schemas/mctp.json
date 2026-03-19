@@ -37,6 +37,9 @@
                     },
                     "type": "array"
                 },
+                "PowerState": {
+                    "$ref": "legacy.json#/$defs/Types/PowerState"
+                },
                 "Type": {
                     "x-dbus-type": "string",
                     "type": "string",
@@ -81,6 +84,9 @@
                         "type": "object"
                     },
                     "type": "array"
+                },
+                "PowerState": {
+                    "$ref": "legacy.json#/$defs/Types/PowerState"
                 },
                 "Type": {
                     "x-dbus-type": "string",
