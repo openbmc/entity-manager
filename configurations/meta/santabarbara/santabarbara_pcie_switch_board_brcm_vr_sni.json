@@ -469,6 +469,12 @@
             "Address": "0x62",
             "Bus": "114",
             "Name": "SWB_PEX",
+            "PLDMSensors": [
+                {
+                    "Name": "TEMP_C",
+                    "SensorID": 1
+                }
+            ],
             "Type": "MCTPI2CTarget"
         },
         {

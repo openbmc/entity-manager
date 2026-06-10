@@ -485,12 +485,24 @@
             "Address": "0x62",
             "Bus": "114",
             "Name": "SWB_PEX0",
+            "PLDMSensors": [
+                {
+                    "Name": "TEMP_C",
+                    "SensorID": 1
+                }
+            ],
             "Type": "MCTPI2CTarget"
         },
         {
             "Address": "0x62",
             "Bus": "115",
             "Name": "SWB_PEX1",
+            "PLDMSensors": [
+                {
+                    "Name": "TEMP_C",
+                    "SensorID": 1
+                }
+            ],
             "Type": "MCTPI2CTarget"
         },
         {
