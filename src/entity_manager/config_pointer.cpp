@@ -172,3 +172,33 @@ bool ConfigPointer::write(const nlohmann::json& value,
         "ID", boardId);
     return false;
 }
+
+bool ConfigPointer::writeProperty(
+    const std::string& name, const nlohmann::json& value,
+    SystemConfiguration& systemConfiguration) const
+{
+    if (!exposesIndex || propertyName || arrayIndex || memberName)
+    {
+        return withName(name).write(value, systemConfiguration);
+    }
+
+    auto board = systemConfiguration.find(boardId);
+    if (board == systemConfiguration.end())
+    {
+        return false;
+    }
+    if (board->second.exposesRecords.size() <= *exposesIndex)
+    {
+        lg2::error("error: config ptr: invalid exposes index {INDEX}", "INDEX",
+                   *exposesIndex);
+        return false;
+    }
+    nlohmann::json::object_t& record =
+        board->second.exposesRecords[*exposesIndex];
+    if (record.empty())
+    {
+        return false;
+    }
+    record[name] = value;
+    return true;
+}
