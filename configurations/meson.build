@@ -386,6 +386,7 @@ configs = [
     'nvidia/p4107-chassis.json',
     'nvidia/p4764-hmc.json',
     'nvidia/p5035-c2-hpm.json',
+    'nvidia/pg558-strata-hpm.json',
     'nvidia/rtx6000_pro.json',
     'ocp/cx7_ocp.json',
     'ocp/cx8_ocp.json',
