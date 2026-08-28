@@ -383,6 +383,7 @@ configs = [
     'nvidia/gb300.json',
     'nvidia/imgx_connectx8_supernic_switch.json',
     'nvidia/p3809-hmc.json',
+    'nvidia/p4107-chassis.json',
     'nvidia/p4764-hmc.json',
     'nvidia/p5035-c2-hpm.json',
     'nvidia/rtx6000_pro.json',
