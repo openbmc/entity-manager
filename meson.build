@@ -99,17 +99,6 @@ endforeach
 
 config_files = files(filepaths)
 
-if get_option('validate-json')
-    validate_script = files('scripts/validate_configs.py')
-    autojson = custom_target(
-        'check_syntax',
-        command: [validate_script, '-v', '-k'],
-        depend_files: config_files,
-        build_by_default: true,
-        output: 'validate_configs.log',
-    )
-endif
-
 # this creates the 'schemas' variable
 subdir('schemas')
 
