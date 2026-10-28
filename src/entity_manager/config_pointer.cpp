@@ -142,3 +142,86 @@ bool ConfigPointer::write(const nlohmann::json& value,
     *target = value;
     return true;
 }
+
+static bool replaceObject(const nlohmann::json& value,
+                          nlohmann::json::object_t& object)
+{
+    const auto* replacement = value.get_ptr<const nlohmann::json::object_t*>();
+    if (replacement == nullptr)
+    {
+        return false;
+    }
+    object = *replacement;
+    return true;
+}
+
+bool ConfigPointer::writeExpose(const nlohmann::json& value,
+                                EMConfig& board) const
+{
+    if (!exposesIndex.has_value())
+    {
+        lg2::error("error: config ptr: no exposes index");
+        return false;
+    }
+    if (board.exposesRecords.size() <= *exposesIndex)
+    {
+        lg2::error("error: config ptr: invalid exposes index {INDEX}", "INDEX",
+                   *exposesIndex);
+        return false;
+    }
+    nlohmann::json::object_t& record = board.exposesRecords[*exposesIndex];
+    if (!propertyName)
+    {
+        if (value.is_null())
+        {
+            // Empty objects are deleted slots, not configured disabled nodes.
+            record.clear();
+            return true;
+        }
+        return replaceObject(value, record);
+    }
+    auto it = record.find(*propertyName);
+    if (it == record.end())
+    {
+        lg2::error("error: config ptr: property {NAME} not found", "NAME",
+                   *propertyName);
+        return false;
+    }
+    nlohmann::json* target = findValue(it->second);
+    if (target == nullptr)
+    {
+        return false;
+    }
+    *target = value;
+    return true;
+}
+
+bool ConfigPointer::write(const nlohmann::json& value,
+                          SystemConfiguration& systemConfiguration) const
+{
+    lg2::debug("config ptr: writing value: {VALUE}", "VALUE", value);
+    auto targetIt = systemConfiguration.find(boardId);
+    if (targetIt == systemConfiguration.end())
+    {
+        lg2::error("error: config ptr: board id {ID} not found", "ID", boardId);
+        return false;
+    }
+    EMConfig& board = targetIt->second;
+
+    if (exposesIndex)
+    {
+        return writeExpose(value, board);
+    }
+    if (propertyName)
+    {
+        lg2::error(
+            "error: config ptr: board {ID} : cannot write property {NAME}",
+            "ID", boardId, "NAME", *propertyName);
+        return false;
+    }
+
+    lg2::error(
+        "error: config ptr: board {ID} : whole board replacement not supported",
+        "ID", boardId);
+    return false;
+}
