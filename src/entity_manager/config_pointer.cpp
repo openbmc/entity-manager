@@ -63,35 +63,6 @@ ConfigPointer ConfigPointer::withName(const std::string& name) const
     return result;
 }
 
-nlohmann::json* ConfigPointer::findRecord(nlohmann::json& board) const
-{
-    nlohmann::json* target = &board;
-    if (exposesIndex)
-    {
-        auto it = target->find("Exposes");
-        if (it == target->end() || !it->is_array() ||
-            it->size() <= *exposesIndex)
-        {
-            lg2::error("error: config ptr: invalid exposes index {INDEX}",
-                       "INDEX", *exposesIndex);
-            return nullptr;
-        }
-        target = &(*it)[*exposesIndex];
-    }
-    if (propertyName)
-    {
-        auto it = target->find(*propertyName);
-        if (it == target->end())
-        {
-            lg2::error("error: config ptr: property {NAME} not found", "NAME",
-                       *propertyName);
-            return nullptr;
-        }
-        target = &(*it);
-    }
-    return target;
-}
-
 nlohmann::json* ConfigPointer::findValue(nlohmann::json& record) const
 {
     nlohmann::json* target = &record;
@@ -119,8 +90,61 @@ nlohmann::json* ConfigPointer::findValue(nlohmann::json& record) const
     return target;
 }
 
+static bool replaceObject(const nlohmann::json& value,
+                          nlohmann::json::object_t& object)
+{
+    const auto* replacement = value.get_ptr<const nlohmann::json::object_t*>();
+    if (replacement == nullptr)
+    {
+        return false;
+    }
+    object = *replacement;
+    return true;
+}
+
+bool ConfigPointer::writeExpose(const nlohmann::json& value,
+                                EMConfig& board) const
+{
+    if (!exposesIndex.has_value())
+    {
+        lg2::error("error: config ptr: no exposes index");
+        return false;
+    }
+    if (board.exposesRecords.size() <= *exposesIndex)
+    {
+        lg2::error("error: config ptr: invalid exposes index {INDEX}", "INDEX",
+                   *exposesIndex);
+        return false;
+    }
+    nlohmann::json::object_t& record = board.exposesRecords[*exposesIndex];
+    if (!propertyName)
+    {
+        if (value.is_null())
+        {
+            // Empty objects are deleted slots, not configured disabled nodes.
+            record.clear();
+            return true;
+        }
+        return replaceObject(value, record);
+    }
+    auto it = record.find(*propertyName);
+    if (it == record.end())
+    {
+        lg2::error("error: config ptr: property {NAME} not found", "NAME",
+                   *propertyName);
+        return false;
+    }
+    nlohmann::json* target = findValue(it->second);
+    if (target == nullptr)
+    {
+        return false;
+    }
+    *target = value;
+    return true;
+}
+
 bool ConfigPointer::write(const nlohmann::json& value,
-                          nlohmann::json& systemConfiguration) const
+                          SystemConfiguration& systemConfiguration) const
 {
     lg2::debug("config ptr: writing value: {VALUE}", "VALUE", value);
     auto targetIt = systemConfiguration.find(boardId);
@@ -129,16 +153,22 @@ bool ConfigPointer::write(const nlohmann::json& value,
         lg2::error("error: config ptr: board id {ID} not found", "ID", boardId);
         return false;
     }
-    nlohmann::json* record = findRecord(*targetIt);
-    if (record == nullptr)
+    EMConfig& board = targetIt->second;
+
+    if (exposesIndex)
     {
+        return writeExpose(value, board);
+    }
+    if (propertyName)
+    {
+        lg2::error(
+            "error: config ptr: board {ID} : cannot write property {NAME}",
+            "ID", boardId, "NAME", *propertyName);
         return false;
     }
-    nlohmann::json* target = findValue(*record);
-    if (target == nullptr)
-    {
-        return false;
-    }
-    *target = value;
-    return true;
+
+    lg2::error(
+        "error: config ptr: board {ID} : whole board replacement not supported",
+        "ID", boardId);
+    return false;
 }

@@ -1,3 +1,4 @@
+#include "entity_manager/configuration.hpp"
 #include "entity_manager/utils.hpp"
 #include "utils.hpp"
 
@@ -9,6 +10,28 @@
 #include "gtest/gtest.h"
 
 using namespace std::string_literals;
+
+TEST(DeriveNewConfiguration, ErasesSharedKeysAndPreservesNewBoards)
+{
+    SystemConfiguration oldConfiguration;
+    oldConfiguration["a"].name = "old a";
+    oldConfiguration["b"].name = "old b";
+    oldConfiguration["d"].name = "old d";
+    SystemConfiguration newConfiguration = oldConfiguration;
+    newConfiguration["c"].name = "new c";
+    newConfiguration["e"].name = "new e";
+
+    deriveNewConfiguration(oldConfiguration, newConfiguration);
+
+    ASSERT_EQ(newConfiguration.size(), 2);
+    EXPECT_EQ(newConfiguration.at("c").name, "new c");
+    EXPECT_EQ(newConfiguration.at("e").name, "new e");
+    EXPECT_EQ(oldConfiguration.size(), 3);
+
+    newConfiguration = oldConfiguration;
+    deriveNewConfiguration(oldConfiguration, newConfiguration);
+    EXPECT_TRUE(newConfiguration.empty());
+}
 
 TEST(TemplateCharReplace, replaceIndex)
 {
@@ -1134,9 +1157,7 @@ TEST(BuildInventorySystemPath, needsSanitizeUnderscores)
 
 TEST(ResolveConfigType, validType)
 {
-    nlohmann::json configValues = R"({"Type": "Board"})"_json;
-
-    auto result = em_utils::resolveConfigType(configValues);
+    auto result = em_utils::resolveConfigType("Board");
 
     if (result.has_value())
     {
@@ -1150,16 +1171,12 @@ TEST(ResolveConfigType, validType)
 
 TEST(ResolveConfigType, nonDBusPathSafeTypeIsRejected)
 {
-    nlohmann::json configValues = R"({"Type": "My Type"})"_json;
-
-    EXPECT_FALSE(em_utils::resolveConfigType(configValues));
+    EXPECT_FALSE(em_utils::resolveConfigType("My Type"));
 }
 
 TEST(ResolveConfigType, underscoreTypeIsAccepted)
 {
-    nlohmann::json configValues = R"({"Type": "My_Type"})"_json;
-
-    auto result = em_utils::resolveConfigType(configValues);
+    auto result = em_utils::resolveConfigType("My_Type");
 
     if (result.has_value())
     {
@@ -1171,23 +1188,7 @@ TEST(ResolveConfigType, underscoreTypeIsAccepted)
     }
 }
 
-TEST(ResolveConfigType, missingTypeIsRejected)
-{
-    nlohmann::json configValues = R"({})"_json;
-
-    EXPECT_FALSE(em_utils::resolveConfigType(configValues));
-}
-
-TEST(ResolveConfigType, nonStringTypeIsRejected)
-{
-    nlohmann::json configValues = R"({"Type": 5})"_json;
-
-    EXPECT_FALSE(em_utils::resolveConfigType(configValues));
-}
-
 TEST(ResolveConfigType, emptyTypeIsRejected)
 {
-    nlohmann::json configValues = R"({"Type": ""})"_json;
-
-    EXPECT_FALSE(em_utils::resolveConfigType(configValues));
+    EXPECT_FALSE(em_utils::resolveConfigType(""));
 }

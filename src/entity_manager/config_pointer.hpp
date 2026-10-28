@@ -1,5 +1,7 @@
 #pragma once
 
+#include "system_configuration.hpp"
+
 #include <nlohmann/json.hpp>
 
 #include <cstdint>
@@ -37,7 +39,7 @@ struct ConfigPointer
     // @brief writes configuration at the pointed-to location
     // @returns false on error
     bool write(const nlohmann::json& value,
-               nlohmann::json& systemConfiguration) const;
+               SystemConfiguration& systemConfiguration) const;
 
     // This will be an hash (integer) in almost all cases
     std::string boardId;
@@ -50,6 +52,6 @@ struct ConfigPointer
     std::optional<std::string> memberName;
 
   private:
-    nlohmann::json* findRecord(nlohmann::json& board) const;
     nlohmann::json* findValue(nlohmann::json& record) const;
+    bool writeExpose(const nlohmann::json& value, EMConfig& board) const;
 };
