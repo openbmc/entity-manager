@@ -161,12 +161,15 @@ void Configuration::filterProbeInterfaces()
 {
     for (auto it = configurations.begin(); it != configurations.end();)
     {
-        for (const probe::Token& token : it->probeTokens)
+        for (const auto* tokens : {&it->probeTokens, &it->recordProbeTokens})
         {
-            // Only D-Bus probes name an interface to collect.
-            if (token.dbus.has_value())
+            for (const probe::Token& token : *tokens)
             {
-                probeInterfaces.emplace(token.dbus->interface);
+                // Only D-Bus probes name an interface to collect.
+                if (token.dbus.has_value())
+                {
+                    probeInterfaces.emplace(token.dbus->interface);
+                }
             }
         }
         it++;

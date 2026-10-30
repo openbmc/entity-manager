@@ -176,7 +176,8 @@ static EMConfig namedConfig(const std::string& name)
     return config;
 }
 
-static void recordScanCompletion(size_t& completions)
+static void recordScanCompletion(size_t& completions,
+                                 const MapperGetSubTreeResponse& /*unused*/)
 {
     ++completions;
 }

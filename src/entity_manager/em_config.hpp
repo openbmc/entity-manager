@@ -36,10 +36,17 @@ class EMConfig
 
     std::vector<nlohmann::json::object_t> exposesRecords;
 
+    // The tokens of the Probes of a platform configuration's records, set by
+    // fromJson, which rejects a record Probe that does not parse. The D-Bus
+    // interfaces they name are probed with the configuration's own.
+    std::vector<probe::Token> recordProbeTokens;
+
     // map of extra interfaces starting with 'xyz.openbmc_project....'
     std::flat_map<std::string, nlohmann::json::object_t> extraInterfaces;
 
   private:
     // @throws exception on error, prefer 'fromJson' function
     explicit EMConfig(const nlohmann::json::object_t& config);
+
+    bool parseRecordProbes();
 };

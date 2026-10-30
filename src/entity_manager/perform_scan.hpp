@@ -37,9 +37,10 @@ using FoundDevices = std::vector<DBusDeviceDescriptor>;
 
 struct PerformScan final : std::enable_shared_from_this<PerformScan>
 {
-    PerformScan(EntityManager& em, nlohmann::json& missingConfigurations,
-                std::vector<EMConfig>& configurations,
-                boost::asio::io_context& io, std::function<void()>&& callback);
+    PerformScan(
+        EntityManager& em, nlohmann::json& missingConfigurations,
+        std::vector<EMConfig>& configurations, boost::asio::io_context& io,
+        std::function<void(const MapperGetSubTreeResponse&)>&& callback);
 
     void updateSystemConfiguration(const EMConfig& recordRef,
                                    const std::string& probeName,
@@ -60,7 +61,8 @@ struct PerformScan final : std::enable_shared_from_this<PerformScan>
 
     nlohmann::json& _missingConfigurations;
     std::vector<EMConfig> _configurations;
-    std::function<void()> _callback;
+    // Given the D-Bus objects of the scan, for the Probes of platform records.
+    std::function<void(const MapperGetSubTreeResponse&)> _callback;
     bool _passed = false;
 
     boost::asio::io_context& io;
