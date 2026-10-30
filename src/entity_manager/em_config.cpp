@@ -6,7 +6,12 @@
 #include <nlohmann/json.hpp>
 #include <phosphor-logging/lg2.hpp>
 
+#include <algorithm>
 #include <expected>
+#include <iterator>
+#include <optional>
+#include <string>
+#include <vector>
 
 // @returns error message on failure
 template <typename T>
@@ -189,6 +194,28 @@ static bool parseExtraInterfaces(
     return true;
 }
 
+bool EMConfig::parseRecordProbes()
+{
+    for (const nlohmann::json::object_t& record : exposesRecords)
+    {
+        std::vector<std::string> statements;
+        bool isArray = false;
+        if (!parseProbe(statements, isArray, record))
+        {
+            return false;
+        }
+        std::optional<probe::ParsedProbe> parsed =
+            probe::parseProbeCommand(statements);
+        if (!parsed)
+        {
+            return false;
+        }
+        std::ranges::move(parsed->tokens,
+                          std::back_inserter(recordProbeTokens));
+    }
+    return true;
+}
+
 EMConfig::EMConfig(const nlohmann::json::object_t& config)
 {
     std::expected<void, std::string> result;
@@ -221,6 +248,11 @@ EMConfig::EMConfig(const nlohmann::json::object_t& config)
     if (!parseExposes(exposesRecords, config))
     {
         throw std::invalid_argument("could not parse Exposes array");
+    }
+    if (type == "Platform" && !parseRecordProbes())
+    {
+        throw std::invalid_argument(std::format(
+            "invalid record Probe statement in configuration '{}'", name));
     }
 
     if (!parseExtraInterfaces(extraInterfaces, config))

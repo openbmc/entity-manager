@@ -222,7 +222,8 @@ std::string scan::detail::getRecordName(const DBusInterface& probe,
 
 scan::PerformScan::PerformScan(
     EntityManager& em, nlohmann::json& missingConfigurations,
-    std::vector<EMConfig>& configurations, std::function<void()>&& callback) :
+    std::vector<EMConfig>& configurations,
+    std::function<void(const MapperGetSubTreeResponse&)>&& callback) :
     _em(em), _missingConfigurations(missingConfigurations),
     _configurations(configurations), _callback(std::move(callback))
 {}
@@ -673,6 +674,8 @@ void scan::PerformScan::processConfigurations(
         // map
         collectDbusProbes(recordRef.probeTokens, probePointer,
                           dbusProbeInterfaces, dbusProbePointers);
+        collectDbusProbes(recordRef.recordProbeTokens, probePointer,
+                          dbusProbeInterfaces, dbusProbePointers);
         it++;
     }
 }
@@ -702,6 +705,6 @@ scan::PerformScan::~PerformScan()
     }
     else
     {
-        _callback();
+        _callback(dbusProbeObjects);
     }
 }

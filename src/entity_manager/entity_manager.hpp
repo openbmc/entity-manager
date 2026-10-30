@@ -7,6 +7,7 @@
 #include "configuration.hpp"
 #include "dbus_interface.hpp"
 #include "power_status_monitor.hpp"
+#include "record_probe.hpp"
 #include "system_configuration.hpp"
 #include "topology.hpp"
 
@@ -14,7 +15,10 @@
 #include <sdbusplus/asio/connection.hpp>
 #include <sdbusplus/asio/object_server.hpp>
 
+#include <cstddef>
 #include <flat_map>
+#include <flat_set>
+#include <functional>
 #include <optional>
 #include <string>
 #include <unordered_set>
@@ -44,6 +48,8 @@ class EntityManager
     Configuration configuration;
 
     SystemConfiguration lastConfig;
+    // What the Probes of platform records were last evaluated against.
+    record_probe::Context lastProbeContext;
     // Keys of lastConfig for which no InventoryRemoved has been reported since
     // startup. The previous run already reported these devices, so they are
     // not reported as added again.
@@ -61,7 +67,8 @@ class EntityManager
     void propertiesChangedCallbackDebounced(
         size_t count, const boost::system::error_code& ec);
     void onScanComplete(size_t count, const nlohmann::json& oldConfiguration,
-                        const nlohmann::json& missingConfigurations);
+                        const nlohmann::json& missingConfigurations,
+                        const MapperGetSubTreeResponse& dbusProbeObjects);
 
     void registerCallback(const sdbusplus::object_path& path);
     void publishNewConfiguration(const size_t& instance, size_t count,
@@ -80,8 +87,8 @@ class EntityManager
     std::optional<sdbusplus::object_path> postExposesRecordsToDBus(
         const nlohmann::json::object_t& item, size_t exposesIndex,
         const std::string& configNameOrig, const std::string& boardId,
-        const sdbusplus::object_path& objectPath,
-        const std::string& configType);
+        const sdbusplus::object_path& objectPath, const std::string& configType,
+        const record_probe::Context* probeContext = nullptr);
 
     // @returns false on error
     bool postConfigurationRecord(
@@ -89,6 +96,25 @@ class EntityManager
         const std::string& configNameOrig, const std::string& itemType,
         const ConfigPointer& configPtr,
         const sdbusplus::object_path& ifacePath);
+
+    // @returns whether any interface matched
+    bool removeInterfaces(
+        const nlohmann::json& config,
+        const std::function<bool(sdbusplus::asio::dbus_interface&)>& match);
+
+    // Publishes or withdraws the records of published platforms whose Probe
+    // changed result.
+    void refreshPlatformRecords(const record_probe::Context& before,
+                                const record_probe::Context& after,
+                                const std::flat_set<std::string>& newConfigIds);
+    void refreshPlatformRecord(
+        const std::string& configId, const nlohmann::json& config,
+        size_t exposesIndex, const nlohmann::json::object_t& item,
+        const record_probe::Context& before,
+        const record_probe::Context& after);
+    void withdrawPlatformRecord(const nlohmann::json& config,
+                                const sdbusplus::object_path& ifacePath,
+                                const std::string& type);
 
     void pruneConfiguration(const std::string& name,
                             const nlohmann::json& device);
