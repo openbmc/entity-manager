@@ -327,6 +327,8 @@
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'MB_E1S1', 'Compatible': 'com.meta.Hardware.Yosemite5.Boards.MB'})",
             "AND",
             "xyz.openbmc_project.FruDevice({'PRODUCT_VERSION': '^(?!(EVT|DVT)$).*', 'BOARD_PRODUCT_NAME': 'Motherboard'})",
+            "OR",
+            "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'MB_E1S1', 'Compatible': 'com.meta.Hardware.Yosemite5.MarmotDome.Boards.MB'})",
             "MATCH_ONE"
         ],
         "Type": "Board",
