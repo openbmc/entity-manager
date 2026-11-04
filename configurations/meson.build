@@ -387,6 +387,7 @@ configs = [
     'ocp/cx7_ocp.json',
     'ocp/cx8_ocp.json',
     'platform/nvidia/mgx_connectx8_supernic_switch_server.json',
+    'platform/nvidia/vr_c2_platform.json',
     'samsung/pm9d3a.json',
     'sandisk/sn862.json',
     'solum/pssf132202a.json',
