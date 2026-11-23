@@ -10,6 +10,7 @@
 #include <cstdio>
 #include <flat_map>
 #include <functional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <utility>
