@@ -1,9 +1,12 @@
 #pragma once
 
 #include <string>
+#include <string_view>
 
 namespace dbus_util
 {
+
+bool isValidObjectPathElement(std::string_view name);
 
 // @brief      replaces invalid characters with '_'
 // @param str  any non-empty string
