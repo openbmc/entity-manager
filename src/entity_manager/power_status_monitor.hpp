@@ -3,13 +3,17 @@
 #include <sdbusplus/asio/connection.hpp>
 #include <sdbusplus/bus/match.hpp>
 
+#include <functional>
+
 namespace power
 {
 
 class PowerStatusMonitor
 {
   public:
-    explicit PowerStatusMonitor(sdbusplus::asio::connection& conn);
+    // callback is invoked when the host state transitions to Running.
+    explicit PowerStatusMonitor(sdbusplus::asio::connection& conn,
+                                std::function<void()> callback = {});
 
     bool isPowerOn() const;
 
@@ -18,6 +22,8 @@ class PowerStatusMonitor
     void getInitialPowerStatus(sdbusplus::asio::connection& conn);
 
     bool powerStatusOn = false;
+    bool hostRunning = false;
+    std::function<void()> onPowerOn;
     sdbusplus::match powerMatch;
 };
 
