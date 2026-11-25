@@ -7,6 +7,7 @@
 #include <xyz/openbmc_project/State/Host/client.hpp>
 
 #include <flat_map>
+#include <utility>
 
 namespace power
 {
@@ -18,8 +19,9 @@ const static std::string path =
                 HostState::namespace_path::host, 0);
 const static constexpr char* property = "CurrentHostState";
 
-PowerStatusMonitor::PowerStatusMonitor(sdbusplus::asio::connection& conn) :
-
+PowerStatusMonitor::PowerStatusMonitor(sdbusplus::asio::connection& conn,
+                                       std::function<void()> callback) :
+    onPowerOn(std::move(callback)),
     powerMatch(static_cast<sdbusplus::bus_t&>(conn),
                "type='signal',interface='" +
                    std::string(em_utils::properties::interface) + "',path='" +
@@ -46,8 +48,18 @@ void PowerStatusMonitor::handlePowerMatch(sdbusplus::message_t& message)
     auto findState = values.find(power::property);
     if (findState != values.end())
     {
-        powerStatusOn =
-            std::get<std::string>(findState->second).ends_with("Running");
+        const auto& state = std::get<std::string>(findState->second);
+        powerStatusOn = state.ends_with("Running");
+
+        // Transitional states such as TransitioningToRunning also end with
+        // "Running", but the host is not up yet; only notify on the final one.
+        const bool wasRunning = hostRunning;
+        hostRunning = state == HostState::convertHostStateToString(
+                                   HostState::HostState::Running);
+        if (!wasRunning && hostRunning && onPowerOn)
+        {
+            onPowerOn();
+        }
     }
 }
 
@@ -63,7 +75,10 @@ void PowerStatusMonitor::getInitialPowerStatus(
             {
                 return;
             }
-            powerStatusOn = std::get<std::string>(state).ends_with("Running");
+            const auto& value = std::get<std::string>(state);
+            powerStatusOn = value.ends_with("Running");
+            hostRunning = value == HostState::convertHostStateToString(
+                                       HostState::HostState::Running);
         },
         HostState::interface, power::path, em_utils::properties::interface,
         em_utils::properties::get, HostState::interface, power::property);
