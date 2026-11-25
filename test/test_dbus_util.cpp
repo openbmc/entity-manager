@@ -72,6 +72,18 @@ TEST(DBUS_UTIL, ValidateIntfWithDot)
     ASSERT_TRUE(dbus_util::validateDBusInterfaceSegments(intf));
 }
 
+TEST(DBUS_UTIL, ValidateObjectPathElement)
+{
+    EXPECT_TRUE(dbus_util::isValidObjectPathElement("E1S_BOOT"));
+    EXPECT_TRUE(dbus_util::isValidObjectPathElement("0"));
+    EXPECT_TRUE(dbus_util::isValidObjectPathElement("_"));
+    EXPECT_FALSE(dbus_util::isValidObjectPathElement(""));
+    EXPECT_FALSE(dbus_util::isValidObjectPathElement("bad/name"));
+    EXPECT_FALSE(dbus_util::isValidObjectPathElement("bad.name"));
+    EXPECT_FALSE(dbus_util::isValidObjectPathElement("bad name"));
+    EXPECT_FALSE(dbus_util::isValidObjectPathElement("\xc3\xa9"));
+}
+
 TEST(DBUS_UTIL, SanitizePathSegmentNop)
 {
     const std::string path = "P0_VDD_MEM_ABCD";

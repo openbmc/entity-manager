@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include <unistd.h>
+
 #include <nlohmann/json.hpp>
 #include <sdbusplus/asio/connection.hpp>
 
@@ -25,6 +27,28 @@ using DBusManagedObjectsType =
              std::map<std::string, std::map<std::string, DBusValueVariant>>>;
 using FirstIndex = size_t;
 using LastIndex = size_t;
+
+class Fd
+{
+  public:
+    explicit Fd(int fd) : fd(fd) {}
+    Fd(const Fd&) = delete;
+    Fd& operator=(const Fd&) = delete;
+    ~Fd()
+    {
+        if (fd >= 0)
+        {
+            close(fd);
+        }
+    }
+    int get() const
+    {
+        return fd;
+    }
+
+  private:
+    int fd;
+};
 
 // On success the caller owns the descriptor.
 std::optional<int> createInotifyWatch(const char* path, uint32_t mask);
