@@ -21,6 +21,13 @@ static bool isValidDBusPathSegmentChar(char c)
     return isDigit(c) || isAlpha(c);
 }
 
+bool isValidObjectPathElement(std::string_view name)
+{
+    return !name.empty() && std::ranges::all_of(name, [](char c) {
+        return isValidDBusPathSegmentChar(c) || c == '_';
+    });
+}
+
 std::string sanitizeForDBusPathSegment(std::string_view str)
 {
     std::string result(str);
