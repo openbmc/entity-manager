@@ -24,6 +24,7 @@
 #include <cerrno>
 #include <charconv>
 #include <chrono>
+#include <cstdlib>
 #include <cstring>
 #include <ctime>
 #include <filesystem>
@@ -72,6 +73,7 @@ constexpr const char* fruDevice16BitDetectMode = FRU_DEVICE_16BITDETECTMODE;
 
 // TODO Refactor these to not be globals
 // NOLINTBEGIN(cppcoreguidelines-avoid-non-const-global-variables)
+static BusBlocklist busBlocklist;
 struct FindDevicesWithCallback;
 
 static DBusIntfMap foundDevices;
@@ -1390,10 +1392,13 @@ int main()
     // check for and load blocklist with initial buses.
     // The modern "block-list.json" is used by default, falling back to
     // the legacy "blacklist.json" only when the modern file is absent.
-    // once busBlocklist is moved to be non global,
-    // add it here
-    fruDetails.addressBlocklist =
-        loadBlocklists(blockListPath, legacyBlocklistPath);
+    auto blocklist = loadBlocklists(blockListPath, legacyBlocklistPath);
+    if (!blocklist)
+    {
+        return EXIT_FAILURE;
+    }
+    busBlocklist = std::move(blocklist->buses);
+    fruDetails.addressBlocklist = std::move(blocklist->addresses);
 
     systemBus->request_name("xyz.openbmc_project.FruDevice");
 

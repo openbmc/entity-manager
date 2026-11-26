@@ -9,16 +9,13 @@
 #include <phosphor-logging/lg2.hpp>
 
 #include <cerrno>
-#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <string>
 #include <string_view>
+#include <utility>
 
 namespace fs = std::filesystem;
-
-// NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables)
-std::flat_map<size_t, std::optional<std::flat_set<size_t>>> busBlocklist;
 
 struct AddressBlocklistResult
 {
@@ -66,18 +63,14 @@ AddressBlocklistResult loadAddressBlocklist(const nlohmann::json& data)
     return {0, addressBlocklist};
 }
 
-// once the bus blocklist is made non global,
-// return it here too.
-// Loads a single block-list file, merging its contents into the global
-// busBlocklist and returning the global addresses to skip.
-std::set<size_t> loadBlocklist(const fs::path& path)
+std::optional<Blocklist> loadBlocklist(const fs::path& path)
 {
     std::ifstream blocklistStream(path);
     if (!blocklistStream.good())
     {
         // File is optional.
         lg2::error("Cannot open blocklist file {PATH}.\n", "PATH", path);
-        return {};
+        return Blocklist{};
     }
 
     nlohmann::json data =
@@ -85,9 +78,9 @@ std::set<size_t> loadBlocklist(const fs::path& path)
     if (data.is_discarded())
     {
         lg2::error(
-            "Illegal blocklist file {PATH} detected, cannot validate JSON, exiting",
+            "Illegal blocklist file {PATH} detected, cannot validate JSON",
             "PATH", path);
-        std::exit(EXIT_FAILURE);
+        return std::nullopt;
     }
 
     // It's expected to have at least one field, "buses" that is an array of the
@@ -97,8 +90,10 @@ std::set<size_t> loadBlocklist(const fs::path& path)
     {
         lg2::error("Illegal blocklist {PATH}, expected to read dictionary",
                    "PATH", path);
-        std::exit(EXIT_FAILURE);
+        return std::nullopt;
     }
+
+    Blocklist blocklist;
 
     // If buses field is missing, that's fine.
     if (data.count("buses") == 1)
@@ -110,7 +105,7 @@ std::set<size_t> loadBlocklist(const fs::path& path)
             // Buses field present but invalid, therefore this is an error.
             lg2::error("Invalid contents for blocklist buses field in {PATH}",
                        "PATH", path);
-            std::exit(EXIT_FAILURE);
+            return std::nullopt;
         }
 
         // Catch exception here for type mismatch.
@@ -129,13 +124,13 @@ std::set<size_t> loadBlocklist(const fs::path& path)
                     auto addresses =
                         addressData.get<std::set<std::string_view>>();
 
-                    auto& block = busBlocklist[bus].emplace();
+                    auto& block = blocklist.buses[bus].emplace();
                     for (const auto& address : addresses)
                     {
                         size_t addressInt = 0;
                         if (!parseI2CHexAddress(address, addressInt))
                         {
-                            std::exit(EXIT_FAILURE);
+                            return std::nullopt;
                         }
 
                         block.insert(addressInt);
@@ -143,7 +138,7 @@ std::set<size_t> loadBlocklist(const fs::path& path)
                 }
                 else
                 {
-                    busBlocklist[busIterator.get<size_t>()] = std::nullopt;
+                    blocklist.buses[busIterator.get<size_t>()] = std::nullopt;
                 }
             }
         }
@@ -151,25 +146,26 @@ std::set<size_t> loadBlocklist(const fs::path& path)
         {
             // Type mismatch is a critical error.
             lg2::error("Invalid bus type: {ERR}", "ERR", e.what());
-            std::exit(EXIT_FAILURE);
+            return std::nullopt;
         }
     }
 
-    const auto [rc, addressBlocklist] = loadAddressBlocklist(data);
+    auto [rc, addressBlocklist] = loadAddressBlocklist(data);
     if (rc != 0)
     {
-        std::exit(EXIT_FAILURE);
+        return std::nullopt;
     }
 
-    return addressBlocklist;
+    blocklist.addresses = std::move(addressBlocklist);
+    return blocklist;
 }
 
 // Load the block-list, preferring the modern "block-list.json" by default.
 // The legacy "blacklist.json" is only used as a fallback when the modern
 // file is absent, preserving backward compatibility with existing
 // deployments and downstream overlays.
-std::set<size_t> loadBlocklists(const fs::path& modernPath,
-                                const fs::path& legacyPath)
+std::optional<Blocklist> loadBlocklists(const fs::path& modernPath,
+                                        const fs::path& legacyPath)
 {
     std::error_code ec;
     if (fs::exists(modernPath, ec) && !ec)
