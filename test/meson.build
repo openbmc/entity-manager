@@ -19,6 +19,30 @@ test_include_dir = include_directories('../src')
 subdir('entity_manager')
 
 test(
+    'test_fru_blocklist',
+    executable(
+        'test_fru_blocklist',
+        'fru_device/test_block_list.cpp',
+        '../src/fru_device/block_list.cpp',
+        '../src/fru_device/fru_utils.cpp',
+        '../src/fru_device/fru_reader.cpp',
+        '../src/fru_device/gzip_utils.cpp',
+        cpp_args: test_boost_args,
+        dependencies: [
+            boost,
+            gtest,
+            libxml2_dep,
+            nlohmann_json_dep,
+            phosphor_logging_dep,
+            sdbusplus,
+            zlib_dep,
+        ],
+        link_with: utils_lib,
+        include_directories: test_include_dir,
+    ),
+)
+
+test(
     'test_fru_utils',
     executable(
         'test_fru_utils',
