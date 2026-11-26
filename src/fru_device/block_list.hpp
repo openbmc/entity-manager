@@ -9,9 +9,23 @@
 #include <optional>
 #include <set>
 
-// NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables)
-extern std::flat_map<size_t, std::optional<std::flat_set<size_t>>> busBlocklist;
+using BusBlocklist =
+    std::flat_map<size_t, std::optional<std::flat_set<size_t>>>;
 
-std::set<size_t> loadBlocklist(const std::filesystem::path& path);
-std::set<size_t> loadBlocklists(const std::filesystem::path& modernPath,
-                                const std::filesystem::path& legacyPath);
+struct Blocklist
+{
+    BusBlocklist buses;
+    std::set<size_t> addresses;
+};
+
+// An unavailable optional file yields an empty blocklist; invalid contents
+// yield std::nullopt.
+std::optional<Blocklist> loadBlocklist(const std::filesystem::path& path);
+
+// Load the block-list, preferring the modern "block-list.json" by default.
+// The legacy "blacklist.json" is only used as a fallback when the modern
+// file is absent, preserving backward compatibility with existing
+// deployments and downstream overlays.
+std::optional<Blocklist> loadBlocklists(
+    const std::filesystem::path& modernPath,
+    const std::filesystem::path& legacyPath);
