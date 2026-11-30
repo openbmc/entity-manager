@@ -10,6 +10,8 @@
 #include <cstdio>
 #include <flat_map>
 #include <functional>
+#include <optional>
+#include <set>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -203,14 +205,24 @@ bool copyRestFRUArea(std::vector<uint8_t>& fruData,
                      struct FruArea& fruAreaParams,
                      std::vector<uint8_t>& restFRUAreaFieldsData);
 
-/// \brief Get all device dbus path and match path with product name using
-/// regular expression and find the device index for all devices.
-/// \param dbusInterfaceMap - Map to store fru device dbus path and interface
-/// \param productName - fru device product name.
-/// \return optional<int> highest index for fru device on success, return
-/// nullopt on failure.
-std::optional<int> findIndexForFRU(DBusIntfMap& dbusInterfaceMap,
-                                   std::string& productName);
+/// \brief Choose the D-Bus object path for a FRU that is being published.
+///
+/// If the FRU was published before under a path for the same product name
+/// and that path is not in use, the previous path is returned, so a FRU that
+/// drops out of a rescan and comes back keeps its name. Otherwise basePath is
+/// used if no matching path exists, or basePath + "_N" with N one above the
+/// highest suffix among the used and reserved paths.
+///
+/// \param basePath - "/xyz/openbmc_project/FruDevice/<product name>"
+/// \param previousPath - path this bus/address was last published under
+/// \param usedPaths - paths currently published by other FRUs
+/// \param reservedPaths - paths previously assigned to other FRUs, which may
+/// not be published right now
+/// \return the object path to publish the FRU under
+std::string resolveFruObjectPath(const std::string& basePath,
+                                 const std::optional<std::string>& previousPath,
+                                 const std::set<std::string>& usedPaths,
+                                 const std::set<std::string>& reservedPaths);
 
 /// \brief It does format fru data and find productName in the formatted
 /// fru data and return productName.
