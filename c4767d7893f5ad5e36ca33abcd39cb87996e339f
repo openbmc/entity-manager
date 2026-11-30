@@ -108,6 +108,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "70f7d06a_ae228197",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 9
+      },
+      "lineNbr": 22,
+      "author": {
+        "id": 1002790
+      },
+      "writtenOn": "2026-11-30T02:18:13Z",
+      "side": 1,
+      "message": "I will write up a proposal comparing Board, a nested Probe and includes like [79657](https://gerrit.openbmc.org/c/openbmc/entity-manager/+/79657), as Andrew asked on Discord (https://discord.com/channels/775381525260664832/819741065531359263/1576769312167960779). I lean towards a nested Probe and will keep this WIP until that is settled.",
+      "parentUuid": "595bab43_8a33930b",
+      "range": {
+        "startLine": 20,
+        "startChar": 26,
+        "endLine": 22,
+        "endChar": 42
+      },
+      "revId": "c4767d7893f5ad5e36ca33abcd39cb87996e339f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "b4acded9_142cbf12",
         "filename": "test/entity_manager/test_board_presence.cpp",
         "patchSetId": 9
@@ -119,6 +143,30 @@
       "writtenOn": "2026-11-26T13:41:14Z",
       "side": 1,
       "message": "could we represent this as `SystemConfiguration` and call a helper to convert it to json for passing it to the function to be tested?\n\nFor a valid systemConfiguration, each board would have `Probe` and `Exposes` as well?\n\nIf we keep it like this, it means the function to be tested (in this case `foundNames`) has to handle input shaped differently from what it would encounter at runtime.",
+      "range": {
+        "startLine": 18,
+        "startChar": 4,
+        "endLine": 21,
+        "endChar": 9
+      },
+      "revId": "c4767d7893f5ad5e36ca33abcd39cb87996e339f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "de9c5ec7_d8440022",
+        "filename": "test/entity_manager/test_board_presence.cpp",
+        "patchSetId": 9
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 1002790
+      },
+      "writtenOn": "2026-11-30T02:18:13Z",
+      "side": 1,
+      "message": "Done, the boards are now built as a `SystemConfiguration` with `Probe` and `Exposes` and converted to JSON.",
+      "parentUuid": "b4acded9_142cbf12",
       "range": {
         "startLine": 18,
         "startChar": 4,
