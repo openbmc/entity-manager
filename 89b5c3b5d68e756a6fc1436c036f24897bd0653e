@@ -18,6 +18,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "cc4f53c4_5fa64c7c",
+        "filename": "src/entity_manager/config_pointer.cpp",
+        "patchSetId": 19
+      },
+      "lineNbr": 199,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-11-30T12:50:23Z",
+      "side": 1,
+      "message": "i don\u0027t think any code path reaches it. It could be provided to have `ConfigPointer` reach the same things that the json pointer did previously, but\nnot necessary to have it.\n\nRemoved this function and replaced the call to it with an error log, since there is currently no use-case for writing board level properties or the extra interfaces from D-Bus.\n\nSame for the whole-board replacement, it is not needed and replaced that with an error log too.\n\nTests have been adjusted to reflect the effective purpose of `ConfigPointer`, to write exposes records and below, not entire boards or extra interfaces.\n\nThanks for this finding 👍",
+      "parentUuid": "bebd804a_d505149a",
+      "revId": "89b5c3b5d68e756a6fc1436c036f24897bd0653e",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "f1e62676_72b1e500",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-11-30T08:46:54Z",
       "side": 1,
       "message": "nit: could this use `value` directly?",
+      "revId": "89b5c3b5d68e756a6fc1436c036f24897bd0653e",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "77a74d51_f3cd1ea2",
+        "filename": "src/entity_manager/config_pointer.cpp",
+        "patchSetId": 19
+      },
+      "lineNbr": 255,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-11-30T12:50:23Z",
+      "side": 1,
+      "message": "yes, fixed it. Thanks for finding it 👍",
+      "parentUuid": "f1e62676_72b1e500",
       "revId": "89b5c3b5d68e756a6fc1436c036f24897bd0653e",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
