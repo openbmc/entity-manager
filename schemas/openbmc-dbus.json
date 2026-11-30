@@ -124,6 +124,20 @@
                         "Board": {
                             "Motherboard": {
                                 "additionalProperties": false,
+                                "properties": {
+                                    "ProductId": {
+                                        "type": "number"
+                                    },
+                                    "FruAddress": {
+                                        "type": "string"
+                                    },
+                                    "FruBus": {
+                                        "type": "number"
+                                    },
+                                    "MacOffset": {
+                                        "type": "string"
+                                    }
+                                },
                                 "type": "object"
                             }
                         },
