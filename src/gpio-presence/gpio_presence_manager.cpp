@@ -91,13 +91,21 @@ auto GPIOPresenceManager::addConfig(const sdbusplus::object_path& obj,
             continue;
         }
 
+        gpiod::line line;
         try
         {
-            gpioLines[gpioName] = gpiod::find_line(gpioName);
+            line = gpiod::find_line(gpioName);
         }
-        catch (std::exception& e)
+        catch (const std::exception& e)
         {
-            error("gpiod::find_line failed: {ERROR}", "ERROR", e);
+            error("Failed to find GPIO line {NAME}: {ERROR}", "NAME", gpioName,
+                  "ERROR", e);
+            return;
+        }
+
+        if (!line)
+        {
+            error("GPIO line {NAME} not found", "NAME", gpioName);
             return;
         }
 
@@ -108,29 +116,46 @@ auto GPIOPresenceManager::addConfig(const sdbusplus::object_path& obj,
         int lineFd = -1;
         try
         {
-            gpioLines[gpioName].request(lineConfig);
-
-            lineFd = gpioLines[gpioName].event_get_fd();
+            line.request(lineConfig);
         }
-        catch (std::exception& e)
+        catch (const std::exception& e)
         {
             error("{NAME}: {ERROR}", "NAME", gpioName, "ERROR", e);
+            return;
+        }
+        try
+        {
+            lineFd = line.event_get_fd();
+        }
+        catch (const std::exception& e)
+        {
+            error("Failed to get event fd for GPIO {NAME}: {ERROR}", "NAME",
+                  gpioName, "ERROR", e);
+            line.release();
             return;
         }
         if (lineFd < 0)
         {
             error("could not get event fd for gpio '{NAME}'", "NAME", gpioName);
+            line.release();
             return;
         }
 
-        if (!fdios.contains(gpioName))
+        std::unique_ptr<sdbusplus::async::fdio> fdio;
+        try
         {
-            fdios.insert(
-                {gpioName,
-                 std::make_unique<sdbusplus::async::fdio>(ctx, lineFd)});
-
-            ctx.spawn(readGPIOAsyncEvent(gpioName));
+            fdio = std::make_unique<sdbusplus::async::fdio>(ctx, lineFd);
         }
+        catch (const std::exception& e)
+        {
+            error("Failed to watch GPIO {NAME}: {ERROR}", "NAME", gpioName,
+                  "ERROR", e);
+            line.release();
+            return;
+        }
+        gpioLines.emplace(gpioName, std::move(line));
+        fdios.emplace(gpioName, std::move(fdio));
+        ctx.spawn(readGPIOAsyncEvent(gpioName));
     }
 }
 

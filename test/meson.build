@@ -54,12 +54,23 @@ test(
     ),
 )
 
+gpio_find_line_prefix = '_ZN5gpiod9find_lineERKNSt7__cxx1112basic_string'
+gpio_find_line_suffix = 'IcSt11char_traitsIcESaIcEEE'
+
 test(
     'test_gpio_presence',
     executable(
         'test_gpio_presence',
         'gpio-presence/test_gpio_presence.cpp',
         cpp_args: test_boost_args,
+        link_args: [
+            '-Wl,--wrap=' + gpio_find_line_prefix + gpio_find_line_suffix,
+            '-Wl,--wrap=_ZNK5gpiod4linentEv',
+            '-Wl,--wrap=_ZNK5gpiod4line7requestERKNS_12line_requestEi',
+            '-Wl,--wrap=_ZNK5gpiod4line12event_get_fdEv',
+            '-Wl,--wrap=_ZNK5gpiod4line7releaseEv',
+            '-Wl,--wrap=_ZNK5gpiod4line9get_valueEv',
+        ],
         include_directories: test_include_dir,
         dependencies: [boost, gtest, gmock, phosphor_logging_dep, libgpio_dep],
         link_with: gpio_presence_lib,
