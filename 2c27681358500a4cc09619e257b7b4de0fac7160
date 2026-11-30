@@ -1,0 +1,90 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3a15771e_d759ab1d",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 22,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-11-30T17:59:27Z",
+      "side": 1,
+      "message": "nit: could you share the logs you got while testing?",
+      "range": {
+        "startLine": 21,
+        "startChar": 0,
+        "endLine": 22,
+        "endChar": 31
+      },
+      "revId": "2c27681358500a4cc09619e257b7b4de0fac7160",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "997a0fdd_8c6b2776",
+        "filename": "docs/probe_grammar.md",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-11-30T17:59:27Z",
+      "side": 1,
+      "message": "nit: would prefer to not document this error reporting feature.\n\nOverall for openbmc systemd services the pattern is that errors are reported through the journal. \n\nUsers and developers know they can look at the logs to view errors so not sure if we need to document this in detail.\n\nConsider the implication of documenting every error case that could occur in entity-manager. If we did that like you did below we would quickly reach 1000+ lines only documenting all the ways things can go wrong.\n\nAdditionally we would need to review those docs on every code change touching any kind of error logging.",
+      "revId": "2c27681358500a4cc09619e257b7b4de0fac7160",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "dad640c9_3ee5d40f",
+        "filename": "src/entity_manager/perform_probe.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 51,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-11-30T17:59:27Z",
+      "side": 1,
+      "message": "given the `matchProbeWithError` now has an error case, how is the error propagated upwards during evaluation?\n\nShould the regex be constructed during parsing instead?\n\nThat would help to see the syntax error earlier rather than later when the probe is run.\n\nIf there are performance problems with suggested approach we would have to re-evaluate.",
+      "range": {
+        "startLine": 51,
+        "startChar": 0,
+        "endLine": 51,
+        "endChar": 2
+      },
+      "revId": "2c27681358500a4cc09619e257b7b4de0fac7160",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d4294c42_c130546c",
+        "filename": "test/entity_manager/test_perform_probe.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 79,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-11-30T17:59:27Z",
+      "side": 1,
+      "message": "i don\u0027t think we need to go as far as intercepting the journal backend.\n\nlogging an error does not constitute an API boundary or interface (unless we are talking about event logs). From my perspective (feel free to correct me if i am wrong) it is done to help developers and users in case something goes wrong to figure out why.\n\nEven though we are using structured logging, the logs can change (as you are doing now) and nothing will break as a result, so i am wondering why we need tests for the fields embedded in these structured logs?",
+      "range": {
+        "startLine": 66,
+        "startChar": 0,
+        "endLine": 79,
+        "endChar": 1
+      },
+      "revId": "2c27681358500a4cc09619e257b7b4de0fac7160",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
