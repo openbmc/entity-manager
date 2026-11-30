@@ -1,0 +1,124 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "218f22df_1c52ed1d",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 12
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-11-30T19:08:13Z",
+      "side": 1,
+      "message": "Is there any interactions with `AddObject` ? What if i add  MCTPUSBDevice with Probe: \"FALSE\", would it be published?\n\nDo platforms even need `AddObject`?",
+      "revId": "d2d61ba81c42ac2e3fe04d3b6f96c9ff78bd9023",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a8e12c25_94a0a62f",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 12
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-11-30T19:08:13Z",
+      "side": 1,
+      "message": "lots of random comments this time, thanks for ongoing work on this feature.\n\nVery interested in what Matt thinks about all of this 😄",
+      "revId": "d2d61ba81c42ac2e3fe04d3b6f96c9ff78bd9023",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "db47ec49_b473f305",
+        "filename": "schemas/platform/mctp.json",
+        "patchSetId": 12
+      },
+      "lineNbr": 33,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-11-30T19:08:13Z",
+      "side": 1,
+      "message": "is there any logic to keep this property out of the properties being published?\n\nIf we publish the probe for each property, any consumer would have to have a probe parser, which they do not.",
+      "range": {
+        "startLine": 33,
+        "startChar": 0,
+        "endLine": 33,
+        "endChar": 2
+      },
+      "revId": "d2d61ba81c42ac2e3fe04d3b6f96c9ff78bd9023",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0dde40d8_aa6d81f5",
+        "filename": "src/entity_manager/em_config.hpp",
+        "patchSetId": 12
+      },
+      "lineNbr": 42,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-11-30T19:08:13Z",
+      "side": 1,
+      "message": "This limits us to one probe token per config record.\n\nWould it be more flexible to allow the full probe AST for each config record?",
+      "range": {
+        "startLine": 42,
+        "startChar": 0,
+        "endLine": 42,
+        "endChar": 2
+      },
+      "revId": "d2d61ba81c42ac2e3fe04d3b6f96c9ff78bd9023",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "72b59720_7d1d4bf5",
+        "filename": "src/entity_manager/entity_manager.hpp",
+        "patchSetId": 12
+      },
+      "lineNbr": 52,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-11-30T19:08:13Z",
+      "side": 1,
+      "message": "Could this be tied to the lifetime of the published configuration and owned by it?\n\nHaving lots of separate maps side-by-side makes it hard to ensure their internal state does not contain any leftovers.\n\nThe patch to migrate live configurations should solve this and then we could make the last probe context part of `struct EMConfig` or some other structure that owns it.",
+      "range": {
+        "startLine": 51,
+        "startChar": 4,
+        "endLine": 52,
+        "endChar": 43
+      },
+      "revId": "d2d61ba81c42ac2e3fe04d3b6f96c9ff78bd9023",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a1c6e921_af309a71",
+        "filename": "test/entity_manager/test_record_probe.cpp",
+        "patchSetId": 12
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-11-30T19:08:13Z",
+      "side": 1,
+      "message": "Do we currently cover how nested `Probe` interacts with `$` ?\n\nGiven that it is a probe we can probably not apply template vars to it.\n\nIf a unit test would be too complicated, we could also check manually that there\u0027s no unintended interactions and probe regex are preserved and not overwritten or error logged by template var logic.",
+      "revId": "d2d61ba81c42ac2e3fe04d3b6f96c9ff78bd9023",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
