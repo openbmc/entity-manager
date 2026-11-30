@@ -2898,22 +2898,6 @@
             "Bus": 69,
             "Name": "RIO_GRANDE_LEFT_TEMP_C",
             "PowerState": "ChassisOn",
-            "Thresholds": [
-                {
-                    "Direction": "greater than",
-                    "Hysteresis": 2.2,
-                    "Name": "upper critical",
-                    "Severity": 1,
-                    "Value": 100
-                },
-                {
-                    "Direction": "less than",
-                    "Hysteresis": 0.1,
-                    "Name": "lower critical",
-                    "Severity": 1,
-                    "Value": 5
-                }
-            ],
             "Type": "TMP1075"
         },
         {
@@ -2921,22 +2905,6 @@
             "Bus": 70,
             "Name": "RIO_GRANDE_RIGHT_TEMP_C",
             "PowerState": "ChassisOn",
-            "Thresholds": [
-                {
-                    "Direction": "greater than",
-                    "Hysteresis": 2.2,
-                    "Name": "upper critical",
-                    "Severity": 1,
-                    "Value": 100
-                },
-                {
-                    "Direction": "less than",
-                    "Hysteresis": 0.1,
-                    "Name": "lower critical",
-                    "Severity": 1,
-                    "Value": 5
-                }
-            ],
             "Type": "TMP1075"
         }
     ],
