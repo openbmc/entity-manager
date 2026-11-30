@@ -18,6 +18,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "b8aca8a3_12308eaa",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 9
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1002790
+      },
+      "writtenOn": "2026-11-30T01:50:56Z",
+      "side": 1,
+      "message": "Added https://gerrit.openbmc.org/c/openbmc/entity-manager/+/97760 on top of this chain, which cuts the MGX platform Probe down to the HPM and the switch so a missing GPU only drops its own records.",
+      "parentUuid": "c5730ca3_6ee27eed",
+      "revId": "c4767d7893f5ad5e36ca33abcd39cb87996e339f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "8fecac2b_6f34ef35",
@@ -31,6 +49,30 @@
       "writtenOn": "2026-11-26T13:41:14Z",
       "side": 1,
       "message": "would it make sense to rename the subject to `support platform variants` ?\n\nI am wondering what is the primary use-case here, i am assuming it is to support platform variants, with missing device fallback as secondary use-case, but could be wrong here.",
+      "range": {
+        "startLine": 13,
+        "startChar": 55,
+        "endLine": 15,
+        "endChar": 17
+      },
+      "revId": "c4767d7893f5ad5e36ca33abcd39cb87996e339f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d4e3aedd_395dcfa0",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 9
+      },
+      "lineNbr": 15,
+      "author": {
+        "id": 1002790
+      },
+      "writtenOn": "2026-11-30T01:50:56Z",
+      "side": 1,
+      "message": "Done, you are right that platform variants are the main case.",
+      "parentUuid": "8fecac2b_6f34ef35",
       "range": {
         "startLine": 13,
         "startChar": 55,
