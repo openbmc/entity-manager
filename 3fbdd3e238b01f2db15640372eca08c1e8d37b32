@@ -1,0 +1,90 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0ca69d4d_83340db2",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 7
+      },
+      "lineNbr": 34,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-11-30T17:07:14Z",
+      "side": 1,
+      "message": "nit: could you share the `busctl` commands you used here alongside the commands you used to inspect the result?\n\nThat would make it easier for someone else to replicate your results without having to reverse engineer your manual test setup.",
+      "range": {
+        "startLine": 34,
+        "startChar": 0,
+        "endLine": 34,
+        "endChar": 2
+      },
+      "revId": "3fbdd3e238b01f2db15640372eca08c1e8d37b32",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fecad183_093537c3",
+        "filename": "src/fru_device/eeprom_utils.cpp",
+        "patchSetId": 7
+      },
+      "lineNbr": 24,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-11-30T17:07:14Z",
+      "side": 1,
+      "message": "```suggestion\n                   \"OFFSET\", offset, \"PATH\", path, \"ERROR\",\n```\n\nwhen i compile this, lg2 does not have an issue with `std::filesystem::path`. Is it possible to pass it directly?",
+      "range": {
+        "startLine": 24,
+        "startChar": 45,
+        "endLine": 24,
+        "endChar": 58
+      },
+      "revId": "3fbdd3e238b01f2db15640372eca08c1e8d37b32",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2e3915c0_fde4bde9",
+        "filename": "src/fru_device/eeprom_utils.hpp",
+        "patchSetId": 7
+      },
+      "lineNbr": 2,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-11-30T17:07:14Z",
+      "side": 1,
+      "message": "\u003e Copyright 2026\n\nThis looks off,\n\nsee https://github.com/openbmc/docs/blob/577f37ebbe66d9c6bce8ccec1ff68c637b021f83/CONTRIBUTING.md?plain\u003d1#L500-L514\n\n\u003e In\nfollowing the [recommendation][lf-copyright] from the Linux Foundation with\nrespect to copyright notices, contributions shall use the phrase \"Copyright\nOpenBMC Authors\" rather than enumerating individual project members. Taken\ntogether, the SPDX identifiers should be:\n\n```cpp\n// SPDX-License-Identifier: Apache-2.0\n// SPDX-FileCopyrightText: Copyright OpenBMC Authors\n```",
+      "range": {
+        "startLine": 2,
+        "startChar": 0,
+        "endLine": 2,
+        "endChar": 2
+      },
+      "revId": "3fbdd3e238b01f2db15640372eca08c1e8d37b32",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "779d722b_a195e542",
+        "filename": "test/fru_device/test_fru-utils.cpp",
+        "patchSetId": 7
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-11-30T17:07:14Z",
+      "side": 1,
+      "message": "why are the tests here instead of `test_eeprom_utils.cpp` ?\n\nCan you expand on the logic behind this placement.",
+      "revId": "3fbdd3e238b01f2db15640372eca08c1e8d37b32",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
