@@ -877,22 +877,47 @@ void addFruObjectToDbus(std::vector<uint8_t>& device, FruDetails& fruDetails,
         return;
     }
 
-    std::string productName =
+    const std::pair<size_t, size_t> fruKey{bus, address};
+    const std::string basePath =
         "/xyz/openbmc_project/FruDevice/" + optionalProductName.value();
+    const AssignedFruPathMap::key_type assignedKey{bus, address, basePath};
 
-    std::optional<int> index =
-        findIndexForFRU(fruDetails.dbusInterfaceMap, productName);
-    if (index.has_value())
+    std::set<std::string> usedPaths;
+    for (const auto& [ifaceKey, ifacePtr] : fruDetails.dbusInterfaceMap)
     {
-        productName += '_';
-        productName += std::to_string(++(*index));
+        if (ifaceKey != fruKey)
+        {
+            usedPaths.insert(ifacePtr->get_object_path());
+        }
     }
 
+    std::optional<std::string> previousPath;
+    std::set<std::string> reservedPaths;
+    for (const auto& [key, path] : fruDetails.assignedFruPaths)
+    {
+        if (key == assignedKey)
+        {
+            previousPath = path;
+        }
+        else
+        {
+            reservedPaths.insert(path);
+        }
+    }
+
+    const std::string objectPath =
+        resolveFruObjectPath(basePath, previousPath, usedPaths, reservedPaths);
+
     std::shared_ptr<sdbusplus::asio::dbus_interface> iface =
-        objServer.add_interface(productName, "xyz.openbmc_project.FruDevice");
-    fruDetails.dbusInterfaceMap[std::pair<size_t, size_t>(bus, address)] =
-        iface;
-    fruDetails.publishedFru[std::pair<size_t, size_t>(bus, address)] = device;
+        objServer.add_interface(objectPath, "xyz.openbmc_project.FruDevice");
+    fruDetails.dbusInterfaceMap[fruKey] = iface;
+    fruDetails.publishedFru[fruKey] = device;
+    // NFC FRUs get a new key for every tag event, so there is nothing to
+    // keep stable for them.
+    if (!isNfcFru(bus))
+    {
+        fruDetails.assignedFruPaths.insert_or_assign(assignedKey, objectPath);
+    }
 
     if (ENABLE_FRU_UPDATE_PROPERTY)
     {

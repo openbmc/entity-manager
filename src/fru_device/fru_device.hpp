@@ -9,7 +9,11 @@
 #include <sdbusplus/asio/object_server.hpp>
 
 #include <cstdint>
+#include <flat_map>
 #include <set>
+#include <string>
+#include <tuple>
+#include <utility>
 #include <vector>
 
 // Cache of the FRU contents currently published on dbus.
@@ -17,12 +21,23 @@
 using PublishedFruMap =
     std::flat_map<std::pair<size_t, size_t>, std::vector<uint8_t>>;
 
+// Object path last assigned to each I2C FRU, per product name.
+// Key: tuple(bus number, address, base path of the product name).
+// Value: the D-Bus object path.
+// Unlike dbusInterfaceMap and publishedFru, entries are kept when the
+// interface is removed, so a FRU that drops out of a rescan, or that is read
+// once with a different product name, is republished under its old path when
+// it comes back instead of getting a new "_N" suffix.
+using AssignedFruPathMap =
+    std::flat_map<std::tuple<size_t, size_t, std::string>, std::string>;
+
 // Runtime state shared by the fru-device scan/publish paths. All members
 // share the same lifetime (owned by main()) and are always passed together.
 struct FruDetails
 {
     DBusIntfMap dbusInterfaceMap;
     PublishedFruMap publishedFru;
+    AssignedFruPathMap assignedFruPaths;
     size_t unknownBusObjectCount = 0;
     bool powerIsOn = false;
     std::set<size_t> addressBlocklist;
