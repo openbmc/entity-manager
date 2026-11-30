@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e35de34d_45289764",
+        "filename": "configurations/meta/yv5/yosemite5_scm_t1.json",
+        "patchSetId": 5
+      },
+      "lineNbr": 328,
+      "author": {
+        "id": 1002004
+      },
+      "writtenOn": "2026-11-30T02:07:29Z",
+      "side": 1,
+      "message": "This match both T1 and T11. it is not correct.\n\n```suggestion\n    \"Probe\": \"xyz.openbmc_project.FruDevice({\u0027PRODUCT_PRODUCT_NAME\u0027: \u0027^Yosemite V5 T1 .*$\u0027, \u0027BOARD_PRODUCT_NAME\u0027: \u0027SCM board 2700\u0027, \u0027BOARD_MANUFACTURER\u0027: \u0027(Quanta|Wiwynn)\u0027})\",\n```",
+      "range": {
+        "startLine": 328,
+        "startChar": 85,
+        "endLine": 328,
+        "endChar": 86
+      },
+      "revId": "30c978d5f018ad332461cdbef7c0110e99e33b72",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
