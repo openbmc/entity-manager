@@ -3,6 +3,9 @@
 #include <algorithm>
 #include <array>
 #include <iterator>
+#include <optional>
+#include <set>
+#include <string>
 #include <vector>
 
 #include "gmock/gmock.h"
@@ -996,4 +999,78 @@ TEST(ParseI2CHexAddress, InvalidAddress)
     EXPECT_FALSE(parseI2CHexAddress("0xg", out));
     EXPECT_FALSE(parseI2CHexAddress("0x12g", out));
     EXPECT_FALSE(parseI2CHexAddress("0x78", out));
+}
+
+TEST(ResolveFruObjectPath, FirstFruGetsBasePath)
+{
+    const std::string base = "/xyz/openbmc_project/FruDevice/PM9D3a";
+
+    EXPECT_EQ(resolveFruObjectPath(base, std::nullopt, {}, {}), base);
+
+    // Paths of other product names do not count, even if they start with
+    // the same characters.
+    const std::set<std::string> others = {
+        "/xyz/openbmc_project/FruDevice/Other",
+        base + "b",
+        base + "b_0",
+        base + "_x",
+        base + "_",
+    };
+    EXPECT_EQ(resolveFruObjectPath(base, std::nullopt, others, {}), base);
+}
+
+TEST(ResolveFruObjectPath, NextSuffixAfterHighest)
+{
+    const std::string base = "/xyz/openbmc_project/FruDevice/PM9D3a";
+
+    EXPECT_EQ(resolveFruObjectPath(base, std::nullopt, {base}, {}),
+              base + "_0");
+    EXPECT_EQ(resolveFruObjectPath(base, std::nullopt,
+                                   {base, base + "_0", base + "_3"}, {}),
+              base + "_4");
+    EXPECT_EQ(resolveFruObjectPath(base, std::nullopt, {base + "_1"}, {}),
+              base + "_2");
+}
+
+TEST(ResolveFruObjectPath, ReusesFreePreviousPath)
+{
+    const std::string base = "/xyz/openbmc_project/FruDevice/PM9D3a";
+
+    // _0 dropped out of a rescan while the others stayed published.
+    EXPECT_EQ(resolveFruObjectPath(base, base + "_0",
+                                   {base, base + "_1", base + "_2"}, {}),
+              base + "_0");
+
+    // The FRU without a suffix dropped out.
+    EXPECT_EQ(resolveFruObjectPath(base, base,
+                                   {base + "_0", base + "_1", base + "_2"}, {}),
+              base);
+}
+
+TEST(ResolveFruObjectPath, PreviousPathInUseGetsNextSuffix)
+{
+    const std::string base = "/xyz/openbmc_project/FruDevice/PM9D3a";
+
+    EXPECT_EQ(resolveFruObjectPath(base, base + "_0", {base, base + "_0"}, {}),
+              base + "_1");
+}
+
+TEST(ResolveFruObjectPath, SkipsReservedPaths)
+{
+    const std::string base = "/xyz/openbmc_project/FruDevice/PM9D3a";
+
+    // _0 belongs to a FRU that is not published right now.
+    EXPECT_EQ(resolveFruObjectPath(base, std::nullopt, {base}, {base + "_0"}),
+              base + "_1");
+    EXPECT_EQ(resolveFruObjectPath(base, std::nullopt, {}, {base}),
+              base + "_0");
+}
+
+TEST(ResolveFruObjectPath, IgnoresPreviousPathOfOtherProduct)
+{
+    const std::string base = "/xyz/openbmc_project/FruDevice/PM9D3a";
+
+    EXPECT_EQ(resolveFruObjectPath(
+                  base, "/xyz/openbmc_project/FruDevice/QM9D3a", {}, {}),
+              base);
 }

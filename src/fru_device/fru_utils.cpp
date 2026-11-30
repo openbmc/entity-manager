@@ -8,6 +8,7 @@
 
 #include <phosphor-logging/lg2.hpp>
 
+#include <algorithm>
 #include <array>
 #include <charconv>
 #include <chrono>
@@ -15,8 +16,10 @@
 #include <cstdint>
 #include <filesystem>
 #include <format>
+#include <initializer_list>
 #include <iomanip>
 #include <numeric>
+#include <optional>
 #include <regex>
 #include <set>
 #include <sstream>
@@ -1465,45 +1468,73 @@ bool createDummyArea(fruAreas fruArea, std::vector<uint8_t>& areaData)
     return true;
 }
 
-// Get all device dbus path and match path with product name using
-// regular expression and find the device index for all devices.
-
-std::optional<int> findIndexForFRU(DBusIntfMap& dbusInterfaceMap,
-                                   std::string& productName)
+// Returns -1 if path is basePath itself, N if path is basePath + "_N", and
+// nullopt if path belongs to a different product name.
+static std::optional<int> getFruPathIndex(std::string_view path,
+                                          std::string_view basePath)
 {
-    int highest = -1;
-    bool found = false;
-
-    for (const auto& busIface : dbusInterfaceMap)
-    {
-        std::string path = busIface.second->get_object_path();
-        if (std::regex_match(path, std::regex(productName + "(_\\d+|)$")))
-        {
-            // Check if the match named has extra information.
-            found = true;
-            std::smatch baseMatch;
-
-            bool match = std::regex_match(path, baseMatch,
-                                          std::regex(productName + "_(\\d+)$"));
-            if (match)
-            {
-                if (baseMatch.size() == 2)
-                {
-                    std::ssub_match baseSubMatch = baseMatch[1];
-                    std::string base = baseSubMatch.str();
-
-                    int value = std::stoi(base);
-                    highest = (value > highest) ? value : highest;
-                }
-            }
-        }
-    } // end searching objects
-
-    if (!found)
+    if (!path.starts_with(basePath))
     {
         return std::nullopt;
     }
-    return highest;
+
+    std::string_view suffix = path.substr(basePath.size());
+    if (suffix.empty())
+    {
+        return -1;
+    }
+    if (!suffix.starts_with('_'))
+    {
+        return std::nullopt;
+    }
+    suffix.remove_prefix(1);
+    if (suffix.empty() || !std::ranges::all_of(suffix, [](char c) {
+            return c >= '0' && c <= '9';
+        }))
+    {
+        return std::nullopt;
+    }
+
+    int index = 0;
+    auto [ptr, ec] = std::from_chars(suffix.begin(), suffix.end(), index);
+    if (ec != std::errc() || ptr != suffix.end())
+    {
+        return std::nullopt;
+    }
+    return index;
+}
+
+std::string resolveFruObjectPath(const std::string& basePath,
+                                 const std::optional<std::string>& previousPath,
+                                 const std::set<std::string>& usedPaths,
+                                 const std::set<std::string>& reservedPaths)
+{
+    if (previousPath && getFruPathIndex(*previousPath, basePath) &&
+        !usedPaths.contains(*previousPath))
+    {
+        return *previousPath;
+    }
+
+    bool found = false;
+    int highest = -1;
+    for (const std::set<std::string>* paths : {&usedPaths, &reservedPaths})
+    {
+        for (const std::string& path : *paths)
+        {
+            std::optional<int> index = getFruPathIndex(path, basePath);
+            if (index)
+            {
+                found = true;
+                highest = std::max(highest, *index);
+            }
+        }
+    }
+
+    if (!found)
+    {
+        return basePath;
+    }
+    return basePath + '_' + std::to_string(highest + 1);
 }
 
 // This function does format fru data as per IPMI format and find the
