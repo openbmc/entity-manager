@@ -43,6 +43,47 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "580255f5_577d62bf",
+        "filename": "docs/nvme_device_configuration.md",
+        "patchSetId": 5
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1000008
+      },
+      "writtenOn": "2026-12-01T22:31:44Z",
+      "side": 1,
+      "message": "+1, hopefully these details could be encoded into the config of the parent entity.",
+      "parentUuid": "80b64fd6_940dfa08",
+      "range": {
+        "startLine": 2,
+        "startChar": 1,
+        "endLine": 7,
+        "endChar": 1
+      },
+      "revId": "b917136e1f6baeea91a536339355eb845442aafd",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "19bac016_cbcd5623",
+        "filename": "src/nvme_device/nvme_device.cpp",
+        "patchSetId": 5
+      },
+      "lineNbr": 87,
+      "author": {
+        "id": 1000008
+      },
+      "writtenOn": "2026-12-01T22:31:44Z",
+      "side": 1,
+      "message": "Where would the code fail out of this function if the drive wasn\u0027t present?\n\nOur drives all have GPIOs for presence detect. I guess this just skips checking any GPIOs?",
+      "revId": "b917136e1f6baeea91a536339355eb845442aafd",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "5419730b_639257d5",
         "filename": "src/nvme_device/nvme_device.cpp",
         "patchSetId": 5
