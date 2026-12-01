@@ -55,7 +55,9 @@ so the configuration's own `Name`, `Type` and `Probe` are not on it. They are on
 
 #### `xyz.openbmc_project.Configuration.Probe`
 
-How entity-manager matched the configuration that created this object.
+How entity-manager matched the configuration that created this object. The
+object of a platform configuration's record carries it too, with the record's
+own `Name`, `Type` and `Probe`.
 
 ##### Properties
 
@@ -63,7 +65,8 @@ How entity-manager matched the configuration that created this object.
 already applied. The object path is this name with the characters a path segment
 cannot hold replaced.
 
-`std::string Type`: the configuration's type, for example `Board`.
+`std::string Type`: the configuration's type, for example `Board`, or the
+record's, for example `MCTPUSBDevice`.
 
 `array[string] Probe`: the probe statements the configuration was matched with.
 
