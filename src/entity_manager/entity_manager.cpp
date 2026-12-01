@@ -31,6 +31,7 @@
 #include <xyz/openbmc_project/Inventory/Item/System/common.hpp>
 #include <xyz/openbmc_project/Inventory/Item/common.hpp>
 
+#include <algorithm>
 #include <cstddef>
 #include <filesystem>
 #include <flat_map>
@@ -40,6 +41,7 @@
 #include <optional>
 #include <regex>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 constexpr const char* tempConfigDir = "/tmp/configuration/";
@@ -255,6 +257,76 @@ static bool recordDisabled(const nlohmann::json::object_t& item)
 {
     auto findStatus = item.find("Status");
     return findStatus != item.end() && findStatus->second == "disabled";
+}
+
+std::optional<sdbusplus::object_path> EntityManager::findBoardEntry(
+    const std::string& boardName, const std::string& entryName) const
+{
+    // Another configuration may share the board's Name.
+    for (const auto& [_, config] : systemConfiguration)
+    {
+        if (config.name != boardName)
+        {
+            continue;
+        }
+        std::optional<std::string> type =
+            em_utils::resolveConfigType(config.type);
+        if (!type || *type == "Platform")
+        {
+            continue;
+        }
+        for (const nlohmann::json::object_t& entry : config.exposesRecords)
+        {
+            auto name = entry.find("Name");
+            if (name == entry.end() || name->second != entryName ||
+                recordDisabled(entry))
+            {
+                continue;
+            }
+            std::string boardSegment = boardName;
+            return em_utils::buildInventorySystemPath(boardSegment, *type) /
+                   dbus_util::sanitizeForDBusPathSegment(entryName);
+        }
+    }
+    return std::nullopt;
+}
+
+void EntityManager::refreshDescribesAssoc(
+    const EMConfig& config, size_t exposesIndex,
+    const sdbusplus::object_path& ifacePath)
+{
+    static constexpr std::string_view assocIface = sdbusplus::common::xyz::
+        openbmc_project::association::Definitions::interface;
+
+    removeInterfaces(config, [&](auto& iface) {
+        return iface.get_object_path() == ifacePath &&
+               iface.get_interface_name() == assocIface;
+    });
+
+    const nlohmann::json::object_t& item = config.exposesRecords[exposesIndex];
+    const std::string& recordName =
+        item.at("Name").get_ref<const std::string&>();
+    auto board = item.find("Board");
+    if (board == item.end() || !board->second.is_string())
+    {
+        return;
+    }
+    std::optional<sdbusplus::object_path> entry =
+        findBoardEntry(board->second.get_ref<const std::string&>(), recordName);
+    if (!entry)
+    {
+        lg2::debug("No entry {NAME} on board {BOARD}", "NAME", recordName,
+                   "BOARD", board->second);
+        return;
+    }
+
+    std::shared_ptr<sdbusplus::asio::dbus_interface> iface =
+        dbus_interface.createInterface(ifacePath, std::string(assocIface),
+                                       config.name);
+    iface->register_property(
+        "Associations",
+        std::vector<Association>{{"describes", "described_by", entry->str}});
+    dbus_interface::tryIfaceInitialize(iface);
 }
 
 static sdbusplus::object_path recordPath(
@@ -556,15 +628,32 @@ void EntityManager::refreshPlatformRecord(
                         record_probe::recordPasses(recordProbe, probeContext);
     const std::optional<bool> passed =
         std::exchange(recordProbe.passed, passes);
-    if (passed == passes)
-    {
-        return;
-    }
 
     std::string pathName = config.name;
     const sdbusplus::object_path objectPath =
         em_utils::buildInventorySystemPath(pathName, "Platform");
     const sdbusplus::object_path ifacePath = recordPath(objectPath, recordName);
+
+    auto board = item.find("Board");
+    const auto* boardName = board == item.end()
+                                ? nullptr
+                                : board->second.get_ptr<const std::string*>();
+    const bool boardFound =
+        boardName != nullptr &&
+        std::ranges::contains(probeContext.foundNames, *boardName);
+    const bool boardChanged =
+        std::exchange(recordProbe.boardFound, boardFound) != boardFound;
+
+    if (passed == passes)
+    {
+        // The record stays, but the board its association points to may have
+        // come or gone.
+        if (recordProbe.published && boardChanged)
+        {
+            refreshDescribesAssoc(config, exposesIndex, ifacePath);
+        }
+        return;
+    }
 
     if (!passes)
     {
@@ -597,6 +686,7 @@ void EntityManager::refreshPlatformRecord(
     postProbeConfig(*itemPath, recordName,
                     item.at("Type").get_ref<const std::string&>(),
                     recordProbe.probeStmt, config.name);
+    refreshDescribesAssoc(config, exposesIndex, *itemPath);
     recordProbe.published = true;
     if (passed.has_value())
     {
