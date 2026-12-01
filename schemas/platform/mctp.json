@@ -4,7 +4,7 @@
         "MCTPBridgedEndpoint": {
             "properties": {
                 "Board": {
-                    "description": "Name of the board inventory object this device is on. The named board must be present, so it is expected as a FOUND precondition in the platform Probe. Optional; if absent, the bridge's own board is used.",
+                    "description": "Name of the board inventory object this device is on. The named board must be present, so it is expected as a FOUND precondition in the platform Probe or in the record's Probe. Optional; if absent, the bridge's own board is used.",
                     "type": "string"
                 },
                 "Name": {
@@ -27,8 +27,12 @@
                     "minItems": 1
                 },
                 "Board": {
-                    "description": "Name of the board inventory object this device is on. Consumers use it to find the configuration that board exposes for the device, and to associate the resulting sensors with the correct board or chassis. The named board must be present, so it is expected as a FOUND precondition in the platform Probe.",
+                    "description": "Name of the board inventory object this device is on. Consumers use it to find the configuration that board exposes for the device, and to associate the resulting sensors with the correct board or chassis. The named board must be present, so it is expected as a FOUND precondition in the platform Probe or in the record's Probe.",
                     "type": "string"
+                },
+                "Probe": {
+                    "$ref": "../global.json#/$defs/Probe",
+                    "description": "Publish the record only while this probe passes. It is evaluated after the platform Probe, with the same syntax, so FOUND refers to configurations such as the boards the record names. It is published on xyz.openbmc_project.Configuration.Probe of the record's object rather than with the record's other properties."
                 },
                 "RootHubPosition": {
                     "description": "Which of the SOC's USB root hubs the device is reached through, counting from zero. Only the host controllers count: a companion controller serving the same ports at a lower speed is not a root hub of its own. The bus number the kernel gives that hub is not fixed, so it is read from sysfs rather than named here.",
@@ -65,6 +69,7 @@
                 "Interface",
                 "Name",
                 "Board",
+                "Probe",
                 "Type"
             ],
             "additionalProperties": false,

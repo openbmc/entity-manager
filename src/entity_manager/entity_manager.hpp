@@ -7,6 +7,7 @@
 #include "configuration.hpp"
 #include "dbus_interface.hpp"
 #include "power_status_monitor.hpp"
+#include "record_probe.hpp"
 #include "system_configuration.hpp"
 #include "topology.hpp"
 
@@ -14,10 +15,13 @@
 #include <sdbusplus/asio/connection.hpp>
 #include <sdbusplus/asio/object_server.hpp>
 
+#include <cstddef>
 #include <flat_map>
+#include <functional>
 #include <optional>
 #include <string>
 #include <unordered_set>
+#include <vector>
 
 class EntityManager
 {
@@ -63,7 +67,9 @@ class EntityManager
         size_t count, const boost::system::error_code& ec);
     void onScanComplete(size_t count,
                         const SystemConfiguration& oldConfiguration,
-                        const SystemConfiguration& missingConfigurations);
+                        const SystemConfiguration& missingConfigurations,
+                        const MapperGetSubTreeResponse& dbusProbeObjects,
+                        const std::vector<std::string>& passedProbes);
 
     void registerCallback(const sdbusplus::object_path& path);
     void publishNewConfiguration(const size_t& instance, size_t count,
@@ -73,7 +79,8 @@ class EntityManager
     void postProbeConfig(const sdbusplus::object_path& objectPath,
                          const std::string& configName,
                          const std::string& configType,
-                         const std::vector<std::string>& probeStmt);
+                         const std::vector<std::string>& probeStmt,
+                         const std::string& parent);
     void postBoardToDBus(
         const std::string& configId, const EMConfig& configObject,
         std::map<sdbusplus::object_path, std::string>& newObjects);
@@ -90,6 +97,20 @@ class EntityManager
         const std::string& configNameOrig, const std::string& itemType,
         const ConfigPointer& configPtr,
         const sdbusplus::object_path& ifacePath);
+
+    // @returns whether any interface matched
+    bool removeInterfaces(
+        const EMConfig& config,
+        const std::function<bool(sdbusplus::asio::dbus_interface&)>& match);
+
+    // Publishes or withdraws the records of platforms whose Probe changed
+    // result.
+    void refreshPlatformRecords(const record_probe::Context& probeContext);
+    void refreshPlatformRecord(const std::string& configId, EMConfig& config,
+                               size_t exposesIndex,
+                               const record_probe::Context& probeContext);
+    void withdrawPlatformRecord(const EMConfig& config,
+                                const sdbusplus::object_path& ifacePath);
 
     void pruneConfiguration(const std::string& name, const EMConfig& device);
 

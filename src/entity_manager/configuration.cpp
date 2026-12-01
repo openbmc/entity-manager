@@ -161,12 +161,21 @@ void Configuration::filterProbeInterfaces()
 {
     for (auto it = configurations.begin(); it != configurations.end();)
     {
-        for (const probe::Token& token : it->probeTokens)
+        std::vector<const std::vector<probe::Token>*> tokenLists{
+            &it->probeTokens};
+        for (const RecordProbe& recordProbe : it->recordProbes)
         {
-            // Only D-Bus probes name an interface to collect.
-            if (token.dbus.has_value())
+            tokenLists.push_back(&recordProbe.probeTokens);
+        }
+        for (const std::vector<probe::Token>* tokens : tokenLists)
+        {
+            for (const probe::Token& token : *tokens)
             {
-                probeInterfaces.emplace(token.dbus->interface);
+                // Only D-Bus probes name an interface to collect.
+                if (token.dbus.has_value())
+                {
+                    probeInterfaces.emplace(token.dbus->interface);
+                }
             }
         }
         it++;
