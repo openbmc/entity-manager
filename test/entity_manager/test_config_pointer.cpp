@@ -5,12 +5,25 @@
 
 #include <gtest/gtest.h>
 
+static std::vector<ExposesRecord> toRecords(
+    const std::vector<nlohmann::json::object_t>& records)
+{
+    std::vector<ExposesRecord> out;
+    out.reserve(records.size());
+    for (const nlohmann::json::object_t& record : records)
+    {
+        out.emplace_back(record);
+    }
+    return out;
+}
+
 TEST(ConfigPointerJson, DeletesExposeWithoutMovingLaterSlots)
 {
     EMConfig config;
     config.name = "TestBoard";
     config.type = "Board";
-    config.exposesRecords = {{{"Name", "first"}}, {{"Name", "second"}}};
+    config.exposesRecords =
+        toRecords({{{"Name", "first"}}, {{"Name", "second"}}});
 
     SystemConfiguration configuration = {{"823", config}};
 
@@ -20,8 +33,8 @@ TEST(ConfigPointerJson, DeletesExposeWithoutMovingLaterSlots)
 
     EXPECT_EQ(configuration["823"].exposesRecords.size(), 2);
     nlohmann::json::object_t expected;
-    EXPECT_EQ(configuration["823"].exposesRecords[0], expected);
-    EXPECT_EQ(configuration["823"].exposesRecords[1]["Name"], "updated");
+    EXPECT_EQ(configuration["823"].exposesRecords[0].json, expected);
+    EXPECT_EQ(configuration["823"].exposesRecords[1].json["Name"], "updated");
 }
 
 TEST(ConfigPointerJson, RejectsMissingLocationsWithoutChangingConfiguration)
@@ -29,7 +42,7 @@ TEST(ConfigPointerJson, RejectsMissingLocationsWithoutChangingConfiguration)
     EMConfig config;
     config.name = "TestBoard";
     config.type = "Board";
-    config.exposesRecords = {{{"Name", "first"}}};
+    config.exposesRecords = toRecords({{{"Name", "first"}}});
 
     SystemConfiguration configuration = {{"823", config}};
     const auto before = configuration;
@@ -42,8 +55,7 @@ TEST(ConfigPointerJson, RejectsMissingLocationsWithoutChangingConfiguration)
     EXPECT_EQ(configuration.size(), before.size());
     EXPECT_EQ(configuration.at("823").name, before.at("823").name);
     EXPECT_EQ(configuration.at("823").type, before.at("823").type);
-    EXPECT_EQ(configuration.at("823").exposesRecords,
-              before.at("823").exposesRecords);
+    EXPECT_EQ(configuration.at("823").toJson(), before.at("823").toJson());
 }
 
 static nlohmann::json::object_t getSampleConfigRecord()
@@ -81,7 +93,7 @@ TEST(ConfigPointer, rejectsNonObjectExposeReplacement)
     SystemConfiguration systemConfiguration;
     EMConfig& board = systemConfiguration["823"];
     board = getSampleConfig();
-    board.exposesRecords.push_back(getSampleConfigRecord());
+    board.exposesRecords.emplace_back(getSampleConfigRecord());
     const nlohmann::json before = board.toJson();
 
     EXPECT_FALSE(ConfigPointer("823", 0).write("new", systemConfiguration));
@@ -93,7 +105,7 @@ TEST(ConfigPointer, writeExposesRecord)
     SystemConfiguration systemConfiguration;
     systemConfiguration["823"] = getSampleConfig();
 
-    systemConfiguration["823"].exposesRecords.push_back(
+    systemConfiguration["823"].exposesRecords.emplace_back(
         getSampleConfigRecord());
 
     ConfigPointer ptr("823", 0);
@@ -108,11 +120,13 @@ TEST(ConfigPointer, writeExposesRecord)
 
     ASSERT_EQ(systemConfiguration["823"].exposesRecords.size(), 1);
 
-    ASSERT_TRUE(systemConfiguration["823"].exposesRecords[0].contains("Type"));
-    EXPECT_EQ(systemConfiguration["823"].exposesRecords[0]["Type"], "TMP");
+    ASSERT_TRUE(
+        systemConfiguration["823"].exposesRecords[0].json.contains("Type"));
+    EXPECT_EQ(systemConfiguration["823"].exposesRecords[0].json["Type"], "TMP");
 
-    ASSERT_TRUE(systemConfiguration["823"].exposesRecords[0].contains("Name"));
-    EXPECT_EQ(systemConfiguration["823"].exposesRecords[0]["Name"],
+    ASSERT_TRUE(
+        systemConfiguration["823"].exposesRecords[0].json.contains("Name"));
+    EXPECT_EQ(systemConfiguration["823"].exposesRecords[0].json["Name"],
               "SCM_TEMP_2");
 }
 
@@ -121,7 +135,7 @@ TEST(ConfigPointer, writeConfigProperty)
     SystemConfiguration systemConfiguration;
     systemConfiguration["823"] = getSampleConfig();
 
-    systemConfiguration["823"].exposesRecords.push_back(
+    systemConfiguration["823"].exposesRecords.emplace_back(
         getSampleConfigRecord());
 
     ConfigPointer ptr("823", 0, "Name");
@@ -134,8 +148,9 @@ TEST(ConfigPointer, writeConfigProperty)
 
     ASSERT_EQ(systemConfiguration["823"].exposesRecords.size(), 1);
 
-    ASSERT_TRUE(systemConfiguration["823"].exposesRecords[0].contains("Name"));
-    EXPECT_EQ(systemConfiguration["823"].exposesRecords[0]["Name"],
+    ASSERT_TRUE(
+        systemConfiguration["823"].exposesRecords[0].json.contains("Name"));
+    EXPECT_EQ(systemConfiguration["823"].exposesRecords[0].json["Name"],
               "OTHER_NAME");
 }
 
@@ -144,7 +159,7 @@ TEST(ConfigPointer, writeConfigArrayProperty)
     SystemConfiguration systemConfiguration;
     systemConfiguration["823"] = getSampleConfig();
 
-    systemConfiguration["823"].exposesRecords.push_back(
+    systemConfiguration["823"].exposesRecords.emplace_back(
         getSampleConfigRecord());
 
     ConfigPointer ptr("823", 0, "Thresholds", 0);
@@ -162,15 +177,19 @@ TEST(ConfigPointer, writeConfigArrayProperty)
 
     ASSERT_EQ(systemConfiguration["823"].exposesRecords.size(), 1);
 
-    ASSERT_TRUE(
-        systemConfiguration["823"].exposesRecords[0].contains("Thresholds"));
-    ASSERT_TRUE(
-        systemConfiguration["823"].exposesRecords[0]["Thresholds"].is_array());
-    ASSERT_EQ(systemConfiguration["823"].exposesRecords[0]["Thresholds"].size(),
-              1);
-    EXPECT_EQ(
-        systemConfiguration["823"].exposesRecords[0]["Thresholds"][0]["Value"],
-        "10");
+    ASSERT_TRUE(systemConfiguration["823"].exposesRecords[0].json.contains(
+        "Thresholds"));
+    ASSERT_TRUE(systemConfiguration["823"]
+                    .exposesRecords[0]
+                    .json["Thresholds"]
+                    .is_array());
+    ASSERT_EQ(
+        systemConfiguration["823"].exposesRecords[0].json["Thresholds"].size(),
+        1);
+    EXPECT_EQ(systemConfiguration["823"]
+                  .exposesRecords[0]
+                  .json["Thresholds"][0]["Value"],
+              "10");
 }
 
 TEST(ConfigPointer, writeNestedInterfaceProperties)
@@ -180,9 +199,10 @@ TEST(ConfigPointer, writeNestedInterfaceProperties)
     systemConfiguration["823"]
         .extraInterfaces["xyz.openbmc_project.Inventory.Decorator.Asset"] = {
         {"Model", "old"}};
-    systemConfiguration["823"].exposesRecords.push_back(
+    systemConfiguration["823"].exposesRecords.emplace_back(
         getSampleConfigRecord());
-    systemConfiguration["823"].exposesRecords[0]["Polling"] = {{"Interval", 1}};
+    systemConfiguration["823"].exposesRecords[0].json["Polling"] = {
+        {"Interval", 1}};
 
     EXPECT_FALSE(
         ConfigPointer("823", "xyz.openbmc_project.Inventory.Decorator.Asset")
@@ -195,38 +215,45 @@ TEST(ConfigPointer, writeNestedInterfaceProperties)
                     .withName("Value")
                     .write("15", systemConfiguration));
 
-    EXPECT_EQ(
-        systemConfiguration["823"].exposesRecords[0]["Polling"]["Interval"], 2);
-    EXPECT_EQ(
-        systemConfiguration["823"].exposesRecords[0]["Thresholds"][0]["Value"],
-        "15");
-    EXPECT_EQ(
-        systemConfiguration["823"].exposesRecords[0]["Thresholds"][0]["Name"],
-        "upper critical");
+    EXPECT_EQ(systemConfiguration["823"]
+                  .exposesRecords[0]
+                  .json["Polling"]["Interval"],
+              2);
+    EXPECT_EQ(systemConfiguration["823"]
+                  .exposesRecords[0]
+                  .json["Thresholds"][0]["Value"],
+              "15");
+    EXPECT_EQ(systemConfiguration["823"]
+                  .exposesRecords[0]
+                  .json["Thresholds"][0]["Name"],
+              "upper critical");
 }
 
 TEST(ConfigPointer, deleteKeepsExposeIndices)
 {
     SystemConfiguration systemConfiguration;
     systemConfiguration["823"] = getSampleConfig();
-    systemConfiguration["823"].exposesRecords.push_back(
+    systemConfiguration["823"].exposesRecords.emplace_back(
         getSampleConfigRecord());
-    systemConfiguration["823"].exposesRecords.push_back(
+    systemConfiguration["823"].exposesRecords.emplace_back(
         getSampleConfigRecord());
 
     EXPECT_TRUE(ConfigPointer("823", 0).write(nullptr, systemConfiguration));
     EXPECT_TRUE(ConfigPointer("823", 1).withName("Name").write(
         "second", systemConfiguration));
 
-    EXPECT_TRUE(systemConfiguration["823"].exposesRecords[0].empty());
-    EXPECT_EQ(systemConfiguration["823"].exposesRecords[1]["Name"], "second");
+    EXPECT_TRUE(systemConfiguration["823"].exposesRecords[0].json.empty());
+    EXPECT_EQ(systemConfiguration["823"].exposesRecords[1].json["Name"],
+              "second");
 
     EXPECT_TRUE(ConfigPointer("823", 1, "Thresholds", 0)
                     .write(nullptr, systemConfiguration));
     EXPECT_TRUE(systemConfiguration["823"]
-                    .exposesRecords[1]["Thresholds"][0]
+                    .exposesRecords[1]
+                    .json["Thresholds"][0]
                     .is_null());
-    EXPECT_EQ(systemConfiguration["823"].exposesRecords[1]["Name"], "second");
+    EXPECT_EQ(systemConfiguration["823"].exposesRecords[1].json["Name"],
+              "second");
 }
 
 TEST(ConfigPointer, reusesDeletedExposeSlot)
@@ -234,9 +261,9 @@ TEST(ConfigPointer, reusesDeletedExposeSlot)
     SystemConfiguration systemConfiguration;
     EMConfig& board = systemConfiguration["823"];
     board = getSampleConfig();
-    board.exposesRecords.push_back(getSampleConfigRecord());
-    board.exposesRecords.push_back(getSampleConfigRecord());
-    board.exposesRecords[1]["Name"] = "second";
+    board.exposesRecords.emplace_back(getSampleConfigRecord());
+    board.exposesRecords.emplace_back(getSampleConfigRecord());
+    board.exposesRecords[1].json["Name"] = "second";
     nlohmann::json expected = board.toJson();
 
     ASSERT_TRUE(ConfigPointer("823", 0).write(nullptr, systemConfiguration));
@@ -263,9 +290,9 @@ class ConfigPointerFailureTest : public ::testing::Test
     void SetUp() override
     {
         systemConfiguration["823"] = getSampleConfig();
-        systemConfiguration["823"].exposesRecords.push_back(
+        systemConfiguration["823"].exposesRecords.emplace_back(
             getSampleConfigRecord());
-        systemConfiguration["823"].exposesRecords[0]["Polling"] = {
+        systemConfiguration["823"].exposesRecords[0].json["Polling"] = {
             {"Interval", 1}};
     }
 

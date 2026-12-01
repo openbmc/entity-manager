@@ -23,6 +23,18 @@
 
 using json = nlohmann::json;
 
+static std::vector<ExposesRecord> toRecords(
+    const std::vector<nlohmann::json::object_t>& records)
+{
+    std::vector<ExposesRecord> out;
+    out.reserve(records.size());
+    for (const nlohmann::json::object_t& record : records)
+    {
+        out.emplace_back(record);
+    }
+    return out;
+}
+
 static json resolveExposes(EMConfig record)
 {
     DBusObject dbusObject = {{"", {}}};
@@ -40,16 +52,16 @@ static EMConfig bindingConfig()
     record.name = "Test Board";
     record.type = "Board";
     record.probeStmt = {"TRUE"};
-    record.exposesRecords = {
-        {{"Name", "Fan $index"},
-         {"Type", "AspeedFan"},
-         {"BindConnector", "Connector $index"}},
-        {{"Name", "Connector $index"},
-         {"Type", "IntelFanConnector"},
-         {"Status", "disabled"},
-         {"Pwm", 0},
-         {"Tachs", json::array({0})},
-         {"PwmName", "PWM $index"}}};
+    record.exposesRecords = toRecords(
+        {{{"Name", "Fan $index"},
+          {"Type", "AspeedFan"},
+          {"BindConnector", "Connector $index"}},
+         {{"Name", "Connector $index"},
+          {"Type", "IntelFanConnector"},
+          {"Status", "disabled"},
+          {"Pwm", 0},
+          {"Tachs", json::array({0})},
+          {"PwmName", "PWM $index"}}});
     return record;
 }
 
@@ -66,9 +78,9 @@ TEST(ExposeActions, BindsTemplatedNameWithinSameConfiguration)
 TEST(ExposeActions, ResolvesPropertiesInsertedByBind)
 {
     EMConfig record = bindingConfig();
-    record.exposesRecords.at(0)["BindConnector"] = "Connector";
-    record.exposesRecords.at(1)["Name"] = "Connector";
-    record.exposesRecords.at(1)["PwmName"] = "PWM $index $unresolved";
+    record.exposesRecords.at(0).json["BindConnector"] = "Connector";
+    record.exposesRecords.at(1).json["Name"] = "Connector";
+    record.exposesRecords.at(1).json["PwmName"] = "PWM $index $unresolved";
     const json resolved = resolveExposes(record);
     const auto& fan = resolved.at("Exposes").at(0);
 
@@ -94,8 +106,8 @@ TEST(TemplateFields, PreservesTopLevelType)
         record.name = "Test Board";
         record.type = type;
         record.probeStmt = {"TRUE"};
-        record.exposesRecords = {
-            {{"Name", "Sensor $index"}, {"Type", "TMP75"}, {"Bus", "$bus"}}};
+        record.exposesRecords = toRecords(
+            {{{"Name", "Sensor $index"}, {"Type", "TMP75"}, {"Bus", "$bus"}}});
         SystemConfiguration configuration;
         std::optional<std::string> replaceStr;
 
@@ -176,22 +188,22 @@ TEST(ExposeActions, SkipsDeletedSlotsAndRetainsDisabledBindingTemplates)
                             {"Status", "disabled"},
                             {"Pwm", 0},
                             {"Tachs", json::array({0})}};
-    cached.exposesRecords = {{}, connector.get<json::object_t>()};
+    cached.exposesRecords = toRecords({{}, connector.get<json::object_t>()});
     EMConfig record;
     record.name = "Fan board";
-    record.exposesRecords = {{{"Name", "Fan"},
-                              {"Type", "AspeedFan"},
-                              {"BindConnector", "Connector"}}};
+    record.exposesRecords = toRecords({{{"Name", "Fan"},
+                                        {"Type", "AspeedFan"},
+                                        {"BindConnector", "Connector"}}});
     const DBusObject dbusObject = {{"", {}}};
     std::optional<std::string> replaceStr;
 
     scan::detail::applyTemplatesAndExposeActions("fan", record, dbusObject, 1,
                                                  replaceStr, configuration);
 
-    EXPECT_TRUE(configuration.at("cached").exposesRecords.at(0).empty());
-    EXPECT_EQ(record.exposesRecords.at(0).at("Connector").at("Name"),
+    EXPECT_TRUE(configuration.at("cached").exposesRecords.at(0).json.empty());
+    EXPECT_EQ(record.exposesRecords.at(0).json.at("Connector").at("Name"),
               "Connector");
-    EXPECT_EQ(configuration.at("cached").exposesRecords.at(1).at("Status"),
+    EXPECT_EQ(configuration.at("cached").exposesRecords.at(1).json.at("Status"),
               "okay");
 }
 
@@ -202,9 +214,13 @@ static EMConfig namedConfig(const std::string& name)
     return config;
 }
 
-static void recordScanCompletion(size_t& completions)
+static void recordScanCompletion(
+    size_t& completions, std::vector<std::string>& passedProbes,
+    const MapperGetSubTreeResponse& /*unused*/,
+    const std::vector<std::string>& scanPassedProbes)
 {
     ++completions;
+    passedProbes = scanPassedProbes;
 }
 
 static void drainPendingBusCalls(sdbusplus::asio::connection& bus)
@@ -244,9 +260,11 @@ TEST(PerformScan, ProcessesConfigurationWithTrueProbe)
     std::vector<EMConfig> configurations = {valid};
 
     size_t completions = 0;
+    std::vector<std::string> passedProbes;
     auto scan = std::make_shared<scan::PerformScan>(
         em, missing, configurations,
-        std::bind_front(recordScanCompletion, std::ref(completions)));
+        std::bind_front(recordScanCompletion, std::ref(completions),
+                        std::ref(passedProbes)));
 
     scan->run();
 
@@ -259,6 +277,7 @@ TEST(PerformScan, ProcessesConfigurationWithTrueProbe)
     io.run();
 
     EXPECT_EQ(completions, 1);
+    EXPECT_TRUE(std::ranges::contains(passedProbes, valid.name));
     ASSERT_EQ(em.systemConfiguration.size(), 1U);
     EXPECT_EQ(em.systemConfiguration.at(valid.name).toJson(), valid.toJson());
 
@@ -362,11 +381,11 @@ TEST(RestorePersistedConfigurations, RestoresCachedMatchedInstance)
         scan::detail::getRecordName(properties, probeName);
     SystemConfiguration configuration;
     EMConfig restored = namedConfig("Nvidia RTX PRO 6000 Blackwell 2");
-    restored.exposesRecords = {
-        {{"Name", "Disabled sensor"},
-         {"Type", "TMP75"},
-         {"Status", "disabled"}},
-        {{"Name", "Runtime sensor"}, {"Type", "TMP75"}, {"Bus", 9}}};
+    restored.exposesRecords = toRecords(
+        {{{"Name", "Disabled sensor"},
+          {"Type", "TMP75"},
+          {"Status", "disabled"}},
+         {{"Name", "Runtime sensor"}, {"Type", "TMP75"}, {"Bus", 9}}});
     SystemConfiguration cached = {{recordId, restored}};
     SystemConfiguration missing;
     scan::FoundDevices devices = {{properties, "/fru/blackwell"}};

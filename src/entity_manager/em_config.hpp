@@ -9,7 +9,34 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
+
+// The Probe of a platform configuration's record, which fromJson takes out of
+// the record so that it is neither templated nor published with it.
+struct RecordProbe
+{
+    bool isArrayProbeStmt = true;
+    // Empty for a record without a Probe, which always passes.
+    std::vector<std::string> probeStmt;
+    std::vector<probe::Token> probeTokens;
+    std::shared_ptr<const probe::Ast> probeAst;
+    // Whether the Probe passed when last evaluated for the live configuration,
+    // unset before that.
+    std::optional<bool> passed;
+    bool published = false;
+};
+
+struct ExposesRecord
+{
+    explicit ExposesRecord(nlohmann::json::object_t json = {}) :
+        json(std::move(json))
+    {}
+
+    nlohmann::json::object_t json;
+    // Set for each record of a platform configuration.
+    std::optional<RecordProbe> probe;
+};
 
 class EMConfig
 {
@@ -36,7 +63,9 @@ class EMConfig
 
     // Empty objects mark deleted slots and serialize as null. Keep their
     // indices stable until cached configurations are restored.
-    std::vector<nlohmann::json::object_t> exposesRecords;
+    // fromJson rejects a platform record whose Probe does not parse, and
+    // records of a platform that share a Name.
+    std::vector<ExposesRecord> exposesRecords;
 
     // map of extra interfaces starting with 'xyz.openbmc_project....'
     std::flat_map<std::string, nlohmann::json::object_t> extraInterfaces;
@@ -44,4 +73,8 @@ class EMConfig
   private:
     // @throws exception on error, prefer 'fromJson' function
     explicit EMConfig(const nlohmann::json::object_t& config);
+
+    // @throws std::invalid_argument if records share a Name
+    void checkRecordNames() const;
+    bool parseRecordProbes();
 };

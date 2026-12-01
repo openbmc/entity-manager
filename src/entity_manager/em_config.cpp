@@ -1,12 +1,20 @@
 
 #include "em_config.hpp"
 
+#include "../dbus_util.hpp"
 #include "probe_parser.hpp"
 
 #include <nlohmann/json.hpp>
 #include <phosphor-logging/lg2.hpp>
 
+#include <cstddef>
 #include <expected>
+#include <flat_set>
+#include <memory>
+#include <optional>
+#include <string>
+#include <utility>
+#include <vector>
 
 // @returns error message on failure
 template <typename T>
@@ -105,9 +113,8 @@ static bool parseProbe(std::vector<std::string>& probeStmt,
     return true;
 }
 
-static bool parseExposesRecord(
-    std::vector<nlohmann::json::object_t>& exposesRecords,
-    const nlohmann::json::object_t* obj)
+static bool parseExposesRecord(std::vector<ExposesRecord>& exposesRecords,
+                               const nlohmann::json::object_t* obj)
 {
     std::string value;
 
@@ -129,7 +136,7 @@ static bool parseExposesRecord(
     return true;
 }
 
-static bool parseExposes(std::vector<nlohmann::json::object_t>& exposesRecords,
+static bool parseExposes(std::vector<ExposesRecord>& exposesRecords,
                          const nlohmann::json::object_t& config)
 {
     auto findExposes = config.find("Exposes");
@@ -189,6 +196,55 @@ static bool parseExtraInterfaces(
     return true;
 }
 
+void EMConfig::checkRecordNames() const
+{
+    std::flat_set<std::string> names;
+    for (const ExposesRecord& record : exposesRecords)
+    {
+        const std::string& recordName =
+            record.json.at("Name").get_ref<const std::string&>();
+        // Each record is published on an object of its own.
+        if (!names.insert(dbus_util::sanitizeForDBusPathSegment(recordName))
+                 .second)
+        {
+            throw std::invalid_argument(
+                std::format("records of configuration '{}' share the Name '{}'",
+                            name, recordName));
+        }
+    }
+}
+
+bool EMConfig::parseRecordProbes()
+{
+    for (ExposesRecord& exposesRecord : exposesRecords)
+    {
+        nlohmann::json::object_t& record = exposesRecord.json;
+        RecordProbe recordProbe;
+        std::vector<std::string> probeStmt{"TRUE"};
+        if (record.contains("Probe"))
+        {
+            if (!parseProbe(recordProbe.probeStmt, recordProbe.isArrayProbeStmt,
+                            record))
+            {
+                return false;
+            }
+            probeStmt = recordProbe.probeStmt;
+        }
+        std::optional<probe::ParsedProbe> parsed =
+            probe::parseProbeCommand(probeStmt);
+        if (!parsed)
+        {
+            return false;
+        }
+        recordProbe.probeTokens = std::move(parsed->tokens);
+        recordProbe.probeAst =
+            std::make_shared<const probe::Ast>(std::move(parsed->ast));
+        record.erase("Probe");
+        exposesRecord.probe = std::move(recordProbe);
+    }
+    return true;
+}
+
 EMConfig::EMConfig(const nlohmann::json::object_t& config)
 {
     std::expected<void, std::string> result;
@@ -222,11 +278,31 @@ EMConfig::EMConfig(const nlohmann::json::object_t& config)
     {
         throw std::invalid_argument("could not parse Exposes array");
     }
+    if (type == "Platform")
+    {
+        checkRecordNames();
+        if (!parseRecordProbes())
+        {
+            throw std::invalid_argument(std::format(
+                "invalid record Probe statement in configuration '{}'", name));
+        }
+    }
 
     if (!parseExtraInterfaces(extraInterfaces, config))
     {
         throw std::invalid_argument("could not parse extra DBus interfaces");
     }
+}
+
+// The probe statement should round-trip unchanged.
+static nlohmann::json probeToJson(bool isArray,
+                                  const std::vector<std::string>& probeStmt)
+{
+    if (!isArray && probeStmt.size() == 1)
+    {
+        return probeStmt.at(0);
+    }
+    return probeStmt;
 }
 
 nlohmann::json EMConfig::toJson() const
@@ -241,31 +317,23 @@ nlohmann::json::object_t EMConfig::toJsonObject() const
     res["Name"] = name;
     res["Type"] = type;
 
-    // probe statement should round-trip unchanged
-    if (!isArrayProbeStmt && probeStmt.size() == 1)
-    {
-        res["Probe"] = probeStmt.at(0);
-    }
-    else
-    {
-        res["Probe"] = nlohmann::json::array_t();
-        for (const auto& probe : probeStmt)
-        {
-            res["Probe"].push_back(probe);
-        }
-    }
+    res["Probe"] = probeToJson(isArrayProbeStmt, probeStmt);
 
     res["Exposes"] = nlohmann::json::array_t();
-    for (const auto& record : exposesRecords)
+    for (const ExposesRecord& record : exposesRecords)
     {
-        if (record.empty())
+        if (record.json.empty())
         {
             res["Exposes"].push_back(nullptr);
+            continue;
         }
-        else
+        nlohmann::json::object_t out = record.json;
+        if (record.probe && !record.probe->probeStmt.empty())
         {
-            res["Exposes"].push_back(record);
+            out["Probe"] = probeToJson(record.probe->isArrayProbeStmt,
+                                       record.probe->probeStmt);
         }
+        res["Exposes"].push_back(std::move(out));
     }
 
     for (const auto& [k, v] : extraInterfaces)
