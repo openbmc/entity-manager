@@ -1,0 +1,67 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d20910ce_11f581c7",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-01T15:24:42Z",
+      "side": 1,
+      "message": "perhaps to re-order your patch series to start with a basic config and then add new schemas and other stuff in later patches.\n\nOtherwise an entire config that already mostly agrees with existing schemas waits on feature work for a small number of its config records.\n\nDoes it sound good to you ?",
+      "revId": "7b139309d534e776aa8707fc52899ed753f3c422",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "65a866f7_1b92654d",
+        "filename": "configurations/intel/jncrp-baseboard.json",
+        "patchSetId": 4
+      },
+      "lineNbr": 935,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-01T15:24:42Z",
+      "side": 1,
+      "message": "please also probe on the manufacturer, e.g. `BOARD_MANUFACTURER`.",
+      "range": {
+        "startLine": 930,
+        "startChar": 0,
+        "endLine": 935,
+        "endChar": 6
+      },
+      "revId": "7b139309d534e776aa8707fc52899ed753f3c422",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "dc707173_c966b240",
+        "filename": "configurations/intel/jncrp-pdb.json",
+        "patchSetId": 4
+      },
+      "lineNbr": 62,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-01T15:24:42Z",
+      "side": 1,
+      "message": "how did you achieve `MUX` property on `xyz.openbmc_project.FruDevice` ?",
+      "range": {
+        "startLine": 62,
+        "startChar": 0,
+        "endLine": 62,
+        "endChar": 2
+      },
+      "revId": "7b139309d534e776aa8707fc52899ed753f3c422",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
