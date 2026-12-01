@@ -214,6 +214,10 @@
                 "ChannelNames": {
                     "$ref": "#/$defs/Types/ChannelNames"
                 },
+                "MuxIdleMode": {
+                    "type": "string",
+                    "enum": ["AsIs", "Disconnect"]
+                },
                 "Type": {
                     "type": "string",
                     "enum": [
