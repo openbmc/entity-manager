@@ -417,6 +417,24 @@
                 "Type": "IntelFanConnector"
             },
             {
+                "Address": "0x20",
+                "Bus": "$bus",
+                "Name": "Fan controller Left",
+                "Type": "MAX31790"
+            },
+            {
+                "Address": "0x23",
+                "Bus": "$bus",
+                "Name": "Fan controller Mid",
+                "Type": "MAX31790"
+            },
+            {
+                "Address": "0x2f",
+                "Bus": "$bus",
+                "Name": "Fan controller Right",
+                "Type": "MAX31790"
+            },
+            {
                 "Address": "0x48",
                 "Bus": "$bus",
                 "Name": "Fan Board Temp",
