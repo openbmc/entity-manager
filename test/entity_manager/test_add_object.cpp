@@ -16,6 +16,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
+#include <map>
 #include <memory>
 #include <optional>
 #include <string>
@@ -319,6 +320,27 @@ TEST_F(ConfigObjectTest, RemoveDeviceInterfacesRemovesConfigObject)
 
     iface->removeDeviceInterfaces(sysConfig[kBoardId]);
     EXPECT_FALSE(exposesConfigObject(path));
+}
+
+TEST_F(ConfigObjectTest, BoardHasAddObject)
+{
+    iface->createAddObjectMethod(kBoardId, boardPath, sysConfig, kBoardId);
+
+    call(boardPath, "xyz.openbmc_project.AddObject", "AddObject",
+         std::map<std::string, std::variant<std::string>>{
+             {"Name", "Zone"}, {"Type", "Pid.Zone"}});
+    EXPECT_EQ(sysConfig[kBoardId].exposesRecords.size(), 1U);
+}
+
+TEST_F(ConfigObjectTest, PlatformHasNoAddObject)
+{
+    sysConfig[kBoardId].type = "Platform";
+    iface->createAddObjectMethod(kBoardId, boardPath, sysConfig, kBoardId);
+
+    EXPECT_TRUE(tryCall(boardPath, "xyz.openbmc_project.AddObject", "AddObject",
+                        std::map<std::string, std::variant<std::string>>{
+                            {"Name", "Zone"}, {"Type", "Pid.Zone"}}));
+    EXPECT_TRUE(sysConfig[kBoardId].exposesRecords.empty());
 }
 
 class PublishRecordTest : public AddObjectTest
