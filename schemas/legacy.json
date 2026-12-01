@@ -153,12 +153,22 @@
                 "CpuID": {
                     "$ref": "#/$defs/Types/CpuID"
                 },
+                "PiromI2cAddress": {
+                    "$ref": "#/$defs/Types/Address"
+                },
+                "PiromI2cBus": {
+                    "$ref": "#/$defs/Types/Bus"
+                },
                 "Type": {
                     "type": "string",
                     "const": "XeonCPU"
                 }
             },
-            "required": ["Name", "Type", "CpuID", "Address"],
+            "required": ["Name", "Type", "CpuID"],
+            "dependentRequired": {
+                "PiromI2cAddress": ["PiromI2cBus"],
+                "PiromI2cBus": ["PiromI2cAddress"]
+            },
             "type": "object"
         },
         "IpmbSensor": {
