@@ -860,6 +860,52 @@
             "required": ["Name", "Type", "Bus", "Address"],
             "type": "object"
         },
+        "MAX31790": {
+            "additionalProperties": false,
+            "properties": {
+                "Name": {
+                    "$ref": "#/$defs/Types/Name",
+                    "x-dbus-type": "string"
+                },
+                "Bus": {
+                    "$ref": "#/$defs/Types/Bus",
+                    "x-dbus-type": "uint64"
+                },
+                "Address": {
+                    "$ref": "#/$defs/Types/Address",
+                    "x-dbus-type": "uint64"
+                },
+                "Type": {
+                    "const": "MAX31790",
+                    "x-dbus-type": "string"
+                }
+            },
+            "required": ["Name", "Type", "Bus", "Address"],
+            "type": "object"
+        },
+        "PCF85053": {
+            "additionalProperties": false,
+            "properties": {
+                "Name": {
+                    "$ref": "#/$defs/Types/Name",
+                    "x-dbus-type": "string"
+                },
+                "Bus": {
+                    "$ref": "#/$defs/Types/Bus",
+                    "x-dbus-type": "uint64"
+                },
+                "Address": {
+                    "$ref": "#/$defs/Types/Address",
+                    "x-dbus-type": "uint64"
+                },
+                "Type": {
+                    "const": "PCF85053",
+                    "x-dbus-type": "string"
+                }
+            },
+            "required": ["Name", "Type", "Bus", "Address"],
+            "type": "object"
+        },
         "PSUSensor": {
             "description": "implemented in dbus-sensors: PSUSensor",
             "additionalProperties": false,
