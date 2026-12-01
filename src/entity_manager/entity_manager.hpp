@@ -91,6 +91,12 @@ class EntityManager
         const sdbusplus::object_path& objectPath,
         const std::string& configType);
 
+    // Links a platform record to the entry of the board it names.
+    void refreshDescribesAssoc(const EMConfig& config, size_t exposesIndex,
+                               const sdbusplus::object_path& ifacePath);
+    std::optional<sdbusplus::object_path> findBoardEntry(
+        const std::string& boardName, const std::string& entryName) const;
+
     // @returns false on error
     bool postConfigurationRecord(
         const std::string& name, const nlohmann::json& config,
