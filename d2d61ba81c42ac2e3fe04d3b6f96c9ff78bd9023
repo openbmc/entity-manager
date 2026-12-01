@@ -20,6 +20,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "ae165892_f6d20a86",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 12
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1002790
+      },
+      "writtenOn": "2026-12-01T08:12:24Z",
+      "side": 1,
+      "message": "Thanks for pointing this out. Platforms do not need `AddObject`, since their records describe how the boards are connected and only the configuration file can say that, so I added https://gerrit.openbmc.org/c/openbmc/entity-manager/+/97850 before this change to stop creating it on platform configurations.",
+      "parentUuid": "218f22df_1c52ed1d",
+      "revId": "d2d61ba81c42ac2e3fe04d3b6f96c9ff78bd9023",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "a8e12c25_94a0a62f",
         "filename": "/PATCHSET_LEVEL",
         "patchSetId": 12
@@ -58,6 +76,30 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "901795d9_4ab9c221",
+        "filename": "schemas/platform/mctp.json",
+        "patchSetId": 12
+      },
+      "lineNbr": 33,
+      "author": {
+        "id": 1002790
+      },
+      "writtenOn": "2026-12-01T08:12:24Z",
+      "side": 1,
+      "message": "Good point. The `Probe` is now taken out of the record when the configuration is read, so it is no longer published on `Configuration.MCTPUSBDevice`, and the record\u0027s object carries it on `Configuration.Probe` instead, the same way a board does.",
+      "parentUuid": "db47ec49_b473f305",
+      "range": {
+        "startLine": 33,
+        "startChar": 0,
+        "endLine": 33,
+        "endChar": 2
+      },
+      "revId": "d2d61ba81c42ac2e3fe04d3b6f96c9ff78bd9023",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "0dde40d8_aa6d81f5",
@@ -71,6 +113,30 @@
       "writtenOn": "2026-11-30T19:08:13Z",
       "side": 1,
       "message": "This limits us to one probe token per config record.\n\nWould it be more flexible to allow the full probe AST for each config record?",
+      "range": {
+        "startLine": 42,
+        "startChar": 0,
+        "endLine": 42,
+        "endChar": 2
+      },
+      "revId": "d2d61ba81c42ac2e3fe04d3b6f96c9ff78bd9023",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e4d45326_4288918f",
+        "filename": "src/entity_manager/em_config.hpp",
+        "patchSetId": 12
+      },
+      "lineNbr": 42,
+      "author": {
+        "id": 1002790
+      },
+      "writtenOn": "2026-12-01T08:12:24Z",
+      "side": 1,
+      "message": "Thanks, that is more flexible indeed. Done.",
+      "parentUuid": "0dde40d8_aa6d81f5",
       "range": {
         "startLine": 42,
         "startChar": 0,
@@ -104,6 +170,30 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "4db73ab5_91d314f9",
+        "filename": "src/entity_manager/entity_manager.hpp",
+        "patchSetId": 12
+      },
+      "lineNbr": 52,
+      "author": {
+        "id": 1002790
+      },
+      "writtenOn": "2026-12-01T08:12:24Z",
+      "side": 1,
+      "message": "I rebased this on top of [95876](https://gerrit.openbmc.org/c/openbmc/entity-manager/+/95876) and removed lastProbeContext, so each record now keeps whether its Probe passed and whether it is published in its RecordProbe inside EMConfig.",
+      "parentUuid": "72b59720_7d1d4bf5",
+      "range": {
+        "startLine": 51,
+        "startChar": 4,
+        "endLine": 52,
+        "endChar": 43
+      },
+      "revId": "d2d61ba81c42ac2e3fe04d3b6f96c9ff78bd9023",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "a1c6e921_af309a71",
@@ -117,6 +207,24 @@
       "writtenOn": "2026-11-30T19:08:13Z",
       "side": 1,
       "message": "Do we currently cover how nested `Probe` interacts with `$` ?\n\nGiven that it is a probe we can probably not apply template vars to it.\n\nIf a unit test would be too complicated, we could also check manually that there\u0027s no unintended interactions and probe regex are preserved and not overwritten or error logged by template var logic.",
+      "revId": "d2d61ba81c42ac2e3fe04d3b6f96c9ff78bd9023",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e286184d_1d823b2c",
+        "filename": "test/entity_manager/test_record_probe.cpp",
+        "patchSetId": 12
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1002790
+      },
+      "writtenOn": "2026-12-01T08:12:24Z",
+      "side": 1,
+      "message": "Since the `Probe` is now taken out of the record before template substitution, I added `TemplatesLeaveTheProbeAlone` to cover it, and on hardware a `.*Disk$` regex was also kept as written.",
+      "parentUuid": "a1c6e921_af309a71",
       "revId": "d2d61ba81c42ac2e3fe04d3b6f96c9ff78bd9023",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
