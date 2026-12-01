@@ -329,6 +329,7 @@ configs = [
     'meta/yv5/yosemite5_1kw_paddle_board_hsc_rds.json',
     'meta/yv5/yosemite5_1kw_paddle_board_hsc_tic.json',
     'meta/yv5/yosemite5_3kw_paddle_board_hsc_mps.json',
+    'meta/yv5/yosemite5_3kw_paddle_board_hsc_rds.json',
     'meta/yv5/yosemite5_3kw_paddle_board_hsc_ti.json',
     'meta/yv5/yosemite5_bigbend_mb_ssd.json',
     'meta/yv5/yosemite5_bigbend_mb_vr_mps_pvdd18vr_mps_adc_tic_i3chub_rtt.json',
