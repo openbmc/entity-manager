@@ -380,6 +380,9 @@
                 "ChannelNames": {
                     "$ref": "#/$defs/Types/ChannelNames"
                 },
+                "MuxIdleMode": {
+                    "type": "string"
+                },
                 "Type": {
                     "type": "string",
                     "enum": [
