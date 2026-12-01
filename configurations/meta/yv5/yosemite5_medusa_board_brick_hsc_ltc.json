@@ -572,11 +572,11 @@
             "Thresholds": [
                 {
                     "Direction": "less than",
-                    "Hysteresis": 0.0004,
+                    "Hysteresis": 0.002,
                     "Label": "in0",
                     "Name": "lower critical",
                     "Severity": 1,
-                    "Value": -0.02
+                    "Value": -0.1
                 },
                 {
                     "Direction": "greater than",
@@ -692,11 +692,11 @@
             "Thresholds": [
                 {
                     "Direction": "less than",
-                    "Hysteresis": 0.0004,
+                    "Hysteresis": 0.002,
                     "Label": "in1",
                     "Name": "lower critical",
                     "Severity": 1,
-                    "Value": -0.02
+                    "Value": -0.1
                 },
                 {
                     "Direction": "greater than",
