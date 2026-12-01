@@ -1,0 +1,384 @@
+{
+    "Exposes": [
+        {
+            "Address": "$address",
+            "Bus": "$bus",
+            "Name": "Yosemite5 Paddle Board FRU",
+            "Type": "EEPROM"
+        },
+        {
+            "Address": "0x4c",
+            "Bus": 8,
+            "Name": "PADDLE_INLET_TEMP_C",
+            "PowerState": "ChassisOn",
+            "Thresholds": [
+                {
+                    "Direction": "greater than",
+                    "Hysteresis": 2.2,
+                    "Name": "upper critical",
+                    "Severity": 1,
+                    "Value": 100
+                },
+                {
+                    "Direction": "less than",
+                    "Hysteresis": 0.1,
+                    "Name": "lower critical",
+                    "Severity": 1,
+                    "Value": 5
+                }
+            ],
+            "Type": "TMP1075"
+        },
+        {
+            "Address": "0x45",
+            "Bus": 6,
+            "Labels": [
+                "vin",
+                "vout1",
+                "iin",
+                "pin",
+                "temp1"
+            ],
+            "Name": "Paddle_P12V_HSC_5",
+            "PowerState": "ChassisOn",
+            "Thresholds": [
+                {
+                    "Direction": "greater than",
+                    "Hysteresis": 0.269,
+                    "Label": "vin",
+                    "Name": "upper non recoverable",
+                    "Severity": 4,
+                    "Value": 13.46
+                },
+                {
+                    "Direction": "greater than",
+                    "Hysteresis": 0.259,
+                    "Label": "vin",
+                    "Name": "upper critical",
+                    "Severity": 1,
+                    "Value": 12.95
+                },
+                {
+                    "Direction": "less than",
+                    "Hysteresis": 0.216,
+                    "Label": "vin",
+                    "Name": "lower critical",
+                    "Severity": 1,
+                    "Value": 10.8
+                },
+                {
+                    "Direction": "less than",
+                    "Hysteresis": 0.206,
+                    "Label": "vin",
+                    "Name": "lower non recoverable",
+                    "Severity": 4,
+                    "Value": 10.3
+                },
+                {
+                    "Direction": "greater than",
+                    "Hysteresis": 0.269,
+                    "Label": "vout1",
+                    "Name": "upper non recoverable",
+                    "Severity": 4,
+                    "Value": 13.46
+                },
+                {
+                    "Direction": "greater than",
+                    "Hysteresis": 0.259,
+                    "Label": "vout1",
+                    "Name": "upper critical",
+                    "Severity": 1,
+                    "Value": 12.95
+                },
+                {
+                    "Direction": "less than",
+                    "Hysteresis": 0.216,
+                    "Label": "vout1",
+                    "Name": "lower critical",
+                    "Severity": 1,
+                    "Value": 10.8
+                },
+                {
+                    "Direction": "less than",
+                    "Hysteresis": 0.206,
+                    "Label": "vout1",
+                    "Name": "lower non recoverable",
+                    "Severity": 4,
+                    "Value": 10.3
+                },
+                {
+                    "Direction": "greater than",
+                    "Hysteresis": 2.168,
+                    "Label": "iin",
+                    "Name": "upper non recoverable",
+                    "Severity": 4,
+                    "Value": 108.42
+                },
+                {
+                    "Direction": "greater than",
+                    "Hysteresis": 1.99,
+                    "Label": "iin",
+                    "Name": "upper critical",
+                    "Severity": 1,
+                    "Value": 99.57
+                },
+                {
+                    "Direction": "greater than",
+                    "Hysteresis": 26.45,
+                    "Label": "pin",
+                    "Name": "upper non recoverable",
+                    "Severity": 4,
+                    "Value": 1322.72
+                },
+                {
+                    "Direction": "greater than",
+                    "Hysteresis": 24.29,
+                    "Label": "pin",
+                    "Name": "upper critical",
+                    "Severity": 1,
+                    "Value": 1214.71
+                },
+                {
+                    "Direction": "greater than",
+                    "Hysteresis": 2.2,
+                    "Label": "temp1",
+                    "Name": "upper critical",
+                    "Severity": 1,
+                    "Value": 100
+                },
+                {
+                    "Direction": "less than",
+                    "Hysteresis": 0.1,
+                    "Label": "temp1",
+                    "Name": "lower critical",
+                    "Severity": 1,
+                    "Value": 5
+                }
+            ],
+            "Type": "TPS25990",
+            "iin_Name": "PADDLE_HSC5_CURR_A",
+            "iin_Scale": 499,
+            "pin_Name": "PADDLE_HSC5_PWR_W",
+            "pin_Scale": 499000,
+            "temp1_Name": "PADDLE_HSC5_TEMP_C",
+            "vin_Name": "PADDLE_HSC5_VIN_VOLT_V",
+            "vout1_Name": "PADDLE_HSC5_VOUT_VOLT_V"
+        },
+        {
+            "Address": "0x47",
+            "Bus": 8,
+            "Labels": [
+                "vin",
+                "vout1",
+                "iin",
+                "pin",
+                "temp1"
+            ],
+            "Name": "Paddle_P12V_HSC_7",
+            "PowerState": "ChassisOn",
+            "Thresholds": [
+                {
+                    "Direction": "greater than",
+                    "Hysteresis": 0.269,
+                    "Label": "vin",
+                    "Name": "upper non recoverable",
+                    "Severity": 4,
+                    "Value": 13.46
+                },
+                {
+                    "Direction": "greater than",
+                    "Hysteresis": 0.259,
+                    "Label": "vin",
+                    "Name": "upper critical",
+                    "Severity": 1,
+                    "Value": 12.95
+                },
+                {
+                    "Direction": "less than",
+                    "Hysteresis": 0.216,
+                    "Label": "vin",
+                    "Name": "lower critical",
+                    "Severity": 1,
+                    "Value": 10.8
+                },
+                {
+                    "Direction": "less than",
+                    "Hysteresis": 0.206,
+                    "Label": "vin",
+                    "Name": "lower non recoverable",
+                    "Severity": 4,
+                    "Value": 10.3
+                },
+                {
+                    "Direction": "greater than",
+                    "Hysteresis": 0.269,
+                    "Label": "vout1",
+                    "Name": "upper non recoverable",
+                    "Severity": 4,
+                    "Value": 13.46
+                },
+                {
+                    "Direction": "greater than",
+                    "Hysteresis": 0.259,
+                    "Label": "vout1",
+                    "Name": "upper critical",
+                    "Severity": 1,
+                    "Value": 12.95
+                },
+                {
+                    "Direction": "less than",
+                    "Hysteresis": 0.216,
+                    "Label": "vout1",
+                    "Name": "lower critical",
+                    "Severity": 1,
+                    "Value": 10.8
+                },
+                {
+                    "Direction": "less than",
+                    "Hysteresis": 0.206,
+                    "Label": "vout1",
+                    "Name": "lower non recoverable",
+                    "Severity": 4,
+                    "Value": 10.3
+                },
+                {
+                    "Direction": "greater than",
+                    "Hysteresis": 3.04,
+                    "Label": "iin",
+                    "Name": "upper non recoverable",
+                    "Severity": 4,
+                    "Value": 170.28
+                },
+                {
+                    "Direction": "greater than",
+                    "Hysteresis": 3.128,
+                    "Label": "iin",
+                    "Name": "upper critical",
+                    "Severity": 1,
+                    "Value": 156.384
+                },
+                {
+                    "Direction": "greater than",
+                    "Hysteresis": 41.54,
+                    "Label": "pin",
+                    "Name": "upper non recoverable",
+                    "Severity": 4,
+                    "Value": 2077.41
+                },
+                {
+                    "Direction": "greater than",
+                    "Hysteresis": 38.15,
+                    "Label": "pin",
+                    "Name": "upper critical",
+                    "Severity": 1,
+                    "Value": 1907.88
+                },
+                {
+                    "Direction": "greater than",
+                    "Hysteresis": 2.2,
+                    "Label": "temp1",
+                    "Name": "upper critical",
+                    "Severity": 1,
+                    "Value": 100
+                },
+                {
+                    "Direction": "less than",
+                    "Hysteresis": 0.1,
+                    "Label": "temp1",
+                    "Name": "lower critical",
+                    "Severity": 1,
+                    "Value": 5
+                }
+            ],
+            "Type": "TPS25990",
+            "iin_Name": "PADDLE_HSC7_CURR_A",
+            "iin_Scale": 316,
+            "pin_Name": "PADDLE_HSC7_PWR_W",
+            "pin_Scale": 316000,
+            "temp1_Name": "PADDLE_HSC7_TEMP_C",
+            "vin_Name": "PADDLE_HSC7_VIN_VOLT_V",
+            "vout1_Name": "PADDLE_HSC7_VOUT_VOLT_V"
+        },
+        {
+            "Address": "0x48",
+            "Bus": 6,
+            "FirmwareInfo": {
+                "CompatibleHardware": "com.meta.Hardware.Yosemite5.HSC.RS31390_p12v_aux",
+                "VendorIANA": 40981
+            },
+            "Name": "Yosemite5_Paddle_HSC1_P12V_AUX",
+            "Type": "RS31390Firmware"
+        },
+        {
+            "Address": "0x42",
+            "Bus": 6,
+            "FirmwareInfo": {
+                "CompatibleHardware": "com.meta.Hardware.Yosemite5.HSC.RS31390_p12v_aux",
+                "VendorIANA": 40981
+            },
+            "Name": "Yosemite5_Paddle_HSC2_P12V_AUX",
+            "Type": "RS31390Firmware"
+        },
+        {
+            "Address": "0x43",
+            "Bus": 6,
+            "FirmwareInfo": {
+                "CompatibleHardware": "com.meta.Hardware.Yosemite5.HSC.RS31390_p12v_aux",
+                "VendorIANA": 40981
+            },
+            "Name": "Yosemite5_Paddle_HSC3_P12V_AUX",
+            "Type": "RS31390Firmware"
+        },
+        {
+            "Address": "0x44",
+            "Bus": 6,
+            "FirmwareInfo": {
+                "CompatibleHardware": "com.meta.Hardware.Yosemite5.HSC.RS31390_p12v_aux",
+                "VendorIANA": 40981
+            },
+            "Name": "Yosemite5_Paddle_HSC4_P12V_AUX",
+            "Type": "RS31390Firmware"
+        },
+        {
+            "Address": "0x45",
+            "Bus": 6,
+            "FirmwareInfo": {
+                "CompatibleHardware": "com.meta.Hardware.Yosemite5.HSC.RS31390_p12v_aux",
+                "VendorIANA": 40981
+            },
+            "Name": "Yosemite5_Paddle_HSC5_P12V_AUX",
+            "Type": "RS31390Firmware"
+        },
+        {
+            "Address": "0x47",
+            "Bus": 8,
+            "FirmwareInfo": {
+                "CompatibleHardware": "com.meta.Hardware.Yosemite5.HSC.RS31390_p12v_aux",
+                "VendorIANA": 40981
+            },
+            "Name": "Yosemite5_Paddle_HSC7_P12V_AUX",
+            "Type": "RS31390Firmware"
+        }
+    ],
+    "Name": "Yosemite5 3KW Paddle Board",
+    "Probe": [
+        "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': 'Yosemite V5 .*', 'BOARD_PRODUCT_NAME': '3KW paddle BD', 'BOARD_MANUFACTURER': 'Wiwynn'})",
+        "AND",
+        "xyz.openbmc_project.FruDevice({'BOARD_INFO_AM4': 'HSC-Reedsemi'})"
+    ],
+    "Type": "Board",
+    "xyz.openbmc_project.Inventory.Decorator.Asset": {
+        "BuildDate": "$BOARD_MANUFACTURE_DATE",
+        "Manufacturer": "$BOARD_MANUFACTURER",
+        "Model": "$BOARD_PRODUCT_NAME",
+        "PartNumber": "$BOARD_PART_NUMBER",
+        "SerialNumber": "$BOARD_SERIAL_NUMBER",
+        "SparePartNumber": "$BOARD_INFO_AM1"
+    },
+    "xyz.openbmc_project.Inventory.Decorator.AssetTag": {
+        "AssetTag": "$PRODUCT_ASSET_TAG"
+    },
+    "xyz.openbmc_project.Inventory.Decorator.Revision": {
+        "Version": "$PRODUCT_VERSION"
+    }
+}
