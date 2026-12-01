@@ -126,16 +126,18 @@
             "type": "object"
         },
         "XeonCPU": {
-            "description": "implemented in dbus-sensors: IntelCPUSensor",
+            "description": "implemented in dbus-sensors: IntelCPUSensor and smbios-mdr: cpuinfoapp",
             "additionalProperties": false,
             "properties": {
                 "Name": {
                     "$ref": "#/$defs/Types/Name"
                 },
                 "Address": {
+                    "description": "PECI client address, used by IntelCPUSensor",
                     "$ref": "#/$defs/Types/Address"
                 },
                 "Bus": {
+                    "description": "PECI bus, used by IntelCPUSensor",
                     "$ref": "#/$defs/Types/Bus"
                 },
                 "PowerState": {
@@ -153,12 +155,26 @@
                 "CpuID": {
                     "$ref": "#/$defs/Types/CpuID"
                 },
+                "PiromI2cAddress": {
+                    "description": "I2C address of the PIROM, used by cpuinfoapp",
+                    "$ref": "#/$defs/Types/Address",
+                    "x-dbus-type": "uint64"
+                },
+                "PiromI2cBus": {
+                    "description": "I2C bus of the PIROM, used by cpuinfoapp",
+                    "$ref": "#/$defs/Types/Bus",
+                    "x-dbus-type": "uint64"
+                },
                 "Type": {
                     "type": "string",
                     "const": "XeonCPU"
                 }
             },
-            "required": ["Name", "Type", "CpuID", "Address"],
+            "required": ["Name", "Type", "CpuID"],
+            "dependentRequired": {
+                "PiromI2cAddress": ["PiromI2cBus"],
+                "PiromI2cBus": ["PiromI2cAddress"]
+            },
             "type": "object"
         },
         "IpmbSensor": {
