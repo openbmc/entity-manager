@@ -11,6 +11,20 @@
 #include <string>
 #include <vector>
 
+// The Probe of a platform configuration's record, which fromJson takes out of
+// the record so that it is neither templated nor published with it.
+struct RecordProbe
+{
+    bool isArrayProbeStmt = true;
+    std::vector<std::string> probeStmt;
+    std::vector<probe::Token> probeTokens;
+    std::shared_ptr<const probe::Ast> probeAst;
+    // Whether the Probe passed when last evaluated for the live configuration,
+    // unset before that.
+    std::optional<bool> passed;
+    bool published = false;
+};
+
 class EMConfig
 {
   public:
@@ -38,10 +52,17 @@ class EMConfig
     // indices stable until cached configurations are restored.
     std::vector<nlohmann::json::object_t> exposesRecords;
 
+    // One per Exposes record of a platform configuration, and none otherwise.
+    // fromJson rejects a record Probe that is missing or does not parse, and
+    // records of a platform that share a Name.
+    std::vector<RecordProbe> recordProbes;
+
     // map of extra interfaces starting with 'xyz.openbmc_project....'
     std::flat_map<std::string, nlohmann::json::object_t> extraInterfaces;
 
   private:
     // @throws exception on error, prefer 'fromJson' function
     explicit EMConfig(const nlohmann::json::object_t& config);
+
+    bool parseRecordProbes();
 };

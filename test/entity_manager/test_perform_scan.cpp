@@ -202,9 +202,13 @@ static EMConfig namedConfig(const std::string& name)
     return config;
 }
 
-static void recordScanCompletion(size_t& completions)
+static void recordScanCompletion(
+    size_t& completions, std::vector<std::string>& passedProbes,
+    const MapperGetSubTreeResponse& /*unused*/,
+    const std::vector<std::string>& scanPassedProbes)
 {
     ++completions;
+    passedProbes = scanPassedProbes;
 }
 
 static void drainPendingBusCalls(sdbusplus::asio::connection& bus)
@@ -244,9 +248,11 @@ TEST(PerformScan, ProcessesConfigurationWithTrueProbe)
     std::vector<EMConfig> configurations = {valid};
 
     size_t completions = 0;
+    std::vector<std::string> passedProbes;
     auto scan = std::make_shared<scan::PerformScan>(
         em, missing, configurations,
-        std::bind_front(recordScanCompletion, std::ref(completions)));
+        std::bind_front(recordScanCompletion, std::ref(completions),
+                        std::ref(passedProbes)));
 
     scan->run();
 
@@ -259,6 +265,7 @@ TEST(PerformScan, ProcessesConfigurationWithTrueProbe)
     io.run();
 
     EXPECT_EQ(completions, 1);
+    EXPECT_TRUE(std::ranges::contains(passedProbes, valid.name));
     ASSERT_EQ(em.systemConfiguration.size(), 1U);
     EXPECT_EQ(em.systemConfiguration.at(valid.name).toJson(), valid.toJson());
 
