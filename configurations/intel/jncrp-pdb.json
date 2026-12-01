@@ -1,0 +1,33 @@
+{
+    "Exposes": [
+        {
+            "Address": "0x70",
+            "Bus": 9,
+            "ChannelNames": [
+                "PDB_0",
+                "PDB_1",
+                "PDB_2",
+                "PDB_3",
+                "PDB_4",
+                "PDB_5",
+                "PDB_6",
+                "PDB_7"
+            ],
+            "Name": "PDB_SMB_Mux",
+            "Type": "PCA9548Mux"
+        }
+    ],
+    "Name": "$BOARD_PRODUCT_NAME",
+    "Probe": [
+        "FOUND('JC Baseboard')",
+        "AND",
+        "xyz.openbmc_project.FruDevice({'BOARD_MANUFACTURER': '^(INTEL CORPORATION|Intel Corporation)$', 'BOARD_PRODUCT_NAME': 'OKS [12]PSU PDB$', 'BUS': 7})"
+    ],
+    "Type": "Board",
+    "xyz.openbmc_project.Inventory.Decorator.Asset": {
+        "Manufacturer": "$BOARD_MANUFACTURER",
+        "Model": "$BOARD_PRODUCT_NAME",
+        "PartNumber": "$BOARD_PART_NUMBER",
+        "SerialNumber": "$BOARD_SERIAL_NUMBER"
+    }
+}
