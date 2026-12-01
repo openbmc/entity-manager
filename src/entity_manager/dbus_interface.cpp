@@ -520,6 +520,15 @@ void EMDBusInterface::createAddObjectMethod(
     const std::string& boardId, const sdbusplus::object_path& path,
     SystemConfiguration& systemConfiguration, const std::string& board)
 {
+    // A platform's records describe how its boards are connected, which only
+    // its configuration file can say.
+    auto config = systemConfiguration.find(boardId);
+    if (config != systemConfiguration.end() &&
+        config->second.type == "Platform")
+    {
+        return;
+    }
+
     std::shared_ptr<sdbusplus::asio::dbus_interface> iface =
         createInterface(path, "xyz.openbmc_project.AddObject", board);
 
