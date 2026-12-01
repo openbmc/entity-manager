@@ -364,6 +364,20 @@
                 }
             ],
             "Type": "TMP75"
+        },
+        {
+            "CpuID": 1,
+            "Name": "CPU",
+            "PiromI2cAddress": "0x54",
+            "PiromI2cBus": 12,
+            "PresenceGpio": [
+                {
+                    "Name": "CPU1_PRESENCE",
+                    "Polarity": "Low"
+                }
+            ],
+            "RequiredTempSensor": "DTS",
+            "Type": "XeonCPU"
         }
     ],
     "Name": "JC Baseboard",
