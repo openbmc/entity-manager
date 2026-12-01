@@ -16,6 +16,86 @@
       "message": "Please help review again. Thx.",
       "revId": "b917136e1f6baeea91a536339355eb845442aafd",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "80b64fd6_940dfa08",
+        "filename": "docs/nvme_device_configuration.md",
+        "patchSetId": 5
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-01T16:31:43Z",
+      "side": 1,
+      "message": "This would break our ability to support multiple platforms with a single firmware image.\n\nUsually hardware configuration goes into EM config, why is it different here?",
+      "range": {
+        "startLine": 2,
+        "startChar": 1,
+        "endLine": 7,
+        "endChar": 1
+      },
+      "revId": "b917136e1f6baeea91a536339355eb845442aafd",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5419730b_639257d5",
+        "filename": "src/nvme_device/nvme_device.cpp",
+        "patchSetId": 5
+      },
+      "lineNbr": 482,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-01T16:31:43Z",
+      "side": 1,
+      "message": "could `main()` go into a separate file? Organizing the code like that helps with unit testing since unit tests have their own main.",
+      "revId": "b917136e1f6baeea91a536339355eb845442aafd",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c7a59abd_f31ae994",
+        "filename": "src/nvme_device/nvme_device.cpp",
+        "patchSetId": 5
+      },
+      "lineNbr": 523,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-01T16:31:43Z",
+      "side": 1,
+      "message": "we already have `entity_manager/power_status_monitor.hpp`, can it be re-used / expanded instead of re-implement.",
+      "revId": "b917136e1f6baeea91a536339355eb845442aafd",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "64e75f47_527aa9a9",
+        "filename": "src/nvme_device/nvme_device.cpp",
+        "patchSetId": 5
+      },
+      "lineNbr": 527,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-01T16:31:43Z",
+      "side": 1,
+      "message": "What about multi-host systems? Will this only work on single-host systems?",
+      "range": {
+        "startLine": 522,
+        "startChar": 6,
+        "endLine": 527,
+        "endChar": 21
+      },
+      "revId": "b917136e1f6baeea91a536339355eb845442aafd",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
