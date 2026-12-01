@@ -25,6 +25,8 @@ struct RecordProbe
     // unset before that.
     std::optional<bool> passed;
     bool published = false;
+    // Whether the board the record names was found when last evaluated.
+    bool boardFound = false;
 };
 
 struct ExposesRecord
