@@ -22,6 +22,30 @@
       },
       "revId": "00fb58c31c2facb0b15f025fa751450457de3b43",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d4611cdb_800d1217",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 8
+      },
+      "lineNbr": 15,
+      "author": {
+        "id": 1002810
+      },
+      "writtenOn": "2026-12-02T04:18:50Z",
+      "side": 1,
+      "message": "Thanks for the suggestion, that would indeed be simpler.\n\nThe reason for Dynamic is that the value the SMA holds is not the threshold we need for every sensor. GPU_VR and BusBar have their own thresholds defined separately, which differ from the SMA\u0027s value (BusBar: 105 on the SMA, 100 here), so they use the values in the record. SMA_Ext, CPU1_Die and CPU1_SoC have no separate thresholds, so they are read from the SMA and marked Dynamic.\n\nIf the SMA value always overrode the record, GPU_VR and BusBar would end up with the SMA\u0027s value instead. That is why the record says, per threshold, which source to use.\n\nIf you see a better way to express this without a new schema, I would be happy to discuss it and change the patch. Thanks~",
+      "parentUuid": "aeaab6da_3ca6f4fc",
+      "range": {
+        "startLine": 13,
+        "startChar": 25,
+        "endLine": 15,
+        "endChar": 64
+      },
+      "revId": "00fb58c31c2facb0b15f025fa751450457de3b43",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
