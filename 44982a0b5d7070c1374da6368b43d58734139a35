@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6cc43b1b_f463c85b",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-02T14:51:59Z",
+      "side": 1,
+      "message": "References section is highly appreciated 😊\n\nhttps://www.analog.com/en/products/ltc2497.html\nhttps://www.monolithicpower.com/en/mp9946.html",
+      "revId": "44982a0b5d7070c1374da6368b43d58734139a35",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "40f5cb97_d5f94c33",
+        "filename": "schemas/legacy.json",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-02T14:51:59Z",
+      "side": 1,
+      "message": "Do these also need added into the big array in `src/psu/PSUSensorMain.cpp` on dbus sensor side?\n\ni did not find anything in your topic to make that change. Assuming for now that it is required since the other types in the schema here are all listed there.",
+      "revId": "44982a0b5d7070c1374da6368b43d58734139a35",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
