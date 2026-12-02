@@ -10,10 +10,6 @@ configuration data for an entire platform or set of platforms can be expressed
 in a single file, or can be organized into several smaller files. Thus, the top
 most schema describes a single object or an array of objects.
 
-To remain consistent with the OpenBMC CPP source code file name guidelines,
-entity manager configuration file and schema file names must be
-`lower_snake_case`.
-
 ## A single entity manager configuration
 
 At its core entity manager simply exports objects onto DBus when a specific
@@ -56,18 +52,6 @@ based on those properties:
 `xyz.openbmc_project.Configuration.<Type>`:
 `<remaining properties defined by exposes subschema>`
 
-## Adding new exposes property subschema
-
-New subschema for the exposes property must be added to the schema directory,
-and then referenced from global.json at /definitions/EMExposesElement. Exposes
-element subschema must require a type and name property (the validator will fail
-otherwise) and should explicitly enumerate all properties and use
-additionalProperties so mistakes can be found during validation.
-
-## Adding new Dbus interfaces
-
-To export new interfaces on the configuration parent object e.g.:
-/xyz/openbmc_project/inventory/system/Board/RiserCard1 add additional subschema
-to openbmc-dbus.json.
+## References
 
 [1]: https://json-schema.org/
