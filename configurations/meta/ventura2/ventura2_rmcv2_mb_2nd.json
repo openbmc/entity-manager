@@ -510,6 +510,16 @@
                 "Type": "MCTPI2CTarget"
             },
             {
+                "MACAddress": "$CHASSIS_INFO_AM1",
+                "Name": "NIC0",
+                "Type": "NetworkInterface"
+            },
+            {
+                "MACAddress": "$CHASSIS_INFO_AM2",
+                "Name": "NIC1",
+                "Type": "NetworkInterface"
+            },
+            {
                 "Address": "0x4c",
                 "Bus": 16,
                 "Name": "RMC_U656_TEMP_C",
@@ -768,9 +778,6 @@
         "xyz.openbmc_project.Inventory.Decorator.Revision": {
             "Version": "$PRODUCT_VERSION"
         },
-        "xyz.openbmc_project.Inventory.Item.Board.Motherboard": {},
-        "xyz.openbmc_project.Inventory.Item.NetworkInterface": {
-            "MACAddress": "$CHASSIS_INFO_AM2"
-        }
+        "xyz.openbmc_project.Inventory.Item.Board.Motherboard": {}
     }
 ]

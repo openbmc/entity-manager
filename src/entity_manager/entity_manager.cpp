@@ -25,6 +25,7 @@
 #include <sdbusplus/asio/object_server.hpp>
 #include <xyz/openbmc_project/Association/Definitions/common.hpp>
 #include <xyz/openbmc_project/Inventory/Item/Bmc/common.hpp>
+#include <xyz/openbmc_project/Inventory/Item/NetworkInterface/common.hpp>
 #include <xyz/openbmc_project/Inventory/Item/System/common.hpp>
 #include <xyz/openbmc_project/Inventory/Item/common.hpp>
 
@@ -369,6 +370,27 @@ std::optional<sdbusplus::object_path> EntityManager::postExposesRecordsToDBus(
         dbus_interface.populateInterfaceFromJson(
             systemConfiguration, configPointerPath, systemIface, item,
             recordIface, getPermission(itemType));
+    }
+    else if (itemType == "NetworkInterface")
+    {
+        const auto mac = item.find("MACAddress");
+        if (mac == item.end() || !mac->second.is_string())
+        {
+            lg2::error("NetworkInterface {PATH} requires a string MACAddress",
+                       "PATH", ifacePath.string());
+            return std::nullopt;
+        }
+
+        // Configuration metadata must not become inventory properties.
+        const nlohmann::json::object_t properties = {
+            {"MACAddress", mac->second}};
+        const auto inventoryInterface = sdbusplus::common::xyz::
+            openbmc_project::inventory::item::NetworkInterface::interface;
+        auto nicIface = dbus_interface.createInterface(
+            ifacePath, inventoryInterface, configNameOrig);
+        dbus_interface.populateInterfaceFromJson(
+            systemConfiguration, configPointerPath, nicIface, properties,
+            inventoryInterface);
     }
 
     for (const auto& [name, config] : item)
