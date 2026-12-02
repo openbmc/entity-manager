@@ -1,0 +1,23 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+        "NetworkInterface": {
+            "description": "A network interface exposed on a child object of its owning entity.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "Name": {
+                    "type": "string",
+                    "minLength": 1
+                },
+                "Type": {
+                    "const": "NetworkInterface"
+                },
+                "MACAddress": {
+                    "$ref": "openbmc-dbus.json#/$defs/xyz/openbmc_project/Inventory/Item/NetworkInterface/properties/MACAddress"
+                }
+            },
+            "required": ["Name", "Type", "MACAddress"]
+        }
+    }
+}
