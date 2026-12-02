@@ -12,6 +12,7 @@ schemas = [
     'legacy.json',
     'mctp.json',
     'modbus.json',
+    'network_interface.json',
     'nvidia.json',
     'openbmc-dbus.json',
     'pid.json',
