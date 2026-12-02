@@ -26,6 +26,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "6b3ed7cf_eeee6b20",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 8
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 1002753
+      },
+      "writtenOn": "2026-12-02T01:15:31Z",
+      "side": 1,
+      "message": "Done.",
+      "parentUuid": "3a446bbd_184d0dc0",
+      "range": {
+        "startLine": 9,
+        "startChar": 0,
+        "endLine": 11,
+        "endChar": 11
+      },
+      "revId": "3dfbbfe95649ea4a82bbb546baacb5fdf1754e52",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "1483c856_b0d24d46",
         "filename": "/COMMIT_MSG",
         "patchSetId": 8
@@ -49,6 +73,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "c4815c54_48229ae9",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 8
+      },
+      "lineNbr": 14,
+      "author": {
+        "id": 1002753
+      },
+      "writtenOn": "2026-12-02T01:15:31Z",
+      "side": 1,
+      "message": "These sensors use the generic pmbus driver. TI confirmed that TPS544B28\nworks with the generic pmbus driver, so the Type stays \"pmbus\" and no\ndedicated kernel driver or dbus-sensors type is needed. I\u0027ve abandoned\nthe dbus-sensors change 96868, so the commit message doesn\u0027t link it.",
+      "parentUuid": "1483c856_b0d24d46",
+      "range": {
+        "startLine": 14,
+        "startChar": 4,
+        "endLine": 14,
+        "endChar": 24
+      },
+      "revId": "3dfbbfe95649ea4a82bbb546baacb5fdf1754e52",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "f0acc4a6_e2783572",
         "filename": "configurations/meta/yv5/yosemite5_marmotdome_mb_vr_rns_pvdd18vr_sni_socamm-tic_adc_tic_i2chub_rtt.json",
         "patchSetId": 8
@@ -60,6 +108,30 @@
       "writtenOn": "2026-11-25T10:30:04Z",
       "side": 1,
       "message": "The `TDA38640` sensor and its firmware entry both use `0x76`, while the other YV5 configurations with this part use `0x69` for the sensor and `0x30` for the firmware. Is `0x76` the actual address on this board?",
+      "range": {
+        "startLine": 906,
+        "startChar": 0,
+        "endLine": 906,
+        "endChar": 30
+      },
+      "revId": "3dfbbfe95649ea4a82bbb546baacb5fdf1754e52",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7c139df3_6773406f",
+        "filename": "configurations/meta/yv5/yosemite5_marmotdome_mb_vr_rns_pvdd18vr_sni_socamm-tic_adc_tic_i2chub_rtt.json",
+        "patchSetId": 8
+      },
+      "lineNbr": 906,
+      "author": {
+        "id": 1002753
+      },
+      "writtenOn": "2026-12-02T01:15:31Z",
+      "side": 1,
+      "message": "Done. Confirmed with our hardware team: on this board the TDA38640A\nuses 0x76 as its PMBus address (sensor) and 0x16 as the I2C address for\nfirmware update. The firmware entry is updated to 0x16 and the commit\nmessage notes both addresses.",
+      "parentUuid": "f0acc4a6_e2783572",
       "range": {
         "startLine": 906,
         "startChar": 0,
