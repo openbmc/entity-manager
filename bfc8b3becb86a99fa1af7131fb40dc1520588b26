@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "aa87bfb4_04b4ec9b",
+        "filename": "configurations/meta/yv5/yosemite5_marmotdome_mb_vr_rns_pvdd18vr_sni_socamm-tic_adc_tic_i2chub_rtt.json",
+        "patchSetId": 14
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1002134
+      },
+      "writtenOn": "2026-12-03T09:07:03Z",
+      "side": 1,
+      "message": "Could you double-check the `P1V0_STBY` channel of `MB_ADC0` against the schematic?",
+      "revId": "bfc8b3becb86a99fa1af7131fb40dc1520588b26",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7252ad5a_b08df6a7",
+        "filename": "configurations/meta/yv5/yosemite5_marmotdome_mb_vr_rns_pvdd18vr_sni_socamm-tic_adc_tic_i2chub_rtt.json",
+        "patchSetId": 14
+      },
+      "lineNbr": 1474,
+      "author": {
+        "id": 1002134
+      },
+      "writtenOn": "2026-12-03T09:07:03Z",
+      "side": 1,
+      "message": "`Decorator.Compatible` here is `com.meta.Hardware.Yosemite5.Boards.MB`, which is the T2 MB value. If the T1 MB differs from the T2 MB, this needs its own `Boards.MB` value registered in PDI. T1 then also needs its own E1.S configuration that probes on this value.",
+      "revId": "bfc8b3becb86a99fa1af7131fb40dc1520588b26",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
