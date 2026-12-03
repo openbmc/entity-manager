@@ -18,6 +18,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": true,
+      "key": {
+        "uuid": "21435077_e52f9781",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 5
+      },
+      "lineNbr": 8,
+      "author": {
+        "id": 1002711
+      },
+      "writtenOn": "2026-12-03T11:08:12Z",
+      "side": 1,
+      "message": "Yes, I missed the why section. I will add following in next patcheset. Any suggestion ?\n\n```\nSome NVMe SSDs do not expose inventory information through the\nSMBus VPD/FRU interface. For example, SanDisk SN681 does not \nprovide VPD/FRU EEPROM data, so its inventory cannot be \ndiscovered by fru-device. nvme-device addresses this by \nretrieving static information via the NVMe-MI.\n```",
+      "parentUuid": "2b2c62de_860bf038",
+      "revId": "b917136e1f6baeea91a536339355eb845442aafd",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": false,
       "key": {
         "uuid": "086af4bf_0c43933b",
@@ -82,6 +100,30 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "da05f493_c54ef7bd",
+        "filename": "docs/nvme_device_configuration.md",
+        "patchSetId": 5
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1002711
+      },
+      "writtenOn": "2026-12-03T11:08:12Z",
+      "side": 1,
+      "message": "I don\u0027t know why this break to support multiple platforms. This is a I2C Bus allow list configure file like as blacklist.json of fru-device . I expect this config file can use in multiple platform. Please provide more information. thx.",
+      "parentUuid": "580255f5_577d62bf",
+      "range": {
+        "startLine": 2,
+        "startChar": 1,
+        "endLine": 7,
+        "endChar": 1
+      },
+      "revId": "b917136e1f6baeea91a536339355eb845442aafd",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "19bac016_cbcd5623",
@@ -95,6 +137,24 @@
       "writtenOn": "2026-12-01T22:31:44Z",
       "side": 1,
       "message": "Where would the code fail out of this function if the drive wasn\u0027t present?\n\nOur drives all have GPIOs for presence detect. I guess this just skips checking any GPIOs?",
+      "revId": "b917136e1f6baeea91a536339355eb845442aafd",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0aa8e0c9_2340d4d5",
+        "filename": "src/nvme_device/nvme_device.cpp",
+        "patchSetId": 5
+      },
+      "lineNbr": 87,
+      "author": {
+        "id": 1002711
+      },
+      "writtenOn": "2026-12-03T11:08:12Z",
+      "side": 1,
+      "message": "Right, it doesn\u0027t check presence GPIOs today. If the drive is absent, the first failure is here.\n```\n    int word \u003d i2c_smbus_read_word_data(file.get(), regVendorId);\n    if (word \u003c 0)\n    {\n        errorLog.fail(bus, addr, \"read-vendor-id\", std::strerror(errno));\n        return std::nullopt;\n    }\n```",
+      "parentUuid": "19bac016_cbcd5623",
       "revId": "b917136e1f6baeea91a536339355eb845442aafd",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
@@ -118,6 +178,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "18910821_f3a70199",
+        "filename": "src/nvme_device/nvme_device.cpp",
+        "patchSetId": 5
+      },
+      "lineNbr": 482,
+      "author": {
+        "id": 1002711
+      },
+      "writtenOn": "2026-12-03T11:08:12Z",
+      "side": 1,
+      "message": "Good idea, will move main() into its own file in the next patchset.",
+      "parentUuid": "5419730b_639257d5",
+      "revId": "b917136e1f6baeea91a536339355eb845442aafd",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "c7a59abd_f31ae994",
         "filename": "src/nvme_device/nvme_device.cpp",
         "patchSetId": 5
@@ -135,6 +213,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "b2405ea4_65c5c27f",
+        "filename": "src/nvme_device/nvme_device.cpp",
+        "patchSetId": 5
+      },
+      "lineNbr": 523,
+      "author": {
+        "id": 1002711
+      },
+      "writtenOn": "2026-12-03T11:08:12Z",
+      "side": 1,
+      "message": "I think I can do it. it will add in next patchset.",
+      "parentUuid": "c7a59abd_f31ae994",
+      "revId": "b917136e1f6baeea91a536339355eb845442aafd",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "64e75f47_527aa9a9",
         "filename": "src/nvme_device/nvme_device.cpp",
         "patchSetId": 5
@@ -146,6 +242,30 @@
       "writtenOn": "2026-12-01T16:31:43Z",
       "side": 1,
       "message": "What about multi-host systems? Will this only work on single-host systems?",
+      "range": {
+        "startLine": 522,
+        "startChar": 6,
+        "endLine": 527,
+        "endChar": 21
+      },
+      "revId": "b917136e1f6baeea91a536339355eb845442aafd",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "82597631_d781beb7",
+        "filename": "src/nvme_device/nvme_device.cpp",
+        "patchSetId": 5
+      },
+      "lineNbr": 527,
+      "author": {
+        "id": 1002711
+      },
+      "writtenOn": "2026-12-03T11:08:12Z",
+      "side": 1,
+      "message": "I find both [fru-device](https://github.com/openbmc/entity-manager/blob/master/src/fru_device/fru_device.cpp#L1586C16-L1586C22) and [entity-manager](https://github.com/openbmc/entity-manager/blob/master/src/entity_manager/power_status_monitor.cpp#L16) only work on single-host systems.\nI hope to keep current implement. Another I\u0027m not familiar with multi-host system.",
+      "parentUuid": "64e75f47_527aa9a9",
       "range": {
         "startLine": 522,
         "startChar": 6,

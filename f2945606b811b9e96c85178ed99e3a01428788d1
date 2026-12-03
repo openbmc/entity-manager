@@ -54,6 +54,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "6350bc8b_c0e99f5b",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1002711
+      },
+      "writtenOn": "2026-12-03T11:08:12Z",
+      "side": 1,
+      "message": "\u003e \u003e When FRU data is unavailable\n\u003e \n\u003e `OCP Datacenter NVMe SSD Specification v2.7` has section `11.4 VPD Requirements` states\n\u003e \n\u003e \u003e The device shall have a VPD that is accessible over SMBus and supports IPMI Platform Management FRU Information.\n\u003e \n\u003e fru-device should work for that, why would FRU data be unavailable if a drive is following the spec ? \n\u003e \nI add this daemon for [SanDisk SN681](https://gerrit.openbmc.org/c/openbmc/entity-manager/+/97766/6/configurations/sandisk/sn861.json)\nSanDisk FAE confirmed that devices **don\u0027t support the VPD/EEPROM** and they support Requirement ID `SMBUS-3` in `OCP Datacenter NVMe SSD Specification v2.7`\n\n\n\n\u003e \u003e The services can be configured together, but there is duplicated access: fru-device and nvme-device may both read and publish the EEPROM FRU, and nvmesensor and nvme-device both access the NVMe management interface. Concurrent access and duplicate probe matches need platform validation.\n\u003e \n\u003e I don\u0027t think platform maintainers should have to worry about these problems or even have to make a choice there. NVMe\u0027s can be used on many platforms, they are usually not platform-specific.\n\nFor FRU access, I think nvme-device can remove it totally. (To support SN861, we don\u0027t need this right now.)\nFor nvmesensor access, nvme-deviec just read the static data from SSD. it will not write anything to SSD. Another, base on default setting file, nvme-device will not access any i2c bus. Platform maintainers only enable config file when they need this feature. This can significantly reduce the impact on others.",
+      "parentUuid": "920dfea6_66662325",
+      "revId": "f2945606b811b9e96c85178ed99e3a01428788d1",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "aab09f18_ae207551",
