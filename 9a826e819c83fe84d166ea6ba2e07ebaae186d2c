@@ -1,0 +1,89 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7d6e408d_56d55f38",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 4
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1002970
+      },
+      "writtenOn": "2026-12-03T09:52:43Z",
+      "side": 1,
+      "message": "The subject says \"MuxIdleState\", but the configuration property is \"MuxIdleMode\" (and the sysfs file is idle_state). Please use one name.",
+      "revId": "9a826e819c83fe84d166ea6ba2e07ebaae186d2c",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "120eb303_7fe1cfef",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 4
+      },
+      "lineNbr": 28,
+      "author": {
+        "id": 1002970
+      },
+      "writtenOn": "2026-12-03T09:52:43Z",
+      "side": 1,
+      "message": "The JSON example is cut off (no closing braces).",
+      "revId": "9a826e819c83fe84d166ea6ba2e07ebaae186d2c",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0134673d_0813b8da",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 4
+      },
+      "lineNbr": 29,
+      "author": {
+        "id": 1002970
+      },
+      "writtenOn": "2026-12-03T09:52:43Z",
+      "side": 1,
+      "message": "The \"Tested\" section only links to 97884, which is a config change. Please include the test evidence here (for example, the idle_state value read back from sysfs and the observed single-channel reads) and mention the dependency on the schema change 97873.",
+      "revId": "9a826e819c83fe84d166ea6ba2e07ebaae186d2c",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b27c9deb_935be496",
+        "filename": "src/entity_manager/overlay.cpp",
+        "patchSetId": 4
+      },
+      "lineNbr": 64,
+      "author": {
+        "id": 1002970
+      },
+      "writtenOn": "2026-12-03T09:52:43Z",
+      "side": 1,
+      "message": "Any value other than exactly \"Disconnect\" is silently written as \"-1\" (as-is), including typos such as \"disconnect\" or \"Disconect\". The schema (97873) only declares MuxIdleMode as a string with no enum, so a typo reaches this code unchecked. A board file would then look configured while the mux keeps the old behaviour, and the bad-read problem this patch addresses would come back with\nno message.\n\nCould this accept only \"Disconnect\" and an explicit \"AsIs\", and log an error and skip the write for anything else?",
+      "revId": "9a826e819c83fe84d166ea6ba2e07ebaae186d2c",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d9d6803f_1ad23070",
+        "filename": "src/entity_manager/overlay.cpp",
+        "patchSetId": 4
+      },
+      "lineNbr": 77,
+      "author": {
+        "id": 1002970
+      },
+      "writtenOn": "2026-12-03T09:52:43Z",
+      "side": 1,
+      "message": "`idleFile.good()` only covers opening the file. A sysfs write error (for example EINVAL) is typically reported when the stream is flushed, not by `operator\u003c\u003c`, so a failed write may never be logged. Could we flush or close and check the stream before returning?",
+      "revId": "9a826e819c83fe84d166ea6ba2e07ebaae186d2c",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
