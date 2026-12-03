@@ -1,0 +1,78 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4abe48d0_a1de29fb",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-03T16:41:27Z",
+      "side": 1,
+      "message": "Thanks for your ongoing work on this. Left some comments online.\n\nOverall the concern is that we likely need to design this as a generic mechanism that can be extended to other interfaces in the future. A board might have multiple network interfaces, but it also might have multiples of other interfaces.\n\nSo the idea is whichever mechanism we design should be extensible.",
+      "revId": "adc74f16af4101090bc8a1716747a2a2738ab71a",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "835ab3e0_8b214893",
+        "filename": "schemas/network_interface.json",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-03T16:41:27Z",
+      "side": 1,
+      "message": "With this approach, we would need a new schema for the interfaces we already have a schema for.\n\nIs it possible to find a way to re-use them in a simpler way?\n\nWe have the extensible \u0027extra interfaces\u0027 mechanism (`Decorator.Asset` and friends), would \u0027named extra interfaces\u0027 be an option to provide this feature in a generic way?\n\nThe use-case here deals with a PDI interface which are flat, and already covered in \u0027extra-interfaces\u0027 feature. The difference is that we need multiple, so they need their own object path.\n\nA rough sketch of some idea:\n\n```\n{\n  \"Exposes\": [\n    //...\n  ],\n  \"Name\": \"Example Board\",\n  \"Type\": \"Board\",\n  \"xyz.openbmc_project.Inventory.Item.Chassis\": {\n    \"Type\": \"xyz.openbmc_project.Inventory.Item.Chassis.ChassisType.Enclosure\"\n  },\n  \"Extra\": [\n    {\n      \"Name\": \"ETH0\",\n      \"Interfaces\": {\n        \"xyz.openbmc_project.Inventory.Item.Chassis\": {\n          \"Type\": \"xyz.openbmc_project.Inventory.Item.Chassis.ChassisType.Enclosure\"\n        },\n      }\n    }\n  ]\n}\n```\n\nkeeping in mind above is only a rough sketch and things like `Type: Port` are not accounted for, as these sub objects might then also need a way to associate with each other and other boards.\n\nSo it would still need further refinement. Whether to place it under `Exposes` or another key like `Extra` would also require some consideration of the alternatives.",
+      "revId": "adc74f16af4101090bc8a1716747a2a2738ab71a",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "480bac98_b5e5e69a",
+        "filename": "src/entity_manager/entity_manager.cpp",
+        "patchSetId": 4
+      },
+      "lineNbr": 374,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-03T16:41:27Z",
+      "side": 1,
+      "message": "since these 3 special cases are similar, and the function is already quite long, adding a new branch for each interface does not look sustainable,\nas the function is already doing a bunch of other things.",
+      "revId": "adc74f16af4101090bc8a1716747a2a2738ab71a",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4781aadd_ac311361",
+        "filename": "src/entity_manager/entity_manager.cpp",
+        "patchSetId": 4
+      },
+      "lineNbr": 397,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-03T16:41:27Z",
+      "side": 1,
+      "message": "The schema already tells us the properties (and via `x-dbus-type`, the type can also be configured).\n\nWould it be simpler if we used a generic mechanism rather than a special case code?",
+      "range": {
+        "startLine": 374,
+        "startChar": 4,
+        "endLine": 397,
+        "endChar": 5
+      },
+      "revId": "adc74f16af4101090bc8a1716747a2a2738ab71a",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
