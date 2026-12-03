@@ -101,7 +101,11 @@
         "Probe": [
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'MB_E1S0', 'Compatible': 'com.meta.Hardware.Yosemite5.Bigbend.Boards.MB'})",
             "AND",
+            "(",
             "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': 'PM9D3a', 'PRODUCT_MANUFACTURER': 'Samsung', 'BUS': 13, 'ADDRESS': 83})",
+            "OR",
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '7550', 'PRODUCT_MANUFACTURER': 'MICRON', 'BUS': 13, 'ADDRESS': 83})",
+            ")",
             "MATCH_ONE"
         ],
         "Type": "Board",
