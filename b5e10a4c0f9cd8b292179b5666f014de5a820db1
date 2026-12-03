@@ -1,0 +1,147 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b09bb251_6d6c2ae1",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 12
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-03T13:07:56Z",
+      "side": 1,
+      "message": "The commit message does not need to mention where you placed the test. That\u0027s visible from the patch itself.",
+      "range": {
+        "startLine": 20,
+        "startChar": 46,
+        "endLine": 21,
+        "endChar": 65
+      },
+      "revId": "b5e10a4c0f9cd8b292179b5666f014de5a820db1",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9a6bb169_9b85c581",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 12
+      },
+      "lineNbr": 37,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-03T13:07:56Z",
+      "side": 1,
+      "message": "The testing here does not match the latest patchset. The latest patchset is PS12. \n\nWhat does this convery? If you want to mention that the testing matches the patchset revision, it should say patch set 12.\n\nI am wondering if the patchset revision used for testing need mentioned at all. It is expected that with updates to the code the testing will also be done again?",
+      "range": {
+        "startLine": 37,
+        "startChar": 13,
+        "endLine": 37,
+        "endChar": 26
+      },
+      "revId": "b5e10a4c0f9cd8b292179b5666f014de5a820db1",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "82ffe44b_c4ca6980",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 12
+      },
+      "lineNbr": 41,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-03T13:07:56Z",
+      "side": 1,
+      "message": "The commit explicitly describes regular-file-backed simulated EEPROMs. The 176-byte fixture \ntests an exact-capacity write; the 175-byte fixture tests rejection when the payload exceeds \ncapacity by one byte. Those are legitimate boundary tests, but they do not exercise a real \nEEPROM or the kernel EEPROM driver.\n\nFor a more hardware-representative scenario, use:\n\n- A 176-byte FRU image with a 256-byte EEPROM for success.\n- The same image with a 128-byte EEPROM for capacity rejection.",
+      "range": {
+        "startLine": 38,
+        "startChar": 1,
+        "endLine": 41,
+        "endChar": 18
+      },
+      "revId": "b5e10a4c0f9cd8b292179b5666f014de5a820db1",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "eff968cd_c6c56bb0",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 12
+      },
+      "lineNbr": 42,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-03T13:07:56Z",
+      "side": 1,
+      "message": "Why do you need to inject the failure?\n\nIf your file backed eeprom is too small, should that not result in the short write you are intending to handle?\n\nThe application only needs to handle errors that can actually occur. Injecting errors between the application and the kernel does not represent a real failure scenario.",
+      "range": {
+        "startLine": 41,
+        "startChar": 19,
+        "endLine": 42,
+        "endChar": 26
+      },
+      "revId": "b5e10a4c0f9cd8b292179b5666f014de5a820db1",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "29995fd4_07aaa043",
+        "filename": "src/fru_device/fru_device.cpp",
+        "patchSetId": 12
+      },
+      "lineNbr": 1093,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-03T13:07:56Z",
+      "side": 1,
+      "message": "A short write now throws before either caller reaches its success-only rescan:\n\n- updateFruProperty() at src/fru_device/fru_device.cpp:1499–1506\n- WriteFru at src/fru_device/fru_device.cpp:1552–1558\n\nConsequently, after a write modifies only part of the EEPROM:\n\n- D-Bus properties still describe the old FRU.\n- GetRawFru also returns the old bytes, because getFRUInfo() reads busMap, not the EEPROM (\n  src/fru_device/fru_utils.cpp:1047–1061).\n- Subsequent field updates are constructed from that stale snapshot.\n\nThis changes the handling of positive short writes: previously they triggered a rescan; now \nthey do not. The service can therefore keep exposing an apparently valid FRU even when its \nstored contents are corrupted.",
+      "revId": "b5e10a4c0f9cd8b292179b5666f014de5a820db1",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ea602726_4fdaec7b",
+        "filename": "test/fru_device/test_eeprom_utils.cpp",
+        "patchSetId": 12
+      },
+      "lineNbr": 80,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-03T13:07:56Z",
+      "side": 1,
+      "message": "The write mock records the requested buffer and returns a fabricated count, but never writes \nthe corresponding prefix to the backing file. It verifies error detection, not the state left\nby a partial write.\n\nThe described QEMU tests also initialize the backing file with zeros rather than an existing \nvalid, published FRU. They therefore do not establish what happens to cached data after \ncorrupting an existing FRU.",
+      "revId": "b5e10a4c0f9cd8b292179b5666f014de5a820db1",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3b2da5c7_8e69b5fb",
+        "filename": "test/fru_device/test_eeprom_utils.cpp",
+        "patchSetId": 12
+      },
+      "lineNbr": 96,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-03T13:07:56Z",
+      "side": 1,
+      "message": "On 32-bit glibc builds using _TIME_BITS\u003d64 and _FILE_OFFSET_BITS\u003d64, glibc redirects fstat() \nto __fstat64_time64, not fstat64. The tests wrap only fstat64, so failStat cannot inject the \nintended failure.\n\nConsequently, StatErrorPreventsWrite proceeds to write() and fails its writeCalls \u003d\u003d 0 \nassertion. This breaks the FRU test suite on time64-enabled 32-bit targets, including modern \nYocto ARM configurations.",
+      "revId": "b5e10a4c0f9cd8b292179b5666f014de5a820db1",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
