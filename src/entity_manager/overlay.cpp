@@ -24,6 +24,8 @@ constexpr const char* outputDir = "/tmp/overlays";
 constexpr const char* templateChar = "$";
 constexpr const char* i2CDevsDir = "/sys/bus/i2c/devices";
 constexpr const char* muxSymlinkDir = "/dev/i2c-mux";
+constexpr const char* idleModeAsIs = "-1";
+constexpr const char* idleModeDisconnect = "-2";
 
 // helper function to make json types into string
 std::string jsonToString(const nlohmann::json& in)
@@ -49,6 +51,31 @@ static std::string deviceDirName(uint64_t bus, uint64_t address)
     name << bus << "-" << std::hex << std::setw(4) << std::setfill('0')
          << address;
     return name.str();
+}
+
+void setIdleMode(std::string_view muxName, uint64_t busIndex, uint64_t address,
+                 const std::string& idleMode)
+{
+    std::filesystem::path idlePath(i2CDevsDir);
+    idlePath /= deviceDirName(busIndex, address);
+    idlePath /= "idle_state";
+
+    std::string modeData =
+        (idleMode == "Disconnect") ? idleModeDisconnect : idleModeAsIs;
+
+    lg2::debug("Setting {MUX} idle state to {MODE} in {PATH}", "MUX", muxName,
+               "MODE", modeData, "PATH", idlePath.string());
+
+    std::ofstream idleFile(idlePath);
+    if (!idleFile.good())
+    {
+        lg2::error("Can't set idle mode in {PATH} for {MUX}", "PATH",
+                   idlePath.string(), "MUX", muxName);
+    }
+    else
+    {
+        idleFile << modeData;
+    }
 }
 
 void linkMux(std::string_view muxName, uint64_t busIndex, uint64_t address,
@@ -145,12 +172,12 @@ static bool deviceIsCreated(std::string_view busPath, uint64_t bus,
     return std::filesystem::exists(dirPath, ec);
 }
 
-static int buildDevice(std::string name, std::string busPath,
-                       std::string parameters, uint64_t bus, uint64_t address,
-                       std::string constructor, std::string destructor,
-                       const devices::createsHWMon hasHWMonDir,
-                       std::vector<std::string> channelNames,
-                       boost::asio::io_context& io, const size_t retries = 5)
+static int buildDevice(
+    std::string name, std::string busPath, std::string parameters, uint64_t bus,
+    uint64_t address, std::string constructor, std::string destructor,
+    const devices::createsHWMon hasHWMonDir,
+    std::vector<std::string> channelNames, boost::asio::io_context& io,
+    std::string idleMode, const size_t retries = 5)
 {
     if (retries == 0U)
     {
@@ -177,7 +204,8 @@ static int buildDevice(std::string name, std::string busPath,
             createTimer->async_wait(
                 [createTimer, name, busPath, parameters, bus, address,
                  constructor, destructor, hasHWMonDir,
-                 channelNames(std::move(channelNames)), retries,
+                 channelNames(std::move(channelNames)),
+                 idleMode(std::move(idleMode)), retries,
                  &io](const boost::system::error_code& ec) mutable {
                     if (ec)
                     {
@@ -188,7 +216,8 @@ static int buildDevice(std::string name, std::string busPath,
                         std::move(name), std::move(busPath),
                         std::move(parameters), bus, address,
                         std::move(constructor), std::move(destructor),
-                        hasHWMonDir, std::move(channelNames), io, retries - 1);
+                        hasHWMonDir, std::move(channelNames), io,
+                        std::move(idleMode), retries - 1);
                 });
             return -1;
         }
@@ -198,6 +227,10 @@ static int buildDevice(std::string name, std::string busPath,
     if (!channelNames.empty())
     {
         linkMux(name, bus, address, channelNames);
+    }
+    if (!idleMode.empty())
+    {
+        setIdleMode(name, bus, address, idleMode);
     }
 
     return 0;
@@ -217,6 +250,7 @@ void exportDevice(const devices::ExportTemplate& exportTemplate,
     std::optional<uint64_t> bus;
     std::optional<uint64_t> address;
     std::vector<std::string> channels;
+    std::string idleMode;
 
     for (auto keyPair = configuration.begin(); keyPair != configuration.end();
          keyPair++)
@@ -247,6 +281,10 @@ void exportDevice(const devices::ExportTemplate& exportTemplate,
         {
             channels = keyPair.value().get<std::vector<std::string>>();
         }
+        else if (keyPair.key() == "MuxIdleMode")
+        {
+            idleMode = keyPair.value().get<std::string>();
+        }
         replaceAll(parameters, templateChar + keyPair.key(), subsituteString);
         replaceAll(busPath, templateChar + keyPair.key(), subsituteString);
     }
@@ -259,7 +297,7 @@ void exportDevice(const devices::ExportTemplate& exportTemplate,
 
     buildDevice(name, busPath, parameters, *bus, *address,
                 std::move(constructor), std::move(destructor), hasHWMonDir,
-                std::move(channels), io);
+                std::move(channels), io, std::move(idleMode));
 }
 
 static void loadOverlayForConfigRecord(const nlohmann::json& configuration,
