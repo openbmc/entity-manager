@@ -3,6 +3,57 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "7ebcd74e_3eb99fce",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 20
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1002134
+      },
+      "writtenOn": "2026-12-03T09:18:39Z",
+      "side": 1,
+      "message": "It would make the purpose clearer to add what the `Marmot Dome` board is and what the configuration is based on.",
+      "revId": "cd51ba5f1c8e087bff52b405aa15fa9d31ef6b0f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cd4c7100_1a9c4f8e",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 20
+      },
+      "lineNbr": 14,
+      "author": {
+        "id": 1002134
+      },
+      "writtenOn": "2026-12-03T09:18:39Z",
+      "side": 1,
+      "message": "The `MPQ82D00` VR strings are expected to move from `Yosemite5.VR` to the `MarmotDome` interface in change 97946. This Depends-On can point to 97946 once that change is settled.",
+      "revId": "cd51ba5f1c8e087bff52b405aa15fa9d31ef6b0f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3916cf9a_1b6253cb",
+        "filename": "configurations/meta/yv5/yosemite5_marmotdome_mb_vr_mps_pvdd18vr_mps_socamm-mps_adc_tic_i2chub_rtt.json",
+        "patchSetId": 20
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1002134
+      },
+      "writtenOn": "2026-12-03T09:18:39Z",
+      "side": 1,
+      "message": "Could you double-check the `P1V0_STBY` channel of `MB_ADC0` against the schematic?",
+      "revId": "cd51ba5f1c8e087bff52b405aa15fa9d31ef6b0f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "32c7e8b6_a1b6e1b9",
         "filename": "configurations/meta/yv5/yosemite5_marmotdome_mb_vr_mps_pvdd18vr_mps_socamm-mps_adc_tic_i2chub_rtt.json",
         "patchSetId": 20
@@ -14,6 +65,40 @@
       "writtenOn": "2026-12-02T19:03:18Z",
       "side": 1,
       "message": "I don\u0027t see this CompatibleHardware in PDI ? Can you please point to the related PDI change ?\n\nSame for all the other CompatibleHardware entries in this file which uses MarmotDome.",
+      "revId": "cd51ba5f1c8e087bff52b405aa15fa9d31ef6b0f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "693b985d_eda7cd7e",
+        "filename": "configurations/meta/yv5/yosemite5_marmotdome_mb_vr_mps_pvdd18vr_mps_socamm-mps_adc_tic_i2chub_rtt.json",
+        "patchSetId": 20
+      },
+      "lineNbr": 1242,
+      "author": {
+        "id": 1002134
+      },
+      "writtenOn": "2026-12-03T09:18:39Z",
+      "side": 1,
+      "message": "The SBRMI entry at `0x3c` on bus 3 was removed in PS18. Was it removed on purpose?",
+      "revId": "cd51ba5f1c8e087bff52b405aa15fa9d31ef6b0f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "98a94e40_d1575a78",
+        "filename": "configurations/meta/yv5/yosemite5_marmotdome_mb_vr_mps_pvdd18vr_mps_socamm-mps_adc_tic_i2chub_rtt.json",
+        "patchSetId": 20
+      },
+      "lineNbr": 1307,
+      "author": {
+        "id": 1002134
+      },
+      "writtenOn": "2026-12-03T09:18:39Z",
+      "side": 1,
+      "message": "`Decorator.Compatible` here is `com.meta.Hardware.Yosemite5.Boards.MB`, which is the T2 MB value. If the T1 MB differs from the T2 MB, this needs its own `Boards.MB` value registered in PDI. T1 then also needs its own E1.S configuration that probes on this value.",
       "revId": "cd51ba5f1c8e087bff52b405aa15fa9d31ef6b0f",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
