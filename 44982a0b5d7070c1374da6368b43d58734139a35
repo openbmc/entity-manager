@@ -18,6 +18,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "79654cd2_9e437f02",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 1002775
+      },
+      "writtenOn": "2026-12-03T13:59:13Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "6cc43b1b_f463c85b",
+      "revId": "44982a0b5d7070c1374da6368b43d58734139a35",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "40f5cb97_d5f94c33",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-12-02T14:51:59Z",
       "side": 1,
       "message": "Do these also need added into the big array in `src/psu/PSUSensorMain.cpp` on dbus sensor side?\n\ni did not find anything in your topic to make that change. Assuming for now that it is required since the other types in the schema here are all listed there.",
+      "revId": "44982a0b5d7070c1374da6368b43d58734139a35",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bedf98be_3c077045",
+        "filename": "schemas/legacy.json",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1002775
+      },
+      "writtenOn": "2026-12-03T13:59:13Z",
+      "side": 1,
+      "message": "True, relevant commits have been pushed to this topic.\nhttps://gerrit.openbmc.org/c/openbmc/dbus-sensors/+/96267\nhttps://gerrit.openbmc.org/c/openbmc/dbus-sensors/+/97977",
+      "parentUuid": "40f5cb97_d5f94c33",
       "revId": "44982a0b5d7070c1374da6368b43d58734139a35",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
