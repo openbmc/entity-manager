@@ -25,7 +25,6 @@
 #include <sdbusplus/asio/object_server.hpp>
 #include <xyz/openbmc_project/Association/Definitions/common.hpp>
 #include <xyz/openbmc_project/Inventory/Item/Bmc/common.hpp>
-#include <xyz/openbmc_project/Inventory/Item/System/common.hpp>
 #include <xyz/openbmc_project/Inventory/Item/common.hpp>
 
 #include <filesystem>
@@ -357,18 +356,6 @@ std::optional<sdbusplus::object_path> EntityManager::postExposesRecordsToDBus(
         dbus_interface.populateInterfaceFromJson(
             systemConfiguration, configPointerPath, bmcIface, item, recordIface,
             getPermission(itemType));
-    }
-    else if (itemType == "System")
-    {
-        std::shared_ptr<sdbusplus::asio::dbus_interface> systemIface =
-            dbus_interface.createInterface(
-                ifacePath,
-                sdbusplus::common::xyz::openbmc_project::inventory::item::
-                    System::interface,
-                configNameOrig);
-        dbus_interface.populateInterfaceFromJson(
-            systemConfiguration, configPointerPath, systemIface, item,
-            recordIface, getPermission(itemType));
     }
 
     for (const auto& [name, config] : item)
