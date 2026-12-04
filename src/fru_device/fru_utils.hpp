@@ -55,16 +55,6 @@ enum class fruAreas
     fruAreaMultirecord
 };
 
-struct FruArea
-{
-    size_t start;          // Fru Area Start offset
-    size_t size;           // Fru Area Size
-    size_t end;            // Fru Area end offset
-    size_t updateFieldLoc; // Fru Area update Field Location
-    size_t restFieldsLoc;  // Starting location of restFRUArea data
-    size_t restFieldsEnd;  // Ending location of restFRUArea data
-};
-
 const std::vector<std::string> fruAreaNames = {"INTERNAL", "CHASSIS", "BOARD",
                                                "PRODUCT", "MULTIRECORD"};
 const std::vector<std::string> chassisFruAreas = {"PART_NUMBER",
@@ -122,10 +112,6 @@ uint8_t calculateChecksum(std::span<const uint8_t>::const_iterator iter,
 
 uint8_t calculateChecksum(std::span<const uint8_t> fruAreaData);
 
-unsigned int updateFRUAreaLenAndChecksum(
-    std::vector<uint8_t>& fruData, size_t fruAreaStart,
-    size_t fruAreaEndOfFieldsOffset, size_t fruAreaEndOffset);
-
 ssize_t getFieldLength(uint8_t fruFieldTypeLenValue);
 
 struct FruSections
@@ -174,34 +160,6 @@ EepromByteLocation getEepromByteLocation(bool is16Bit, uint8_t address,
 /// \param area - the area
 /// \return the field offset
 unsigned int getHeaderAreaFieldOffset(fruAreas area);
-
-/// \brief Iterate fruArea Names and find offset/location and fields and size of
-/// properties
-/// \param fruData - vector to store fru data
-/// \param propertyName - fru property Name
-/// \param fruAreaParams - struct to have fru Area parameters like length,
-/// size.
-/// \return true if fru field is found, fruAreaParams like updateFieldLoc,
-/// Start, Size, End are updated with fruArea and field info.
-bool findFruAreaLocationAndField(std::vector<uint8_t>& fruData,
-                                 const std::string& propertyName,
-                                 struct FruArea& fruAreaParams);
-
-/// \brief Copy the fru Area fields and properties into restFRUAreaFieldsData.
-/// restFRUAreaField is the rest of the fields in FRU area after the field that
-/// is being updated.
-/// \param fruData - vector to store fru data
-/// \param propertyName - fru property Name
-/// \param fruAreaParams - struct to have fru Area parameters like length
-/// \param restFRUAreaFieldsData - vector to store fru Area Fields and
-/// properties.
-/// \return true on success false on failure. restFieldLoc and restFieldEnd
-/// are updated.
-
-bool copyRestFRUArea(std::vector<uint8_t>& fruData,
-                     const std::string& propertyName,
-                     struct FruArea& fruAreaParams,
-                     std::vector<uint8_t>& restFRUAreaFieldsData);
 
 /// \brief Get all device dbus path and match path with product name using
 /// regular expression and find the device index for all devices.
