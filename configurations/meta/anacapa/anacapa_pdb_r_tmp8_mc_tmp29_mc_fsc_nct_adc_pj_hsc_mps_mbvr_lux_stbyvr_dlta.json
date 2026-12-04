@@ -89,27 +89,35 @@
                 },
                 {
                     "Direction": "less than",
-                    "Hysteresis": 3,
+                    "Hysteresis": 2.5,
                     "Label": "vin",
                     "Name": "lower non recoverable",
                     "Severity": 4,
-                    "Value": 31
+                    "Value": 40
+                },
+                {
+                    "Direction": "less than",
+                    "Hysteresis": 2.5,
+                    "Label": "vin",
+                    "Name": "lower critical",
+                    "Severity": 1,
+                    "Value": 42
                 },
                 {
                     "Direction": "greater than",
-                    "Hysteresis": 3,
+                    "Hysteresis": 2.5,
                     "Label": "vin",
                     "Name": "upper critical",
                     "Severity": 1,
-                    "Value": 60
+                    "Value": 56
                 },
                 {
                     "Direction": "greater than",
-                    "Hysteresis": 3,
+                    "Hysteresis": 2.5,
                     "Label": "vin",
                     "Name": "upper non recoverable",
                     "Severity": 4,
-                    "Value": 70
+                    "Value": 57.5
                 },
                 {
                     "Direction": "less than",
@@ -610,35 +618,63 @@
                 },
                 {
                     "Direction": "less than",
-                    "Hysteresis": 3,
+                    "Hysteresis": 2.5,
                     "Label": "vin",
                     "Name": "lower non recoverable",
                     "Severity": 4,
-                    "Value": 32.8
-                },
-                {
-                    "Direction": "less than",
-                    "Hysteresis": 3,
-                    "Label": "vin",
-                    "Name": "lower critical",
-                    "Severity": 1,
                     "Value": 40
                 },
                 {
-                    "Direction": "greater than",
-                    "Hysteresis": 3,
+                    "Direction": "less than",
+                    "Hysteresis": 2.5,
                     "Label": "vin",
-                    "Name": "upper critical",
+                    "Name": "lower critical",
                     "Severity": 1,
-                    "Value": 60
+                    "Value": 42
                 },
                 {
                     "Direction": "greater than",
-                    "Hysteresis": 3,
+                    "Hysteresis": 2.5,
+                    "Label": "vin",
+                    "Name": "upper critical",
+                    "Severity": 1,
+                    "Value": 56
+                },
+                {
+                    "Direction": "greater than",
+                    "Hysteresis": 2.5,
                     "Label": "vin",
                     "Name": "upper non recoverable",
                     "Severity": 4,
-                    "Value": 64
+                    "Value": 57.5
+                },
+                {
+                    "Direction": "less than",
+                    "Label": "vout1",
+                    "Name": "lower non recoverable",
+                    "Severity": 4,
+                    "Value": 40
+                },
+                {
+                    "Direction": "less than",
+                    "Label": "vout1",
+                    "Name": "lower critical",
+                    "Severity": 1,
+                    "Value": 42
+                },
+                {
+                    "Direction": "greater than",
+                    "Label": "vout1",
+                    "Name": "upper critical",
+                    "Severity": 1,
+                    "Value": 56
+                },
+                {
+                    "Direction": "greater than",
+                    "Label": "vout1",
+                    "Name": "upper non recoverable",
+                    "Severity": 4,
+                    "Value": 57.5
                 }
             ],
             "Type": "MP5926",
@@ -701,35 +737,63 @@
                 },
                 {
                     "Direction": "less than",
-                    "Hysteresis": 3,
+                    "Hysteresis": 2.5,
                     "Label": "vin",
                     "Name": "lower non recoverable",
                     "Severity": 4,
-                    "Value": 32.8
-                },
-                {
-                    "Direction": "less than",
-                    "Hysteresis": 3,
-                    "Label": "vin",
-                    "Name": "lower critical",
-                    "Severity": 1,
                     "Value": 40
                 },
                 {
-                    "Direction": "greater than",
-                    "Hysteresis": 3,
+                    "Direction": "less than",
+                    "Hysteresis": 2.5,
                     "Label": "vin",
-                    "Name": "upper critical",
+                    "Name": "lower critical",
                     "Severity": 1,
-                    "Value": 60
+                    "Value": 42
                 },
                 {
                     "Direction": "greater than",
-                    "Hysteresis": 3,
+                    "Hysteresis": 2.5,
+                    "Label": "vin",
+                    "Name": "upper critical",
+                    "Severity": 1,
+                    "Value": 56
+                },
+                {
+                    "Direction": "greater than",
+                    "Hysteresis": 2.5,
                     "Label": "vin",
                     "Name": "upper non recoverable",
                     "Severity": 4,
-                    "Value": 64
+                    "Value": 57.5
+                },
+                {
+                    "Direction": "less than",
+                    "Label": "vout1",
+                    "Name": "lower non recoverable",
+                    "Severity": 4,
+                    "Value": 40
+                },
+                {
+                    "Direction": "less than",
+                    "Label": "vout1",
+                    "Name": "lower critical",
+                    "Severity": 1,
+                    "Value": 42
+                },
+                {
+                    "Direction": "greater than",
+                    "Label": "vout1",
+                    "Name": "upper critical",
+                    "Severity": 1,
+                    "Value": 56
+                },
+                {
+                    "Direction": "greater than",
+                    "Label": "vout1",
+                    "Name": "upper non recoverable",
+                    "Severity": 4,
+                    "Value": 57.5
                 }
             ],
             "Type": "MP5926",
@@ -793,35 +857,63 @@
                 },
                 {
                     "Direction": "less than",
-                    "Hysteresis": 3,
+                    "Hysteresis": 2.5,
                     "Label": "vin",
                     "Name": "lower non recoverable",
                     "Severity": 4,
-                    "Value": 32.8
-                },
-                {
-                    "Direction": "less than",
-                    "Hysteresis": 3,
-                    "Label": "vin",
-                    "Name": "lower critical",
-                    "Severity": 1,
                     "Value": 40
                 },
                 {
-                    "Direction": "greater than",
-                    "Hysteresis": 3,
+                    "Direction": "less than",
+                    "Hysteresis": 2.5,
                     "Label": "vin",
-                    "Name": "upper critical",
+                    "Name": "lower critical",
                     "Severity": 1,
-                    "Value": 60
+                    "Value": 42
                 },
                 {
                     "Direction": "greater than",
-                    "Hysteresis": 3,
+                    "Hysteresis": 2.5,
+                    "Label": "vin",
+                    "Name": "upper critical",
+                    "Severity": 1,
+                    "Value": 56
+                },
+                {
+                    "Direction": "greater than",
+                    "Hysteresis": 2.5,
                     "Label": "vin",
                     "Name": "upper non recoverable",
                     "Severity": 4,
-                    "Value": 64
+                    "Value": 57.5
+                },
+                {
+                    "Direction": "less than",
+                    "Label": "vout1",
+                    "Name": "lower non recoverable",
+                    "Severity": 4,
+                    "Value": 40
+                },
+                {
+                    "Direction": "less than",
+                    "Label": "vout1",
+                    "Name": "lower critical",
+                    "Severity": 1,
+                    "Value": 42
+                },
+                {
+                    "Direction": "greater than",
+                    "Label": "vout1",
+                    "Name": "upper critical",
+                    "Severity": 1,
+                    "Value": 56
+                },
+                {
+                    "Direction": "greater than",
+                    "Label": "vout1",
+                    "Name": "upper non recoverable",
+                    "Severity": 4,
+                    "Value": 57.5
                 }
             ],
             "Type": "MP5926",
@@ -885,35 +977,63 @@
                 },
                 {
                     "Direction": "less than",
-                    "Hysteresis": 3,
+                    "Hysteresis": 2.5,
                     "Label": "vin",
                     "Name": "lower non recoverable",
                     "Severity": 4,
-                    "Value": 32.8
-                },
-                {
-                    "Direction": "less than",
-                    "Hysteresis": 3,
-                    "Label": "vin",
-                    "Name": "lower critical",
-                    "Severity": 1,
                     "Value": 40
                 },
                 {
-                    "Direction": "greater than",
-                    "Hysteresis": 3,
+                    "Direction": "less than",
+                    "Hysteresis": 2.5,
                     "Label": "vin",
-                    "Name": "upper critical",
+                    "Name": "lower critical",
                     "Severity": 1,
-                    "Value": 60
+                    "Value": 42
                 },
                 {
                     "Direction": "greater than",
-                    "Hysteresis": 3,
+                    "Hysteresis": 2.5,
+                    "Label": "vin",
+                    "Name": "upper critical",
+                    "Severity": 1,
+                    "Value": 56
+                },
+                {
+                    "Direction": "greater than",
+                    "Hysteresis": 2.5,
                     "Label": "vin",
                     "Name": "upper non recoverable",
                     "Severity": 4,
-                    "Value": 64
+                    "Value": 57.5
+                },
+                {
+                    "Direction": "less than",
+                    "Label": "vout1",
+                    "Name": "lower non recoverable",
+                    "Severity": 4,
+                    "Value": 40
+                },
+                {
+                    "Direction": "less than",
+                    "Label": "vout1",
+                    "Name": "lower critical",
+                    "Severity": 1,
+                    "Value": 42
+                },
+                {
+                    "Direction": "greater than",
+                    "Label": "vout1",
+                    "Name": "upper critical",
+                    "Severity": 1,
+                    "Value": 56
+                },
+                {
+                    "Direction": "greater than",
+                    "Label": "vout1",
+                    "Name": "upper non recoverable",
+                    "Severity": 4,
+                    "Value": 57.5
                 }
             ],
             "Type": "MP5926",
@@ -968,39 +1088,39 @@
                 },
                 {
                     "Direction": "less than",
-                    "Hysteresis": 3,
+                    "Hysteresis": 2.5,
                     "Label": "vin",
                     "Name": "lower non recoverable",
                     "Severity": 4,
-                    "Value": 37.5
-                },
-                {
-                    "Direction": "less than",
-                    "Hysteresis": 3,
-                    "Label": "vin",
-                    "Name": "lower critical",
-                    "Severity": 1,
                     "Value": 40
                 },
                 {
+                    "Direction": "less than",
+                    "Hysteresis": 2.5,
+                    "Label": "vin",
+                    "Name": "lower critical",
+                    "Severity": 1,
+                    "Value": 42
+                },
+                {
                     "Direction": "greater than",
-                    "Hysteresis": 3,
+                    "Hysteresis": 2.5,
                     "Label": "vin",
                     "Name": "upper critical",
                     "Severity": 1,
-                    "Value": 60
+                    "Value": 56
                 },
                 {
                     "Direction": "greater than",
-                    "Hysteresis": 3,
+                    "Hysteresis": 2.5,
                     "Label": "vin",
                     "Name": "upper non recoverable",
                     "Severity": 4,
-                    "Value": 62
+                    "Value": 57.5
                 },
                 {
                     "Direction": "less than",
-                    "Hysteresis": 0.72,
+                    "Hysteresis": 0.6,
                     "Label": "vout1",
                     "Name": "lower non critical",
                     "Severity": 0,
@@ -1008,7 +1128,7 @@
                 },
                 {
                     "Direction": "greater than",
-                    "Hysteresis": 0.72,
+                    "Hysteresis": 0.6,
                     "Label": "vout1",
                     "Name": "upper non critical",
                     "Severity": 0,
@@ -1016,7 +1136,7 @@
                 },
                 {
                     "Direction": "greater than",
-                    "Hysteresis": 0.72,
+                    "Hysteresis": 0.6,
                     "Label": "vout1",
                     "Name": "upper non recoverable",
                     "Severity": 4,
