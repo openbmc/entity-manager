@@ -65,6 +65,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "eaa05918_722aa71c",
+        "filename": "src/entity_manager/log_device_inventory.hpp",
+        "patchSetId": 22
+      },
+      "lineNbr": 29,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-04T12:22:43Z",
+      "side": 1,
+      "message": "It is not need anymore. Deletion of obsolete code was part of the next commit to keep the diff small.\n\nMaybe that was the wrong idea.\n\nSquashed the deletion of now-unused codes into this commit.",
+      "parentUuid": "50588f06_3edd5e9a",
+      "revId": "3effe9da150001a9e6d0093ad7fc0353dce04f5f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "aa71f159_966fc260",
@@ -78,6 +96,24 @@
       "writtenOn": "2026-12-03T22:46:01Z",
       "side": 1,
       "message": "not that I looked all that hard for it, but why do we still need this one?",
+      "revId": "3effe9da150001a9e6d0093ad7fc0353dce04f5f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "83741e37_15e74e82",
+        "filename": "src/entity_manager/overlay.cpp",
+        "patchSetId": 22
+      },
+      "lineNbr": 317,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-04T12:22:43Z",
+      "side": 1,
+      "message": "we do not need it. Deletion of now-unused codes was part of the next commit to make the diff smaller, probably it would have been simpler to make it part of this change.\n\nSquashed the two commits and the old version of `loadOverlays` is no longer needed.",
+      "parentUuid": "aa71f159_966fc260",
       "revId": "3effe9da150001a9e6d0093ad7fc0353dce04f5f",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
