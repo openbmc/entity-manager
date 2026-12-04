@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6eeebece_d96b09df",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001426
+      },
+      "writtenOn": "2026-12-04T11:16:14Z",
+      "side": 1,
+      "message": "LGTM. These helper belonges to previous in-place updateFRUProperty path. Since cf28896 replaced it with disassembleFruData()/setField()/assembleFruData(), nothing calls them . I should have removed them in that change.",
+      "revId": "2b2c706cc439ed84c2a2bc84078e2ab83e7f914e",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
