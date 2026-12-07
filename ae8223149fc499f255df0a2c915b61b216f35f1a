@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "390912a8_d5b39282",
+        "filename": "schemas/openbmc-dbus.json",
+        "patchSetId": 13
+      },
+      "lineNbr": 198,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-07T15:34:29Z",
+      "side": 1,
+      "message": "```suggestion\n                                        \"xyz.openbmc_project.Inventory.Item.Drive.DriveLockState.Locked\",\n                                        \"xyz.openbmc_project.Inventory.Item.Drive.DriveLockState.Unlocked\",\n                                        \"xyz.openbmc_project.Inventory.Item.Drive.DriveLockState.Unknown\"\n```\n\nlooking at `build/gen/xyz/openbmc_project/Inventory/Item/Drive/common.hpp`\n\nthe mapping is defined like this. Can you confirm by building PDI locally and reviewing `inline constexpr std::array mappingDriveDriveLockState` and\n`inline auto Drive::convertStringToDriveLockState(const std::string\u0026 s)`",
+      "range": {
+        "startLine": 196,
+        "startChar": 39,
+        "endLine": 198,
+        "endChar": 107
+      },
+      "revId": "ae8223149fc499f255df0a2c915b61b216f35f1a",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
