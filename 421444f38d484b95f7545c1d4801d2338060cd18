@@ -24,6 +24,30 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "78c520df_498ef7ca",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 7
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 1002591
+      },
+      "writtenOn": "2026-12-07T08:35:47Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "dd045b3b_7805f763",
+      "range": {
+        "startLine": 10,
+        "startChar": 26,
+        "endLine": 10,
+        "endChar": 27
+      },
+      "revId": "421444f38d484b95f7545c1d4801d2338060cd18",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "36d0dddd_b4e21cf9",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-12-07T05:08:13Z",
       "side": 1,
       "message": "There is an extra space before `Currently`.",
+      "range": {
+        "startLine": 20,
+        "startChar": 59,
+        "endLine": 20,
+        "endChar": 60
+      },
+      "revId": "421444f38d484b95f7545c1d4801d2338060cd18",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "253dd1c3_562c0bf4",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 7
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 1002591
+      },
+      "writtenOn": "2026-12-07T08:35:47Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "36d0dddd_b4e21cf9",
       "range": {
         "startLine": 20,
         "startChar": 59,
@@ -64,6 +112,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "914208aa_30d4f214",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 7
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 1002591
+      },
+      "writtenOn": "2026-12-07T08:35:47Z",
+      "side": 1,
+      "message": "Updated the DFM bullet to explain the need to separate per-slot configurations.",
+      "parentUuid": "9d2002de_62b984b9",
+      "revId": "421444f38d484b95f7545c1d4801d2338060cd18",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "9ad8b091_37e479fc",
@@ -77,6 +143,24 @@
       "writtenOn": "2026-12-07T05:08:13Z",
       "side": 1,
       "message": "Every `ssdN` entry on master has the `Port` to `Yosemite5_Storage_Expansion_Board`, but after the rebase only the QLC entries keep it. Please add the same `Port` to all 24 DFM entries.",
+      "revId": "421444f38d484b95f7545c1d4801d2338060cd18",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "97b4b2c8_f99e14ca",
+        "filename": "configurations/meta/yv5/yosemite5_rio_grande_ssd.json",
+        "patchSetId": 7
+      },
+      "lineNbr": 1784,
+      "author": {
+        "id": 1002591
+      },
+      "writtenOn": "2026-12-07T08:35:47Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "9ad8b091_37e479fc",
       "revId": "421444f38d484b95f7545c1d4801d2338060cd18",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
