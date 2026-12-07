@@ -18,6 +18,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "7fcd6318_df419f2c",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 5
+      },
+      "lineNbr": 36,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-07T15:07:30Z",
+      "side": 1,
+      "message": "\u003e could you also add C++ numbers for --threads 1 and a couple of other counts to show the scaling? \n\nSure, this can be interesting. Updated the numbers to cover 1,4,8,16,32 threads, they confirm that the improvement is independent of the thread count.\n\nBeyond 32 threads, there is not much improvement anymore and the python validator hardly goes below 4 seconds while the C++ validator hardly goes below 0.5 seconds.\n\nOptimizing beyond these numbers has not been investigated, below one second seems good enough for now.",
+      "parentUuid": "91f0b5c2_3d1859a6",
+      "revId": "2d9f37f6b55e50f2ee0df10ba00010af92f74fec",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "498d3233_f0f0b76b",
@@ -35,6 +53,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "d9c37425_fd1a237f",
+        "filename": "src/entity_manager/validate_configs.cpp",
+        "patchSetId": 5
+      },
+      "lineNbr": 106,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-07T15:07:30Z",
+      "side": 1,
+      "message": "fixed it as per your suggestion (pointer arithmetic) 👍",
+      "parentUuid": "498d3233_f0f0b76b",
+      "revId": "2d9f37f6b55e50f2ee0df10ba00010af92f74fec",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "bbcb3ab3_f2be090c",
@@ -48,6 +84,24 @@
       "writtenOn": "2026-12-03T10:23:43Z",
       "side": 1,
       "message": "The early-stop invariant is subtle. Could you add a short comment saying stopAfter holds the lowest failing index so far, and that workers skip anything after it? That is what keeps the reported failure identical to a sequential run.",
+      "revId": "2d9f37f6b55e50f2ee0df10ba00010af92f74fec",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "463baee6_ef2c2842",
+        "filename": "src/entity_manager/validate_configs.cpp",
+        "patchSetId": 5
+      },
+      "lineNbr": 163,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-07T15:07:30Z",
+      "side": 1,
+      "message": "Sure, added comments to \u0027stopAfter\u0027 and \u0027next\u0027.",
+      "parentUuid": "bbcb3ab3_f2be090c",
       "revId": "2d9f37f6b55e50f2ee0df10ba00010af92f74fec",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
