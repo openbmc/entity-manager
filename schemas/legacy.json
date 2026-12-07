@@ -1284,10 +1284,6 @@
             "CurrScaleFactor": {
                 "type": "number"
             },
-            "Direction": {
-                "type": "string",
-                "enum": ["less than", "greater than"]
-            },
             "DtsCritOffset": {
                 "type": "number"
             },
@@ -1407,11 +1403,6 @@
             "PresenceGpio": {
                 "type": ["number", "array"]
             },
-            "Pwm": {
-                "type": "number",
-                "minimum": 0,
-                "multipleOf": 1
-            },
             "RedundantCount": {
                 "type": "number"
             },
@@ -1483,18 +1474,6 @@
                 "description": "Interval in seconds between consecutive polls",
                 "type": "number",
                 "exclusiveMinimum": 0
-            },
-            "Type": {
-                "type": "string",
-                "enum": [
-                    "RAA229621",
-                    "IPSPS1",
-                    "MAX334440",
-                    "MAX31790",
-                    "SIC450",
-                    "PIC32",
-                    "Q50SN12072"
-                ]
             }
         }
     }
