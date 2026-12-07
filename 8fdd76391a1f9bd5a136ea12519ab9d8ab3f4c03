@@ -18,6 +18,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "f26e32ca_4ed4f8ef",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 6
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1002775
+      },
+      "writtenOn": "2026-12-07T21:20:16Z",
+      "side": 1,
+      "message": "The order is schema → configuration for each part; the confusion came from a stale WIP change (97876) left over from an older ordering and from me re-uploading only 97872. I\u0027ve rebased the whole series and abandoned 97876, so 97883 now sits directly on top of 97872.",
+      "parentUuid": "22315a96_716e5edb",
+      "revId": "8fdd76391a1f9bd5a136ea12519ab9d8ab3f4c03",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "b0c3bdb1_226ea713",
@@ -41,6 +59,30 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "9856fb02_8470942d",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 6
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1002775
+      },
+      "writtenOn": "2026-12-07T21:20:16Z",
+      "side": 1,
+      "message": "These are not related. I\u0027ve split them into separate commits, each followed by the configuration change that uses it (MAX31790 → fan controllers, PCF85053 → RTC).",
+      "parentUuid": "b0c3bdb1_226ea713",
+      "range": {
+        "startLine": 7,
+        "startChar": 0,
+        "endLine": 7,
+        "endChar": 2
+      },
+      "revId": "8fdd76391a1f9bd5a136ea12519ab9d8ab3f4c03",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "b122714c_930d9b00",
@@ -54,6 +96,24 @@
       "writtenOn": "2026-12-07T10:56:24Z",
       "side": 1,
       "message": "given this `legacy.json` is 1000+ lines already, would it make sense to have a patch preceding this one to move the fan related stuff into `schemas/fan.json` ?\n\nWe have several fan related schemas and now a fan controller is being added here too so perhaps it could be useful to move these things into their own schema file.\n\nThe fan related schemas we already have here: `FanRedundancy`, `AspeedFan`, `I2CFan`, `NuvotonFan`, `HPEFan`",
+      "revId": "8fdd76391a1f9bd5a136ea12519ab9d8ab3f4c03",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5fa3cefc_09a32c1f",
+        "filename": "schemas/legacy.json",
+        "patchSetId": 6
+      },
+      "lineNbr": 863,
+      "author": {
+        "id": 1002775
+      },
+      "writtenOn": "2026-12-07T21:20:16Z",
+      "side": 1,
+      "message": "Sure, I can make it happen",
+      "parentUuid": "b122714c_930d9b00",
       "revId": "8fdd76391a1f9bd5a136ea12519ab9d8ab3f4c03",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
