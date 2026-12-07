@@ -126,6 +126,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "ab1d6148_2def15e0",
+        "filename": "docs/nvme_device_configuration.md",
+        "patchSetId": 5
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1000008
+      },
+      "writtenOn": "2026-12-07T22:51:41Z",
+      "side": 1,
+      "message": "What if platforms would have conflicting field values?  or if one has more drives than another, would that mean the code is always trying to probe for drives that could never be plugged?\n\nBut if you stored the info in the EM config for whatever board the drives on that system plug into, then that wouldn\u0027t be a problem.",
+      "parentUuid": "da05f493_c54ef7bd",
+      "range": {
+        "startLine": 2,
+        "startChar": 1,
+        "endLine": 7,
+        "endChar": 1
+      },
+      "revId": "b917136e1f6baeea91a536339355eb845442aafd",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "19bac016_cbcd5623",
         "filename": "src/nvme_device/nvme_device.cpp",
         "patchSetId": 5
