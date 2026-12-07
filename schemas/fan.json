@@ -166,6 +166,29 @@
             },
             "required": ["Name", "Type", "Connector"],
             "type": "object"
+        },
+        "MAX31790": {
+            "additionalProperties": false,
+            "properties": {
+                "Name": {
+                    "$ref": "legacy.json#/$defs/Types/Name",
+                    "x-dbus-type": "string"
+                },
+                "Bus": {
+                    "$ref": "legacy.json#/$defs/Types/Bus",
+                    "x-dbus-type": "uint64"
+                },
+                "Address": {
+                    "$ref": "legacy.json#/$defs/Types/Address",
+                    "x-dbus-type": "uint64"
+                },
+                "Type": {
+                    "const": "MAX31790",
+                    "x-dbus-type": "string"
+                }
+            },
+            "required": ["Name", "Type", "Bus", "Address"],
+            "type": "object"
         }
     }
 }
