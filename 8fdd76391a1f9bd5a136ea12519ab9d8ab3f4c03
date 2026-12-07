@@ -1,0 +1,61 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "22315a96_716e5edb",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 6
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-07T10:56:24Z",
+      "side": 1,
+      "message": "i am somewhat confused by the patch ordering. Why is the patch adding the configuration records making use of these new schemas not directly behind this patch (or squashed with it) ?\n\nThere is another patch in-between which appears to be unrelated.",
+      "revId": "8fdd76391a1f9bd5a136ea12519ab9d8ab3f4c03",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b0c3bdb1_226ea713",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 6
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-07T10:56:24Z",
+      "side": 1,
+      "message": "Wondering on the connection between these two, one is a fan controller, the other is an RTC.\n\nIs there any reason the schemas for these are added in the same patch?",
+      "range": {
+        "startLine": 7,
+        "startChar": 0,
+        "endLine": 7,
+        "endChar": 2
+      },
+      "revId": "8fdd76391a1f9bd5a136ea12519ab9d8ab3f4c03",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b122714c_930d9b00",
+        "filename": "schemas/legacy.json",
+        "patchSetId": 6
+      },
+      "lineNbr": 863,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-07T10:56:24Z",
+      "side": 1,
+      "message": "given this `legacy.json` is 1000+ lines already, would it make sense to have a patch preceding this one to move the fan related stuff into `schemas/fan.json` ?\n\nWe have several fan related schemas and now a fan controller is being added here too so perhaps it could be useful to move these things into their own schema file.\n\nThe fan related schemas we already have here: `FanRedundancy`, `AspeedFan`, `I2CFan`, `NuvotonFan`, `HPEFan`",
+      "revId": "8fdd76391a1f9bd5a136ea12519ab9d8ab3f4c03",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
