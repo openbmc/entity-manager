@@ -1,0 +1,84 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "dd045b3b_7805f763",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 7
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 1002134
+      },
+      "writtenOn": "2026-12-07T05:08:13Z",
+      "side": 1,
+      "message": "The period after `(DFMs)` should be a comma.",
+      "range": {
+        "startLine": 10,
+        "startChar": 26,
+        "endLine": 10,
+        "endChar": 27
+      },
+      "revId": "421444f38d484b95f7545c1d4801d2338060cd18",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "36d0dddd_b4e21cf9",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 7
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 1002134
+      },
+      "writtenOn": "2026-12-07T05:08:13Z",
+      "side": 1,
+      "message": "There is an extra space before `Currently`.",
+      "range": {
+        "startLine": 20,
+        "startChar": 59,
+        "endLine": 20,
+        "endChar": 60
+      },
+      "revId": "421444f38d484b95f7545c1d4801d2338060cd18",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9d2002de_62b984b9",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 7
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 1002134
+      },
+      "writtenOn": "2026-12-07T05:08:13Z",
+      "side": 1,
+      "message": "It would make the purpose clearer to add to the commit message why each drive slot also gets separate QLC and DFM configurations, for example that every slot on master exposes an `EEPROM_24C02` at 0x53 even when it holds a DFM.",
+      "revId": "421444f38d484b95f7545c1d4801d2338060cd18",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9ad8b091_37e479fc",
+        "filename": "configurations/meta/yv5/yosemite5_rio_grande_ssd.json",
+        "patchSetId": 7
+      },
+      "lineNbr": 1784,
+      "author": {
+        "id": 1002134
+      },
+      "writtenOn": "2026-12-07T05:08:13Z",
+      "side": 1,
+      "message": "Every `ssdN` entry on master has the `Port` to `Yosemite5_Storage_Expansion_Board`, but after the rebase only the QLC entries keep it. Please add the same `Port` to all 24 DFM entries.",
+      "revId": "421444f38d484b95f7545c1d4801d2338060cd18",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
