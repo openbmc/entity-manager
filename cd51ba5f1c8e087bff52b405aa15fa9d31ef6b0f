@@ -143,6 +143,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "073a6eec_938e8ac7",
+        "filename": "configurations/meta/yv5/yosemite5_marmotdome_mb_vr_mps_pvdd18vr_mps_socamm-mps_adc_tic_i2chub_rtt.json",
+        "patchSetId": 20
+      },
+      "lineNbr": 183,
+      "author": {
+        "id": 1000000
+      },
+      "writtenOn": "2026-12-07T16:26:05Z",
+      "side": 1,
+      "message": "That commit is marked WIP still.",
+      "parentUuid": "49480da9_050f840b",
+      "revId": "cd51ba5f1c8e087bff52b405aa15fa9d31ef6b0f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "693b985d_eda7cd7e",
         "filename": "configurations/meta/yv5/yosemite5_marmotdome_mb_vr_mps_pvdd18vr_mps_socamm-mps_adc_tic_i2chub_rtt.json",
         "patchSetId": 20
@@ -225,6 +243,24 @@
       "side": 1,
       "message": "Since the E1.S design is the same, a separate E1.S configuration is not needed. The board should still use its own `Boards.MB` value, because with `Yosemite5.Boards.MB` the configurations written for the T2 MB can also match it and follow the T2 conditions. The E1.S configuration can then be shared by adding that value with `OR` to the probe of the `MB_E1S1` entry that the current T2 MB uses in `yosemite5_mb_ssd.json`.",
       "parentUuid": "2fc6c74e_0f630168",
+      "revId": "cd51ba5f1c8e087bff52b405aa15fa9d31ef6b0f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "65bd8024_62128421",
+        "filename": "configurations/meta/yv5/yosemite5_marmotdome_mb_vr_mps_pvdd18vr_mps_socamm-mps_adc_tic_i2chub_rtt.json",
+        "patchSetId": 20
+      },
+      "lineNbr": 1307,
+      "author": {
+        "id": 1000000
+      },
+      "writtenOn": "2026-12-07T16:26:05Z",
+      "side": 1,
+      "message": "I agree we shouldn\u0027t mark these as \"Compatible\" if they are not.  Compatible should mean \"you could put this card in its place and have the same (or similar) capabilites\".\n\nEarly on, I think the expectation was that T1 was going to be T2 with no CXL, like it was for Yv4.  It is now morphed into an entirely different design.",
+      "parentUuid": "b192394b_7f0f7140",
       "revId": "cd51ba5f1c8e087bff52b405aa15fa9d31ef6b0f",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
