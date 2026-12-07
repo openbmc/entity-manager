@@ -209,6 +209,24 @@
       "parentUuid": "98a94e40_d1575a78",
       "revId": "cd51ba5f1c8e087bff52b405aa15fa9d31ef6b0f",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b192394b_7f0f7140",
+        "filename": "configurations/meta/yv5/yosemite5_marmotdome_mb_vr_mps_pvdd18vr_mps_socamm-mps_adc_tic_i2chub_rtt.json",
+        "patchSetId": 20
+      },
+      "lineNbr": 1307,
+      "author": {
+        "id": 1002134
+      },
+      "writtenOn": "2026-12-07T09:55:20Z",
+      "side": 1,
+      "message": "Since the E1.S design is the same, a separate E1.S configuration is not needed. The board should still use its own `Boards.MB` value, because with `Yosemite5.Boards.MB` the configurations written for the T2 MB can also match it and follow the T2 conditions. The E1.S configuration can then be shared by adding that value with `OR` to the probe of the `MB_E1S1` entry that the current T2 MB uses in `yosemite5_mb_ssd.json`.",
+      "parentUuid": "2fc6c74e_0f630168",
+      "revId": "cd51ba5f1c8e087bff52b405aa15fa9d31ef6b0f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
