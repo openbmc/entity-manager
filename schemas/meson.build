@@ -3,6 +3,7 @@
 schemas = [
     'cpld.json',
     'exposes_record.json',
+    'fan.json',
     'firmware.json',
     'global.json',
     'gpio_presence.json',
