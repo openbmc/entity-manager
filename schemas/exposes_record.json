@@ -43,7 +43,7 @@
                     "$ref": "legacy.json#/$defs/CFMSensor"
                 },
                 {
-                    "$ref": "legacy.json#/$defs/FanRedundancy"
+                    "$ref": "fan.json#/$defs/FanRedundancy"
                 },
                 {
                     "$ref": "legacy.json#/$defs/PURedundancy"
@@ -52,16 +52,16 @@
                     "$ref": "legacy.json#/$defs/ChassisIntrusionSensor"
                 },
                 {
-                    "$ref": "legacy.json#/$defs/AspeedFan"
+                    "$ref": "fan.json#/$defs/AspeedFan"
                 },
                 {
-                    "$ref": "legacy.json#/$defs/I2CFan"
+                    "$ref": "fan.json#/$defs/I2CFan"
                 },
                 {
-                    "$ref": "legacy.json#/$defs/NuvotonFan"
+                    "$ref": "fan.json#/$defs/NuvotonFan"
                 },
                 {
-                    "$ref": "legacy.json#/$defs/HPEFan"
+                    "$ref": "fan.json#/$defs/HPEFan"
                 },
                 {
                     "$ref": "legacy.json#/$defs/XeonCPU"

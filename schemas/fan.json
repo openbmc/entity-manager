@@ -1,0 +1,171 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$defs": {
+        "FanRedundancy": {
+            "additionalProperties": false,
+            "properties": {
+                "AllowedFailures": {
+                    "$ref": "legacy.json#/$defs/Types/AllowedFailures"
+                },
+                "Name": {
+                    "$ref": "legacy.json#/$defs/Types/Name"
+                },
+                "Type": {
+                    "type": "string",
+                    "const": "FanRedundancy"
+                }
+            },
+            "required": ["Name", "Type"],
+            "type": "object"
+        },
+        "AspeedFan": {
+            "additionalProperties": false,
+            "properties": {
+                "BindConnector": {
+                    "$ref": "legacy.json#/$defs/Types/BindConnector"
+                },
+                "Index": {
+                    "$ref": "legacy.json#/$defs/Types/Index"
+                },
+                "PowerState": {
+                    "$ref": "legacy.json#/$defs/Types/PowerState"
+                },
+                "Connector": {
+                    "$ref": "legacy.json#/$defs/Types/Connector"
+                },
+                "EntityId": {
+                    "$ref": "legacy.json#/$defs/Types/EntityId"
+                },
+                "EntityInstance": {
+                    "$ref": "legacy.json#/$defs/Types/EntityInstance"
+                },
+                "Presence": {
+                    "$ref": "legacy.json#/$defs/Types/Presence"
+                },
+                "MaxReading": {
+                    "$ref": "legacy.json#/$defs/Types/MaxReading"
+                },
+                "Thresholds": {
+                    "$ref": "legacy.json#/$defs/Types/Thresholds"
+                },
+                "Name": {
+                    "$ref": "legacy.json#/$defs/Types/Name"
+                },
+                "Type": {
+                    "type": "string",
+                    "const": "AspeedFan"
+                }
+            },
+            "required": ["Name", "Type"],
+            "type": "object"
+        },
+        "I2CFan": {
+            "additionalProperties": false,
+            "properties": {
+                "BindConnector": {
+                    "$ref": "legacy.json#/$defs/Types/BindConnector"
+                },
+                "Address": {
+                    "$ref": "legacy.json#/$defs/Types/Address"
+                },
+                "Bus": {
+                    "$ref": "legacy.json#/$defs/Types/Bus"
+                },
+                "EntityId": {
+                    "$ref": "legacy.json#/$defs/Types/EntityId"
+                },
+                "EntityInstance": {
+                    "$ref": "legacy.json#/$defs/Types/EntityInstance"
+                },
+                "Index": {
+                    "$ref": "legacy.json#/$defs/Types/Index"
+                },
+                "PowerState": {
+                    "$ref": "legacy.json#/$defs/Types/PowerState"
+                },
+                "Presence": {
+                    "$ref": "legacy.json#/$defs/Types/Presence"
+                },
+                "MaxReading": {
+                    "$ref": "legacy.json#/$defs/Types/MaxReading"
+                },
+                "Connector": {
+                    "$ref": "legacy.json#/$defs/Types/Connector"
+                },
+                "Thresholds": {
+                    "$ref": "legacy.json#/$defs/Types/Thresholds"
+                },
+                "Name": {
+                    "$ref": "legacy.json#/$defs/Types/Name"
+                },
+                "Type": {
+                    "type": "string",
+                    "const": "I2CFan"
+                }
+            },
+            "required": ["Name", "Type"],
+            "type": "object"
+        },
+        "NuvotonFan": {
+            "additionalProperties": false,
+            "properties": {
+                "EntityId": {
+                    "$ref": "legacy.json#/$defs/Types/EntityId"
+                },
+                "EntityInstance": {
+                    "$ref": "legacy.json#/$defs/Types/EntityInstance"
+                },
+                "Index": {
+                    "$ref": "legacy.json#/$defs/Types/Index"
+                },
+                "PowerState": {
+                    "$ref": "legacy.json#/$defs/Types/PowerState"
+                },
+                "MaxReading": {
+                    "$ref": "legacy.json#/$defs/Types/MaxReading"
+                },
+                "Connector": {
+                    "$ref": "legacy.json#/$defs/Types/Connector"
+                },
+                "Thresholds": {
+                    "$ref": "legacy.json#/$defs/Types/Thresholds"
+                },
+                "Name": {
+                    "$ref": "legacy.json#/$defs/Types/Name"
+                },
+                "Type": {
+                    "type": "string",
+                    "const": "NuvotonFan"
+                }
+            },
+            "required": ["Name", "Type", "Connector"],
+            "type": "object"
+        },
+        "HPEFan": {
+            "additionalProperties": false,
+            "properties": {
+                "Index": {
+                    "$ref": "legacy.json#/$defs/Types/Index"
+                },
+                "Connector": {
+                    "$ref": "legacy.json#/$defs/Types/Connector"
+                },
+                "Presence": {
+                    "$ref": "legacy.json#/$defs/Types/Presence"
+                },
+                "MaxReading": {
+                    "$ref": "legacy.json#/$defs/Types/MaxReading"
+                },
+                "Name": {
+                    "$ref": "legacy.json#/$defs/Types/Name"
+                },
+                "Type": {
+                    "type": "string",
+                    "const": "HPEFan"
+                }
+            },
+            "required": ["Name", "Type", "Connector"],
+            "type": "object"
+        }
+    }
+}
