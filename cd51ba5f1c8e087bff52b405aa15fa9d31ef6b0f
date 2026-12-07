@@ -18,6 +18,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "a514e18c_81791f07",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 20
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1002522
+      },
+      "writtenOn": "2026-12-07T07:29:38Z",
+      "side": 1,
+      "message": "Done. Added a description of the Marmot Dome board and the configuration it is based on to the commit message.",
+      "parentUuid": "7ebcd74e_3eb99fce",
+      "revId": "cd51ba5f1c8e087bff52b405aa15fa9d31ef6b0f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "cd4c7100_1a9c4f8e",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-12-03T09:18:39Z",
       "side": 1,
       "message": "The `MPQ82D00` VR strings are expected to move from `Yosemite5.VR` to the `MarmotDome` interface in change 97946. This Depends-On can point to 97946 once that change is settled.",
+      "revId": "cd51ba5f1c8e087bff52b405aa15fa9d31ef6b0f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2f41aa6a_37e84304",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 20
+      },
+      "lineNbr": 14,
+      "author": {
+        "id": 1002522
+      },
+      "writtenOn": "2026-12-07T07:29:38Z",
+      "side": 1,
+      "message": "Done. Updated the dependency to 97946.",
+      "parentUuid": "cd4c7100_1a9c4f8e",
       "revId": "cd51ba5f1c8e087bff52b405aa15fa9d31ef6b0f",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
@@ -52,6 +88,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "ce384f7c_5b61a94e",
+        "filename": "configurations/meta/yv5/yosemite5_marmotdome_mb_vr_mps_pvdd18vr_mps_socamm-mps_adc_tic_i2chub_rtt.json",
+        "patchSetId": 20
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1002522
+      },
+      "writtenOn": "2026-12-07T07:29:38Z",
+      "side": 1,
+      "message": "Confirmed with the schematic. P1V0_STBY is on CH1 of U19 (0x4B), so in1 is correct.",
+      "parentUuid": "3916cf9a_1b6253cb",
+      "revId": "cd51ba5f1c8e087bff52b405aa15fa9d31ef6b0f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "32c7e8b6_a1b6e1b9",
@@ -65,6 +119,24 @@
       "writtenOn": "2026-12-02T19:03:18Z",
       "side": 1,
       "message": "I don\u0027t see this CompatibleHardware in PDI ? Can you please point to the related PDI change ?\n\nSame for all the other CompatibleHardware entries in this file which uses MarmotDome.",
+      "revId": "cd51ba5f1c8e087bff52b405aa15fa9d31ef6b0f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "49480da9_050f840b",
+        "filename": "configurations/meta/yv5/yosemite5_marmotdome_mb_vr_mps_pvdd18vr_mps_socamm-mps_adc_tic_i2chub_rtt.json",
+        "patchSetId": 20
+      },
+      "lineNbr": 183,
+      "author": {
+        "id": 1002522
+      },
+      "writtenOn": "2026-12-07T07:29:38Z",
+      "side": 1,
+      "message": "The com.meta.Hardware.Yosemite5.MarmotDome.* CompatibleHardware strings are defined in https://gerrit.openbmc.org/c/openbmc/phosphor-dbus-interfaces/+/97946.",
+      "parentUuid": "32c7e8b6_a1b6e1b9",
       "revId": "cd51ba5f1c8e087bff52b405aa15fa9d31ef6b0f",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
@@ -86,6 +158,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "b8a0e2c6_162c6a9a",
+        "filename": "configurations/meta/yv5/yosemite5_marmotdome_mb_vr_mps_pvdd18vr_mps_socamm-mps_adc_tic_i2chub_rtt.json",
+        "patchSetId": 20
+      },
+      "lineNbr": 1242,
+      "author": {
+        "id": 1002522
+      },
+      "writtenOn": "2026-12-07T07:29:38Z",
+      "side": 1,
+      "message": "Thanks for catching this. SBRMI does not support the DIMM power/temperature readings on Marmot Dome yet, so only the CPU package power (power1, MB_CPU_PKG_PWR_W) is exposed for now. The DIMM channels will be added once they are supported.",
+      "parentUuid": "693b985d_eda7cd7e",
+      "revId": "cd51ba5f1c8e087bff52b405aa15fa9d31ef6b0f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "98a94e40_d1575a78",
@@ -99,6 +189,24 @@
       "writtenOn": "2026-12-03T09:18:39Z",
       "side": 1,
       "message": "`Decorator.Compatible` here is `com.meta.Hardware.Yosemite5.Boards.MB`, which is the T2 MB value. If the T1 MB differs from the T2 MB, this needs its own `Boards.MB` value registered in PDI. T1 then also needs its own E1.S configuration that probes on this value.",
+      "revId": "cd51ba5f1c8e087bff52b405aa15fa9d31ef6b0f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2fc6c74e_0f630168",
+        "filename": "configurations/meta/yv5/yosemite5_marmotdome_mb_vr_mps_pvdd18vr_mps_socamm-mps_adc_tic_i2chub_rtt.json",
+        "patchSetId": 20
+      },
+      "lineNbr": 1307,
+      "author": {
+        "id": 1002522
+      },
+      "writtenOn": "2026-12-07T07:29:38Z",
+      "side": 1,
+      "message": "Marmot Dome MB shares the same E1.S design as the T2 MB.",
+      "parentUuid": "98a94e40_d1575a78",
       "revId": "cd51ba5f1c8e087bff52b405aa15fa9d31ef6b0f",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
