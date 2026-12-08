@@ -82,6 +82,11 @@ class EMDBusInterface
     // went with them
     void removeDeviceInterfaces(const EMConfig& device);
 
+    const schema_dbus_types::SchemaDBusTypes& schemaTypes() const
+    {
+        return schemaDBusTypes;
+    }
+
   protected:
     void addObject(
         const std::flat_map<std::string, JsonVariantType, std::less<>>& data,
