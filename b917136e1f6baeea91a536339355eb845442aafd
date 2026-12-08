@@ -38,6 +38,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "7e7f2657_4b609032",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 5
+      },
+      "lineNbr": 8,
+      "author": {
+        "id": 1002711
+      },
+      "writtenOn": "2026-12-08T08:45:58Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "21435077_e52f9781",
+      "revId": "b917136e1f6baeea91a536339355eb845442aafd",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "086af4bf_0c43933b",
         "filename": "/PATCHSET_LEVEL",
         "patchSetId": 5
@@ -148,6 +166,30 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "c0bb1731_4645a97c",
+        "filename": "docs/nvme_device_configuration.md",
+        "patchSetId": 5
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1002711
+      },
+      "writtenOn": "2026-12-08T08:45:58Z",
+      "side": 1,
+      "message": "\u003e What if platforms would have conflicting field values?  or if one has more drives than another, would that mean the code is always trying to probe for drives that could never be plugged?\n\u003e \n\u003e But if you stored the info in the EM config for whatever board the drives on that system plug into, then that wouldn\u0027t be a problem.\nThanks. @spinler@us.ibm.com @alexander.hansen@9elements.com\nI capture your viewpoint now. I will study how to use EM config.",
+      "parentUuid": "ab1d6148_2def15e0",
+      "range": {
+        "startLine": 2,
+        "startChar": 1,
+        "endLine": 7,
+        "endChar": 1
+      },
+      "revId": "b917136e1f6baeea91a536339355eb845442aafd",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "19bac016_cbcd5623",
@@ -218,6 +260,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "6d55a3ca_f41858ef",
+        "filename": "src/nvme_device/nvme_device.cpp",
+        "patchSetId": 5
+      },
+      "lineNbr": 482,
+      "author": {
+        "id": 1002711
+      },
+      "writtenOn": "2026-12-08T08:45:58Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "18910821_f3a70199",
+      "revId": "b917136e1f6baeea91a536339355eb845442aafd",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "c7a59abd_f31ae994",
@@ -249,6 +309,24 @@
       "side": 1,
       "message": "I think I can do it. it will add in next patchset.",
       "parentUuid": "c7a59abd_f31ae994",
+      "revId": "b917136e1f6baeea91a536339355eb845442aafd",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4544e458_3433048c",
+        "filename": "src/nvme_device/nvme_device.cpp",
+        "patchSetId": 5
+      },
+      "lineNbr": 523,
+      "author": {
+        "id": 1002711
+      },
+      "writtenOn": "2026-12-08T08:45:58Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "b2405ea4_65c5c27f",
       "revId": "b917136e1f6baeea91a536339355eb845442aafd",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
@@ -290,6 +368,30 @@
       "side": 1,
       "message": "I find both [fru-device](https://github.com/openbmc/entity-manager/blob/master/src/fru_device/fru_device.cpp#L1586C16-L1586C22) and [entity-manager](https://github.com/openbmc/entity-manager/blob/master/src/entity_manager/power_status_monitor.cpp#L16) only work on single-host systems.\nI hope to keep current implement. Another I\u0027m not familiar with multi-host system.",
       "parentUuid": "64e75f47_527aa9a9",
+      "range": {
+        "startLine": 522,
+        "startChar": 6,
+        "endLine": 527,
+        "endChar": 21
+      },
+      "revId": "b917136e1f6baeea91a536339355eb845442aafd",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "dbc4bf79_f2457155",
+        "filename": "src/nvme_device/nvme_device.cpp",
+        "patchSetId": 5
+      },
+      "lineNbr": 527,
+      "author": {
+        "id": 1002711
+      },
+      "writtenOn": "2026-12-08T08:45:58Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "82597631_d781beb7",
       "range": {
         "startLine": 522,
         "startChar": 6,
