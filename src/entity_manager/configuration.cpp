@@ -1,5 +1,6 @@
 #include "configuration.hpp"
 
+#include "config_validation.hpp"
 #include "em_config.hpp"
 #include "perform_probe.hpp"
 #include "probe_lexer.hpp"
@@ -8,18 +9,87 @@
 #include <nlohmann/json.hpp>
 #include <phosphor-logging/lg2.hpp>
 
+#include <algorithm>
+#include <exception>
 #include <filesystem>
 #include <fstream>
+#include <memory>
 #include <string>
 #include <utility>
 #include <vector>
 
+namespace
+{
+
+bool isValidOverride(const config_validation::Validator& validator,
+                     const nlohmann::json& data,
+                     const std::filesystem::path& jsonPath)
+{
+    try
+    {
+        // Validate again only on failure so valid overrides do not pay
+        // the cost of collecting diagnostics.
+        if (validator.validate(data))
+        {
+            return true;
+        }
+        std::vector<config_validation::Error> errors;
+        validator.validate(data, &errors);
+        lg2::error("Error validating {PATH}: {ERROR} at {POINTER}", "PATH",
+                   jsonPath.string(), "ERROR",
+                   errors.empty() ? std::string() : errors.front().message,
+                   "POINTER",
+                   errors.empty() ? std::string() : errors.front().path);
+    }
+    catch (const std::exception& e)
+    {
+        // A schema pattern can throw during validation, so reject the
+        // configuration without stopping the daemon.
+        lg2::error("Cannot validate {PATH}: {ERROR}", "PATH", jsonPath.string(),
+                   "ERROR", std::string(e.what()));
+    }
+    return false;
+}
+
+} // namespace
+
 Configuration::Configuration(
-    const std::vector<std::filesystem::path>& configurationDirectories) :
+    const std::vector<std::filesystem::path>& configurationDirectories,
+    const std::filesystem::path& schemaDirectory) :
+    schemaDirectory(schemaDirectory),
     configurationDirectories(configurationDirectories)
 {
     loadConfigurations();
     filterProbeInterfaces();
+}
+
+// Overrides are applied to records of other configurations, so one that the
+// schema forbids must not get that far.
+bool Configuration::overridesAreValid(const nlohmann::json& config,
+                                      const std::filesystem::path& jsonPath)
+{
+    auto found = config.find("Overrides");
+    if (!config.is_object() || found == config.end())
+    {
+        return true;
+    }
+    try
+    {
+        if (!overridesValidator)
+        {
+            overridesValidator = std::make_unique<config_validation::Validator>(
+                schemaDirectory, "platform/overrides.json#/$defs/Override");
+        }
+    }
+    catch (const std::exception& e)
+    {
+        lg2::error("Cannot compile the schema of Overrides: {ERROR}", "ERROR",
+                   std::string(e.what()));
+        return false;
+    }
+    return std::ranges::all_of(*found, [&](const nlohmann::json& item) {
+        return isValidOverride(*overridesValidator, item, jsonPath);
+    });
 }
 
 void Configuration::loadSingleConfigFile(const std::filesystem::path& jsonPath)
@@ -41,6 +111,10 @@ void Configuration::loadSingleConfigFile(const std::filesystem::path& jsonPath)
     {
         for (auto& d : data)
         {
+            if (!overridesAreValid(d, jsonPath))
+            {
+                continue;
+            }
             auto optConfig = EMConfig::fromJson(d);
             if (optConfig.has_value())
             {
@@ -50,6 +124,10 @@ void Configuration::loadSingleConfigFile(const std::filesystem::path& jsonPath)
     }
     else
     {
+        if (!overridesAreValid(data, jsonPath))
+        {
+            return;
+        }
         auto optConfig = EMConfig::fromJson(data);
         if (optConfig.has_value())
         {

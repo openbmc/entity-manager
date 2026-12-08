@@ -16,6 +16,7 @@
 
 #include <flat_map>
 #include <optional>
+#include <set>
 #include <string>
 #include <unordered_set>
 
@@ -50,6 +51,11 @@ class EntityManager
     std::unordered_set<std::string> cachedBaseline;
     // map of board id -> EM config (with template vars replaced)
     SystemConfiguration systemConfiguration;
+    bool propertiesChangedInProgress = false;
+    // Configurations whose records changed while a scan was in progress.
+    // Which of them are published is only known when the scan completes, so
+    // it publishes them again then.
+    std::set<std::string> republishAfterScan;
     Topology topology;
     boost::asio::io_context& io;
     ConfigCache configCache;
@@ -81,8 +87,8 @@ class EntityManager
     std::optional<sdbusplus::object_path> postExposesRecordsToDBus(
         const ExposesRecord& record, size_t exposesIndex,
         const std::string& configNameOrig, const std::string& boardId,
-        const sdbusplus::object_path& objectPath,
-        const std::string& configType);
+        const sdbusplus::object_path& objectPath, const std::string& configType,
+        bool addedAtRuntime);
 
     // @returns false on error
     bool postConfigurationRecord(
@@ -92,6 +98,14 @@ class EntityManager
         const sdbusplus::object_path& ifacePath);
 
     void pruneConfiguration(const std::string& name, const EMConfig& device);
+    void reapplyOverrides(const nlohmann::json::object_t* added = nullptr);
+    void queueRepublish(std::vector<std::string> changed);
+    bool writeOverrideInput(dbus_interface::OverrideInput input,
+                            const ConfigPointer& pointer,
+                            const nlohmann::json& value);
+    void republishChanged(const std::vector<std::string>& changed,
+                          const SystemConfiguration& oldConfiguration,
+                          SystemConfiguration& newConfiguration);
 
     void handleCurrentConfigurationJson();
 
@@ -103,7 +117,6 @@ class EntityManager
     bool scannedPowerOff = false;
     bool scannedPowerOn = false;
 
-    bool propertiesChangedInProgress = false;
     boost::asio::steady_timer propertiesChangedTimer;
     size_t propertiesChangedInstance = 0;
 
