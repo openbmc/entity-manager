@@ -15,14 +15,16 @@ namespace probe
 // docs/probe_grammar.md for the grammar and evaluation semantics.
 enum class TokenType
 {
-    boolTrue,  // TRUE
-    boolFalse, // FALSE
-    opAnd,     // AND
-    opOr,      // OR
-    opNot,     // NOT
-    matchOne,  // MATCH_ONE
-    found,     // FOUND('name'); value holds the name
-    dbusProbe, // iface({...}); dbus holds the parsed interface and properties
+    boolTrue,   // TRUE
+    boolFalse,  // FALSE
+    opAnd,      // AND
+    opOr,       // OR
+    opNot,      // NOT
+    matchOne,   // MATCH_ONE
+    groupOpen,  // ( that opens a group of operands
+    groupClose, // ) that closes a group of operands
+    found,      // FOUND('name'); value holds the name
+    dbusProbe,  // iface({...}); dbus holds the parsed interface and properties
 };
 
 struct DbusProbe
