@@ -16,6 +16,24 @@
       "message": "i am wondering if this would do well in a `schemas/rtc.json` given that there\u0027s probably multiple such RTCs that we could support in the future.",
       "revId": "1a0cf010b8948d542956a767745d9a80d065c802",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3a47964a_4847485d",
+        "filename": "schemas/legacy.json",
+        "patchSetId": 1
+      },
+      "lineNbr": 697,
+      "author": {
+        "id": 1002775
+      },
+      "writtenOn": "2026-12-08T17:05:46Z",
+      "side": 1,
+      "message": "PCF85053 is the only RTC entity-manager can create devices for today, so I\u0027d rather not add a file for a single entry. Happy to move it into an rtc.json once a second RTC comes along, or now, if you prefer. Just like I did with fan.json.",
+      "parentUuid": "bb23212d_656ae657",
+      "revId": "1a0cf010b8948d542956a767745d9a80d065c802",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
