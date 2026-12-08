@@ -92,6 +92,10 @@ Within a configuration file, there is a JSON object which consists of multiple
 | "Bind\*"      | `"2U System Fan connector 1"`                                       | The record isn't complete and needs to be combined with another to be functional. The value is a unique reference to a record elsewhere.                                                                                                                                                                      |
 | "DisableNode" | `"Fan 1"`                                                           | Sets the status of another Entity to disabled.                                                                                                                                                                                                                                                                |
 
+A platform configuration can also state values for a record of another
+configuration, such as a sensor name or thresholds. See
+[Values the platform owns for records of other configurations](docs/platform_configuration.md#values-the-platform-owns-for-records-of-other-configurations).
+
 Template strings in the form of "$identifier" may be used in configuration
 files. The following table describes the template strings currently defined.
 
