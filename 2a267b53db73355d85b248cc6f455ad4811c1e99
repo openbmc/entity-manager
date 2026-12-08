@@ -16,6 +16,24 @@
       "message": "nit: The call is fixed, but this line still compares end (const char*) with value.end(), which is a string_view iterator and has the same portability issue. Please compare with last instead (end !\u003d last).",
       "revId": "2a267b53db73355d85b248cc6f455ad4811c1e99",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "acd12a0f_65614fc4",
+        "filename": "src/entity_manager/validate_configs.cpp",
+        "patchSetId": 6
+      },
+      "lineNbr": 108,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-08T12:30:00Z",
+      "side": 1,
+      "message": "fixed it to compare `end !\u003d last`. Thanks for mentioning 👍",
+      "parentUuid": "0012f646_c17cf047",
+      "revId": "2a267b53db73355d85b248cc6f455ad4811c1e99",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
