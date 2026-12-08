@@ -156,6 +156,22 @@ std::optional<std::vector<Token>> lexProbe(std::string_view probe)
             continue;
         }
 
+        // A parenthesis that does not follow a name groups operands. The
+        // parentheses of FOUND('...') and of a D-Bus probe follow its name and
+        // are read with it below.
+        if (probe[i] == '(')
+        {
+            tokens.push_back({TokenType::groupOpen, std::string{}});
+            ++i;
+            continue;
+        }
+        if (probe[i] == ')')
+        {
+            tokens.push_back({TokenType::groupClose, std::string{}});
+            ++i;
+            continue;
+        }
+
         // Read a name run: a keyword, FOUND, or an interface name.
         size_t start = i;
         while (i < probe.size() && isNameChar(probe[i]))
