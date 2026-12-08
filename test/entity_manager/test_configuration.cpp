@@ -72,7 +72,7 @@ TEST_F(ConfigurationTest, DropsConfigurationsWithInvalidProbe)
         makeRecord("Yosemite 4 Sentinel Dome T2 with Retimer Slot $bus % 15",
                    {}));
 
-    Configuration config({tmpDir});
+    Configuration config({tmpDir}, tmpDir);
 
     ASSERT_EQ(config.configurations.size(), 1);
     EXPECT_EQ(config.configurations.at(0).name, "Yosemite 4 Management Board");
