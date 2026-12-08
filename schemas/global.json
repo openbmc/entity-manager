@@ -182,6 +182,13 @@
                     "description": "The schema for the name property. The name property identifies the configuration.",
                     "type": "string"
                 },
+                "Overrides": {
+                    "description": "Values this platform decides for records of other configurations. They are merged into those records before the records are published and are not published themselves.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "platform/overrides.json#/$defs/Override"
+                    }
+                },
                 "Probe": {
                     "$ref": "#/$defs/Probe"
                 },

@@ -92,6 +92,10 @@ class EntityManager
         const sdbusplus::object_path& ifacePath);
 
     void pruneConfiguration(const std::string& name, const EMConfig& device);
+    void applyOverridesAfterRemoval();
+    void republishChanged(const std::vector<std::string>& changed,
+                          const SystemConfiguration& oldConfiguration,
+                          SystemConfiguration& newConfiguration);
 
     void handleCurrentConfigurationJson();
 
