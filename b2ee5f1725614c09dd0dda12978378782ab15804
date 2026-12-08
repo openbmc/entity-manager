@@ -1,0 +1,67 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "773b900b_468c88f8",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-08T15:06:12Z",
+      "side": 1,
+      "message": "only 2 nitpicks. Thank you for supporting this grouping feature 👍",
+      "revId": "b2ee5f1725614c09dd0dda12978378782ab15804",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "80c86c2d_1d83128f",
+        "filename": "src/entity_manager/probe_lexer.cpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 170,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-08T15:06:12Z",
+      "side": 1,
+      "message": "```suggestion\n        if (probe[i] \u003d\u003d \u0027(\u0027)\n        {\n            tokens.push_back(TokenType::groupOpen, std::string{}});\n            ++i;\n            continue;\n        }\n        if (probe[i] \u003d\u003d \u0027)\u0027)\n        {\n            tokens.push_back(TokenType::groupClose, std::string{}});\n            ++i;\n            continue;\n        }\n\n```\n\nnit: This takes two comparisons in the worst case (instead of three), (disregarding optimization) and feels cleaner to me (each token handled separately).\n\nWhat do you think, should we keep the original or change it this way?",
+      "range": {
+        "startLine": 162,
+        "startChar": 0,
+        "endLine": 170,
+        "endChar": 1
+      },
+      "revId": "b2ee5f1725614c09dd0dda12978378782ab15804",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d87ae90a_b1b1186d",
+        "filename": "test/entity_manager/test_probe_parser.cpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 250,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-08T15:06:12Z",
+      "side": 1,
+      "message": "nit: Could we add `NOT (FOUND(\u0027Board\u0027))` to illustrate the unsafe case?\n\nThese examples contain no FOUND, so they demonstrate the restriction without \nexplaining its motivation.\n\nIMO it could be made clearer (e.g. comment) that `NOT (TRUE)` is perfectly valid, but rejected by the parser due to implementation limitations (currently we do not inspect for \u0027FOUND\u0027 to be able to tell apart a valid expression from a potentially problematic one).\n\nSo that when we eventually remove these limitations and improve the implementation to be able to accept things like `NOT (TRUE)` it will be clear that this testcase was capturing a current limitation of the implementation rather than a design choice.",
+      "range": {
+        "startLine": 248,
+        "startChar": 1,
+        "endLine": 250,
+        "endChar": 68
+      },
+      "revId": "b2ee5f1725614c09dd0dda12978378782ab15804",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
