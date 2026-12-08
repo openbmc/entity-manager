@@ -26,6 +26,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "9f8aca16_4658d7ce",
+        "filename": "schemas/legacy.json",
+        "patchSetId": 5
+      },
+      "lineNbr": 161,
+      "author": {
+        "id": 1002775
+      },
+      "writtenOn": "2026-12-08T17:37:06Z",
+      "side": 1,
+      "message": "Yes, both depend on the board wiring. I\u0027ve added dependentRequired so that setting one requires the other. Records with neither keep using the defaults.",
+      "parentUuid": "0dd109ab_da36cdbe",
+      "range": {
+        "startLine": 155,
+        "startChar": 18,
+        "endLine": 161,
+        "endChar": 18
+      },
+      "revId": "2e53f37e0e3d8784e77cf2986ac254678e496692",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "7151f0bb_a0d29241",
         "filename": "schemas/legacy.json",
         "patchSetId": 5
@@ -37,6 +61,30 @@
       "writtenOn": "2026-12-08T13:27:50Z",
       "side": 1,
       "message": "would a missing `Address` field trigger following error log in `intelcpusensor`?\n\nhttps://github.com/openbmc/dbus-sensors/blob/33dc5f2da48e1415fcd42800558bfdd403a6cb38/src/intel-cpu/IntelCPUSensorMain.cpp#L276\n\n```cpp\n\n            auto configurationBus \u003d baseConfiguration-\u003esecond.find(\"Bus\");\n            auto configurationAddress \u003d\n                baseConfiguration-\u003esecond.find(\"Address\");\n\n            if (configurationBus \u003d\u003d baseConfiguration-\u003esecond.end() ||\n                configurationAddress \u003d\u003d baseConfiguration-\u003esecond.end())\n            {\n                lg2::error(\"error finding bus or address in configuration\");\n                continue;\n```\n\nIf missing `Address` is intended as a valid configuration, there should be no error log.",
+      "range": {
+        "startLine": 167,
+        "startChar": 0,
+        "endLine": 167,
+        "endChar": 2
+      },
+      "revId": "2e53f37e0e3d8784e77cf2986ac254678e496692",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4011ffbb_bbfb213b",
+        "filename": "schemas/legacy.json",
+        "patchSetId": 5
+      },
+      "lineNbr": 167,
+      "author": {
+        "id": 1002775
+      },
+      "writtenOn": "2026-12-08T17:37:06Z",
+      "side": 1,
+      "message": "Two services read the XeonCPU record. smbios-mdr\u0027s cpuinfoapp uses PiromI2cBus/PiromI2cAddress to read the CPU Model from the PIROM. intelcpusensor uses Bus/Address for its PECI-based CPU and DIMM temperatures.\n\nThis record has no Bus/Address, so intelcpusensor skips it in getCpuConfig() with \"Can\u0027t find \u0027Bus\u0027 setting in \u0027CPU\u0027\". It doesn\u0027t get as far as the \"error finding bus or address\" check you pointed to. CPU presence from PresenceGpio is still published. The existing XeonCPU records in configurations/intel/stp_baseboard.json have no Bus either and log the same message.",
+      "parentUuid": "7151f0bb_a0d29241",
       "range": {
         "startLine": 167,
         "startChar": 0,
