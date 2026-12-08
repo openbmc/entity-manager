@@ -36,6 +36,8 @@ const Token falseToken{TokenType::boolFalse, ""};
 const Token opAnd{TokenType::opAnd, ""};
 const Token opOr{TokenType::opOr, ""};
 const Token opNot{TokenType::opNot, ""};
+const Token groupOpen{TokenType::groupOpen, ""};
+const Token groupClose{TokenType::groupClose, ""};
 
 Token dbusProbe(const std::string& interface,
                 std::map<std::string, nlohmann::json> properties)
@@ -67,6 +69,18 @@ TEST(DoProbe, EvaluateNotOperator)
     EXPECT_TRUE(runProbe({opNot, falseToken}));
     EXPECT_TRUE(runProbe({trueToken, opAnd, opNot, falseToken}));
     EXPECT_FALSE(runProbe({opNot, falseToken, opAnd, falseToken}));
+}
+
+// A group is evaluated before the operator around it.
+TEST(DoProbe, EvaluateGroup)
+{
+    // Read left to right, TRUE OR FALSE AND FALSE is (TRUE OR FALSE) AND
+    // FALSE.
+    EXPECT_FALSE(runProbe({trueToken, opOr, falseToken, opAnd, falseToken}));
+    EXPECT_TRUE(runProbe({trueToken, opOr, groupOpen, falseToken, opAnd,
+                          falseToken, groupClose}));
+    EXPECT_FALSE(runProbe({groupOpen, trueToken, opOr, falseToken, groupClose,
+                           opAnd, falseToken}));
 }
 
 TEST(DoProbe, EvaluateFoundProbe)

@@ -120,8 +120,10 @@ static bool evaluateNode(const probe::Node& node,
                                  negatedDevs);
         }
         case probe::TokenType::matchOne:
+        case probe::TokenType::groupOpen:
+        case probe::TokenType::groupClose:
         {
-            // a flag of the tree, never a node
+            // a flag of the tree or the bounds of a group, never a node
             break;
         }
     }
