@@ -9,6 +9,7 @@
 #include <nlohmann/json.hpp>
 #include <phosphor-logging/lg2.hpp>
 
+#include <algorithm>
 #include <exception>
 #include <filesystem>
 #include <fstream>
@@ -62,6 +63,37 @@ Configuration::Configuration(
     filterProbeInterfaces();
 }
 
+// Overrides are applied to records of other configurations, so one that the
+// schema forbids must not get that far. Which properties a platform may set is
+// only written in the schema, so a file that was not validated as a whole
+// still has its Overrides validated.
+bool Configuration::overridesAreValid(const nlohmann::json& config,
+                                      const std::filesystem::path& jsonPath)
+{
+    auto found = config.find("Overrides");
+    if (!config.is_object() || found == config.end())
+    {
+        return true;
+    }
+    try
+    {
+        if (!overridesValidator)
+        {
+            overridesValidator = std::make_unique<config_validation::Validator>(
+                schemaDirectory, "platform/overrides.json#/$defs/Override");
+        }
+    }
+    catch (const std::exception& e)
+    {
+        lg2::error("Cannot compile the schema of Overrides: {ERROR}", "ERROR",
+                   std::string(e.what()));
+        return false;
+    }
+    return std::ranges::all_of(*found, [&](const nlohmann::json& item) {
+        return isValidConfigFile(*overridesValidator, item, jsonPath);
+    });
+}
+
 void Configuration::loadSingleConfigFile(
     const std::filesystem::path& jsonPath,
     const config_validation::Validator* validator)
@@ -88,6 +120,10 @@ void Configuration::loadSingleConfigFile(
     {
         for (auto& d : data)
         {
+            if (validator == nullptr && !overridesAreValid(d, jsonPath))
+            {
+                continue;
+            }
             auto optConfig = EMConfig::fromJson(d);
             if (optConfig.has_value())
             {
@@ -97,6 +133,10 @@ void Configuration::loadSingleConfigFile(
     }
     else
     {
+        if (validator == nullptr && !overridesAreValid(data, jsonPath))
+        {
+            return;
+        }
         auto optConfig = EMConfig::fromJson(data);
         if (optConfig.has_value())
         {

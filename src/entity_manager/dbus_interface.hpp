@@ -30,13 +30,22 @@ using JsonVariantType =
                  int64_t, uint64_t, double, int32_t, uint32_t, int16_t,
                  uint16_t, uint8_t, bool>;
 
+// Given the record that AddObject added, since what the owner derived before
+// was for the other records, or none after Delete or a reference write.
+using RecordsChanged = std::function<void(const nlohmann::json::object_t*)>;
+
+// A selector change needs the old key before the write. A reference change
+// can release a name only after the new references are in the record.
+using PropertyWrite =
+    std::function<bool(const ConfigPointer&, const nlohmann::json&)>;
+
 class EMDBusInterface
 {
   public:
-    EMDBusInterface(boost::asio::io_context& io,
-                    sdbusplus::asio::object_server& objServer,
-                    const std::filesystem::path& schemaDirectory,
-                    ConfigCache& configCache);
+    EMDBusInterface(
+        boost::asio::io_context& io, sdbusplus::asio::object_server& objServer,
+        const std::filesystem::path& schemaDirectory, ConfigCache& configCache,
+        RecordsChanged recordsChanged = {}, PropertyWrite selectorWrite = {});
 
     std::shared_ptr<sdbusplus::asio::dbus_interface> createInterface(
         const sdbusplus::object_path& path, const std::string& interface,
@@ -82,6 +91,11 @@ class EMDBusInterface
     // went with them
     void removeDeviceInterfaces(const EMConfig& device);
 
+    const schema_dbus_types::SchemaDBusTypes& schemaTypes() const
+    {
+        return schemaDBusTypes;
+    }
+
   protected:
     void addObject(
         const std::flat_map<std::string, JsonVariantType, std::less<>>& data,
@@ -118,6 +132,12 @@ class EMDBusInterface
     // records sharing a Name share one object and its Configuration.Object
     std::map<sdbusplus::object_path, ConfigObjectRecords> configObjects;
 
+    // No scan follows AddObject, Delete or a reference write to update the
+    // values that depend on the records.
+    const RecordsChanged recordsChanged;
+
+    const PropertyWrite selectorWrite;
+
     const std::filesystem::path schemaDirectory;
 
     // The D-Bus types the schemas name for record properties.
@@ -128,57 +148,12 @@ void tryIfaceInitialize(
     std::shared_ptr<sdbusplus::asio::dbus_interface>& iface);
 
 template <typename PropertyType>
-void addArrayToDbus(const std::string& name, const nlohmann::json& array,
-                    sdbusplus::asio::dbus_interface* iface,
-                    sdbusplus::asio::PropertyPermission permission,
-                    SystemConfiguration& systemConfiguration,
-                    const ConfigPointer& configPtr, ConfigCache& configCache)
-{
-    std::vector<PropertyType> values;
-    for (const auto& property : array)
-    {
-        auto ptr = property.get_ptr<const PropertyType*>();
-        if (ptr != nullptr)
-        {
-            values.emplace_back(*ptr);
-        }
-    }
-
-    if (permission == sdbusplus::asio::PropertyPermission::readOnly)
-    {
-        iface->register_property(name, values);
-    }
-    else
-    {
-        iface->register_property(
-            name, values,
-            [&systemConfiguration, &configCache, name,
-             configPtr](const std::vector<PropertyType>& newVal,
-                        std::vector<PropertyType>& val) {
-                val = newVal;
-                if (!setJsonFromPointer(configPtr.withName(name), val,
-                                        systemConfiguration))
-                {
-                    lg2::error("error setting json field");
-                    return -1;
-                }
-                if (!configCache.writeJsonFiles(systemConfiguration))
-                {
-                    lg2::error("error setting json file");
-                    return -1;
-                }
-                return 1;
-            });
-    }
-}
-
-template <typename PropertyType>
-void addProperty(const std::string& name, const PropertyType& value,
-                 sdbusplus::asio::dbus_interface* iface,
-                 SystemConfiguration& systemConfiguration,
-                 const ConfigPointer& configPtr,
-                 sdbusplus::asio::PropertyPermission permission,
-                 ConfigCache& configCache)
+void addProperty(
+    const std::string& name, const PropertyType& value,
+    sdbusplus::asio::dbus_interface* iface,
+    SystemConfiguration& systemConfiguration, const ConfigPointer& configPtr,
+    sdbusplus::asio::PropertyPermission permission, ConfigCache& configCache,
+    const PropertyWrite& propertyWrite = {})
 {
     if (permission == sdbusplus::asio::PropertyPermission::readOnly)
     {
@@ -187,21 +162,23 @@ void addProperty(const std::string& name, const PropertyType& value,
     }
     iface->register_property(
         name, value,
-        [&systemConfiguration, &configCache, configPtr,
-         name](const PropertyType& newVal, PropertyType& val) {
-            val = newVal;
-            if (!setJsonFromPointer(configPtr.withName(name), val,
-                                    systemConfiguration))
+        [&systemConfiguration, &configCache, configPtr, name,
+         propertyWrite](const PropertyType& newVal, PropertyType& val) {
+            const ConfigPointer target = configPtr.withName(name);
+            if (!(propertyWrite ? propertyWrite(target, newVal)
+                                : setJsonFromPointer(target, newVal,
+                                                     systemConfiguration)))
             {
                 lg2::error("error setting json field");
-                return -1;
+                return false;
             }
+            val = newVal;
             if (!configCache.writeJsonFiles(systemConfiguration))
             {
                 lg2::error("error setting json file");
-                return -1;
+                return false;
             }
-            return 1;
+            return true;
         });
 }
 
@@ -210,18 +187,27 @@ void addValueToDBus(const std::string& key, const nlohmann::json& value,
                     sdbusplus::asio::dbus_interface& iface,
                     sdbusplus::asio::PropertyPermission permission,
                     SystemConfiguration& systemConfiguration,
-                    const ConfigPointer& configPtr, ConfigCache& configCache)
+                    const ConfigPointer& configPtr, ConfigCache& configCache,
+                    const PropertyWrite& propertyWrite = {})
 {
     if (value.is_array())
     {
-        addArrayToDbus<PropertyType>(key, value, &iface, permission,
-                                     systemConfiguration, configPtr,
-                                     configCache);
+        std::vector<PropertyType> values;
+        for (const auto& element : value)
+        {
+            const auto* ptr = element.get_ptr<const PropertyType*>();
+            if (ptr != nullptr)
+            {
+                values.emplace_back(*ptr);
+            }
+        }
+        addProperty(key, values, &iface, systemConfiguration, configPtr,
+                    permission, configCache, propertyWrite);
     }
     else
     {
         addProperty(key, value.get<PropertyType>(), &iface, systemConfiguration,
-                    configPtr, permission, configCache);
+                    configPtr, permission, configCache, propertyWrite);
     }
 }
 

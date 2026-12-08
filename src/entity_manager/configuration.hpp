@@ -8,6 +8,7 @@
 #include <nlohmann/json.hpp>
 #include <phosphor-logging/lg2.hpp>
 
+#include <memory>
 #include <unordered_set>
 #include <vector>
 
@@ -29,6 +30,12 @@ class Configuration
   private:
     void loadSingleConfigFile(const std::filesystem::path& jsonPath,
                               const config_validation::Validator* validator);
+    bool overridesAreValid(const nlohmann::json& config,
+                           const std::filesystem::path& jsonPath);
+
+    // With whole-file validation off, a system without Overrides should
+    // not have to load their schema.
+    std::unique_ptr<config_validation::Validator> overridesValidator;
     std::vector<std::filesystem::path> configurationDirectories;
 };
 
