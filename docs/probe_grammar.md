@@ -15,6 +15,22 @@ Both forms denote a single boolean expression. Before lexing, an array is joined
 into one string with a single space between members, giving the lexer a single
 entry point and avoiding array/string edge cases.
 
+A `(` or `)` of a group can be a statement of its own in the array form:
+
+```json
+{
+  "Probe": [
+    "(",
+    "xyz.openbmc_project.FruDevice({'BUS': 6})",
+    "AND",
+    "xyz.openbmc_project.FruDevice({'ADDRESS': 80})",
+    ")",
+    "OR",
+    "FOUND('Board')"
+  ]
+}
+```
+
 ## Grammar (ISO/IEC 14977 EBNF)
 
 ```ebnf
@@ -22,7 +38,9 @@ entry point and avoiding array/string edge cases.
    left-to-right with NO operator precedence (see "Precedence" below). *)
 
 probe            = operand , { binary_op , operand } , [ match_modifier ] ;
-operand          = [ unary_op ], ( boolean_literal | dbus_probe ) | found_probe ;
+operand          = [ unary_op ], ( boolean_literal | dbus_probe ) | found_probe
+                 | group ;
+group            = "(" , operand , { binary_op , operand } , ")" ;
 unary_op         = "NOT" ;
 binary_op        = "AND" | "OR" ;
 match_modifier   = "MATCH_ONE" ;
@@ -52,9 +70,9 @@ a `json_boolean` inside a `match_object` is a JSON value and is lower-case
 
 A Probe that is empty, cannot be tokenized, or does not follow the grammar above
 is rejected when the configuration is loaded, for example because of an unknown
-keyword, an unbalanced parenthesis, a missing operand or operator, or a
-`MATCH_ONE` that is not the last token. An error naming the configuration is
-logged and the configuration is not used.
+keyword, an unbalanced parenthesis, an empty group, a missing operand or
+operator, or a `MATCH_ONE` that is not the last token. An error naming the
+configuration is logged and the configuration is not used.
 
 ## Evaluation semantics
 
@@ -77,6 +95,11 @@ Combination and modifiers:
   left-to-right: `result := operand0`, then for each `binary_op operand_i`,
   `result := operand_i binary_op result` (`AND` = `&&`, `OR` = `||`). `NOT` is
   part of the operand it precedes, so `NOT A AND B` is `(NOT A) AND B`.
+- **Grouping:** a `group` is evaluated on its own, by the same rules, and its
+  result is one operand of the operators around it, so `A AND B OR C` can also
+  be written `(A AND B) OR C`, and `A OR (B AND C)` evaluates `B AND C` first. A
+  group records the devices it matches like the operands it holds. `NOT` cannot
+  be applied to a group, and `MATCH_ONE` cannot be inside one.
 - `MATCH_ONE`: if the overall result is true, keep only the last matched device.
 - **Empty-device fallback**: if the result is true but no device matched (e.g. a
   `TRUE`- or `FOUND`-only probe, or a probe whose only `dbus_probe` is negated),
@@ -99,5 +122,6 @@ intent.
 
 Introducing conventional precedence (`AND` binding tighter than `OR`) would
 reinterpret these as `A OR B OR (C AND FOUND(...))`, breaking existing
-platforms. Because the language has no grouping syntax, authors could not
-rewrite them to restore the intent either.
+platforms. Groups make the order explicit without changing how a Probe that has
+none is read, so a new Probe can write `(A OR B) AND C` or `A OR (B AND C)`
+instead of relying on the left-to-right rule.

@@ -157,6 +157,30 @@ TEST(LexProbe, EmptyIsNoTokens)
     EXPECT_EQ(lexProbe("   "), (std::vector<Token>{}));
 }
 
+// A parenthesis that does not follow a name is a group token of its own, while
+// the parentheses of FOUND and of a D-Bus probe stay part of their token.
+TEST(LexProbe, GroupParentheses)
+{
+    EXPECT_EQ(lexProbe("(TRUE OR FALSE) AND FOUND('Board')"),
+              (std::vector<Token>{{TokenType::groupOpen, ""},
+                                  {TokenType::boolTrue, ""},
+                                  {TokenType::opOr, ""},
+                                  {TokenType::boolFalse, ""},
+                                  {TokenType::groupClose, ""},
+                                  {TokenType::opAnd, ""},
+                                  {TokenType::found, "Board"}}));
+    EXPECT_EQ(lexProbe("((xyz.openbmc_project.FruDevice({'BUS': 6})))"),
+              (std::vector<Token>{
+                  {TokenType::groupOpen, ""},
+                  {TokenType::groupOpen, ""},
+                  {TokenType::dbusProbe, "",
+                   DbusProbe{"xyz.openbmc_project.FruDevice", {{"BUS", 6}}}},
+                  {TokenType::groupClose, ""},
+                  {TokenType::groupClose, ""}}));
+    // Whether the parentheses are balanced is for the parser to decide.
+    EXPECT_EQ(lexProbe(")"), (std::vector<Token>{{TokenType::groupClose, ""}}));
+}
+
 // Malformed input is a syntax error.
 TEST(LexProbe, SyntaxErrors)
 {

@@ -109,9 +109,24 @@ std::unique_ptr<Node> Parser::parseOperand()
             }
             return std::make_unique<Node>(Node{token, parseOperand(), nullptr});
         }
+        case TokenType::groupOpen:
+        {
+            ++position;
+            // A group is read as a whole Probe of its own, so it is one
+            // operand of the operator around it and needs no node.
+            std::unique_ptr<Node> group = parseExpression();
+            if (!group || position == tokens.size() ||
+                tokens[position].type != TokenType::groupClose)
+            {
+                return nullptr;
+            }
+            ++position;
+            return group;
+        }
         case TokenType::opAnd:
         case TokenType::opOr:
         case TokenType::matchOne:
+        case TokenType::groupClose:
             break;
     }
     return nullptr;

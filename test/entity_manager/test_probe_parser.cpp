@@ -92,6 +92,8 @@ static std::string render(const Node& node)
             }
             return "DBUS(" + node.token.dbus.value().interface + ")";
         case TokenType::matchOne:
+        case TokenType::groupOpen:
+        case TokenType::groupClose:
             break;
     }
     return "";
@@ -195,6 +197,59 @@ TEST(ParseProbe, RejectsMatchOneAnywhereElse)
     EXPECT_FALSE(parse("TRUE MATCH_ONE MATCH_ONE").has_value());
 }
 
+// A group is read before the operator around it, so it can put an operand
+// before the rest of the Probe. A group that holds the left side of an
+// operator gives the tree the operators have without it.
+TEST(ParseProbe, GroupIsAnOperand)
+{
+    EXPECT_EQ(render(*parseValid("TRUE OR (FALSE AND TRUE)").root),
+              "OR(TRUE,AND(FALSE,TRUE))");
+    EXPECT_EQ(render(*parseValid("(TRUE AND FALSE) OR TRUE").root),
+              render(*parseValid("TRUE AND FALSE OR TRUE").root));
+    EXPECT_EQ(render(*parseValid("TRUE AND (FALSE OR (TRUE AND FALSE))").root),
+              "AND(TRUE,OR(FALSE,AND(TRUE,FALSE)))");
+    EXPECT_EQ(render(*parseValid("((TRUE))").root), "TRUE");
+    EXPECT_EQ(render(*parseValid("(NOT TRUE) AND FALSE").root),
+              "AND(NOT(TRUE),FALSE)");
+}
+
+// MATCH_ONE applies to the whole result, so it follows the last group.
+TEST(ParseProbe, MatchOneFollowsAGroup)
+{
+    const Ast ast = parseValid("(TRUE OR FALSE) MATCH_ONE");
+
+    EXPECT_EQ(render(*ast.root), "OR(TRUE,FALSE)");
+    EXPECT_TRUE(ast.matchOne);
+}
+
+// Every ( needs the ) that closes it, a group needs a Probe inside it, and a
+// group is an operand that needs an operator next to another operand.
+TEST(ParseProbe, RejectsMisplacedGroups)
+{
+    EXPECT_FALSE(parse("(TRUE").has_value());
+    EXPECT_FALSE(parse("TRUE)").has_value());
+    EXPECT_FALSE(parse("((TRUE)").has_value());
+    EXPECT_FALSE(parse("(TRUE))").has_value());
+    EXPECT_FALSE(parse(") TRUE (").has_value());
+    EXPECT_FALSE(parse("()").has_value());
+    EXPECT_FALSE(parse("TRUE AND ()").has_value());
+    EXPECT_FALSE(parse("(TRUE AND)").has_value());
+    EXPECT_FALSE(parse("(AND TRUE)").has_value());
+    EXPECT_FALSE(parse("TRUE (FALSE)").has_value());
+    EXPECT_FALSE(parse("(TRUE) FALSE").has_value());
+    EXPECT_FALSE(parse("(TRUE) (FALSE)").has_value());
+    EXPECT_FALSE(parse("(TRUE MATCH_ONE)").has_value());
+    EXPECT_FALSE(parse("(MATCH_ONE)").has_value());
+}
+
+// NOT stays an operator of TRUE, FALSE or a D-Bus probe, so it cannot be
+// applied to a group.
+TEST(ParseProbe, RejectsNotBeforeAGroup)
+{
+    EXPECT_FALSE(parse("NOT (TRUE)").has_value());
+    EXPECT_FALSE(parse("TRUE AND NOT (FALSE OR TRUE)").has_value());
+}
+
 // The statements of the array form are joined and lexed as one Probe, so the
 // operator between two boards can be an element of its own.
 TEST(ParseProbeCommand, ArrayOfStatementsJoinedByOperator)
@@ -210,6 +265,21 @@ TEST(ParseProbeCommand, ArrayOfStatementsJoinedByOperator)
               (std::vector<Token>{fruDevice("Management Board wBMC"),
                                   {TokenType::opOr, ""},
                                   fruDevice("Management Board wN-BMC")}));
+}
+
+// A parenthesis of the array form can be an element of its own as well.
+TEST(ParseProbeCommand, ArrayOfStatementsWithAGroup)
+{
+    std::optional<ParsedProbe> parsed = parseProbeCommand(
+        {"TRUE", "OR", "(", mgmtBoardWBmc, "AND", mgmtBoardWnBmc, ")"});
+
+    if (!parsed.has_value())
+    {
+        throw std::invalid_argument("did not parse");
+    }
+    EXPECT_EQ(render(*parsed->ast.root),
+              "OR(TRUE,AND(DBUS(xyz.openbmc_project.FruDevice),"
+              "DBUS(xyz.openbmc_project.FruDevice)))");
 }
 
 // A statement that does not lex rejects the whole Probe, wherever it is, so

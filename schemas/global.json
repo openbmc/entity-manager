@@ -19,6 +19,9 @@
                             },
                             {
                                 "$ref": "#/$defs/ProbeModifier"
+                            },
+                            {
+                                "$ref": "#/$defs/ProbeGroup"
                             }
                         ]
                     },
@@ -54,6 +57,11 @@
             "title": "Probe operator",
             "type": "string",
             "enum": ["AND", "OR", "NOT"]
+        },
+        "ProbeGroup": {
+            "title": "Probe group",
+            "description": "A ( and the ) that closes it group the probe terms and operators between them, which are evaluated first.",
+            "enum": ["(", ")"]
         },
         "ProbeModifier": {
             "title": "Probe modifier",
