@@ -33,6 +33,7 @@
                     "type": "number"
                 },
                 "Inputs": {
+                    "x-references-sensor-name": true,
                     "type": "array",
                     "items": {
                         "type": "string"
@@ -42,6 +43,7 @@
                     "type": "boolean"
                 },
                 "MissingIsAcceptable": {
+                    "x-references-sensor-name": true,
                     "type": "array",
                     "items": {
                         "type": "string"
@@ -60,6 +62,7 @@
                     "type": "number"
                 },
                 "Outputs": {
+                    "x-references-sensor-name": true,
                     "type": "array",
                     "items": {
                         "type": "string"
