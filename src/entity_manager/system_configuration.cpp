@@ -42,7 +42,8 @@ std::optional<SystemConfiguration> systemConfigurationFromJson(
                        nlohmann::json(nullptr));
         }
 
-        std::optional<EMConfig> optEMConfig = EMConfig::fromJson(cachedBoard);
+        std::optional<EMConfig> optEMConfig =
+            EMConfig::fromJson(cachedBoard, true);
 
         if (!optEMConfig.has_value())
         {

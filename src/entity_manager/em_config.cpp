@@ -2,11 +2,17 @@
 #include "em_config.hpp"
 
 #include "probe_parser.hpp"
+#include "utils.hpp"
 
 #include <nlohmann/json.hpp>
 #include <phosphor-logging/lg2.hpp>
 
+#include <algorithm>
+#include <cstdint>
 #include <expected>
+#include <map>
+#include <optional>
+#include <utility>
 
 // @returns error message on failure
 template <typename T>
@@ -34,7 +40,14 @@ std::expected<void, std::string> getConfigProp(
     return std::expected<void, std::string>(std::in_place_t{});
 }
 
-std::optional<EMConfig> EMConfig::fromJson(const nlohmann::json& config)
+std::string EMConfig::overriddenKey(const std::string& type, uint64_t bus,
+                                    uint64_t address)
+{
+    return std::format("{} {} {}", type, bus, address);
+}
+
+std::optional<EMConfig> EMConfig::fromJson(const nlohmann::json& config,
+                                           bool fromCache)
 {
     const nlohmann::json::object_t* obj =
         config.get_ptr<const nlohmann::json::object_t*>();
@@ -47,7 +60,7 @@ std::optional<EMConfig> EMConfig::fromJson(const nlohmann::json& config)
 
     try
     {
-        return EMConfig(*obj);
+        return EMConfig(*obj, fromCache);
     }
     catch (const std::exception& except)
     {
@@ -166,6 +179,174 @@ static bool parseExposes(std::vector<nlohmann::json::object_t>& exposesRecords,
     return true;
 }
 
+// Only the Exposes records and the extra interfaces are expanded as templates
+// when a configuration is scanned, so a $ in an override would reach the
+// record it selects as text.
+static bool containsTemplate(const nlohmann::json& value)
+{
+    if (const std::string* str = value.get_ptr<const std::string*>())
+    {
+        return str->contains('$');
+    }
+    if (value.is_structured())
+    {
+        return std::ranges::any_of(value, containsTemplate);
+    }
+    return false;
+}
+
+// A file writes an Address as text such as "0x1f", but the record it selects
+// holds a number after template expansion, so the text is parsed to a number
+// to compare equal.
+static std::optional<uint64_t> parseSelector(const nlohmann::json& value)
+{
+    // Both forms reach here because a configuration file gives an unsigned
+    // number and one built in code, as in a test, a signed one.
+    if (value.is_number_unsigned() ||
+        (value.is_number_integer() && value.get<int64_t>() >= 0))
+    {
+        return value.get<uint64_t>();
+    }
+    if (const std::string* str = value.get_ptr<const std::string*>())
+    {
+        return em_utils::parseAsNumber(*str);
+    }
+    return std::nullopt;
+}
+
+static void parseOverride(std::vector<EMOverride>& overrides,
+                          const nlohmann::json& item)
+{
+    const nlohmann::json::object_t* obj =
+        item.get_ptr<const nlohmann::json::object_t*>();
+    if (obj == nullptr)
+    {
+        throw std::invalid_argument("Overrides record was not an object");
+    }
+
+    for (const auto& [key, value] : *obj)
+    {
+        if (key != "Address" && key != "Bus" && key != "Name" &&
+            key != "Properties" && key != "TargetType")
+        {
+            throw std::invalid_argument(
+                std::format("Overrides record has unknown property '{}'", key));
+        }
+        if (containsTemplate(value))
+        {
+            throw std::invalid_argument(std::format(
+                "Overrides property '{}' contains a template", key));
+        }
+    }
+
+    EMOverride record;
+    std::expected<void, std::string> result =
+        getConfigProp<std::string>(*obj, "Name", record.name);
+    if (result.has_value())
+    {
+        result =
+            getConfigProp<std::string>(*obj, "TargetType", record.targetType);
+    }
+    if (result.has_value())
+    {
+        result = getConfigProp<nlohmann::json::object_t>(*obj, "Properties",
+                                                         record.properties);
+    }
+    if (!result.has_value())
+    {
+        throw std::invalid_argument("Overrides record: " + result.error());
+    }
+    if (record.properties.empty())
+    {
+        throw std::invalid_argument("Overrides record has no Properties");
+    }
+
+    for (const auto& [key, number] :
+         {std::pair<const char*, uint64_t*>{"Bus", &record.bus},
+          std::pair<const char*, uint64_t*>{"Address", &record.address}})
+    {
+        auto it = obj->find(key);
+        std::optional<uint64_t> parsed =
+            it == obj->end() ? std::nullopt : parseSelector(it->second);
+        if (!parsed.has_value())
+        {
+            throw std::invalid_argument(std::format(
+                "Overrides record '{}' needs a numeric {}", record.name, key));
+        }
+        *number = *parsed;
+    }
+    overrides.push_back(std::move(record));
+}
+
+static void parseOverrides(std::vector<EMOverride>& overrides,
+                           const nlohmann::json::object_t& config,
+                           const std::string& type)
+{
+    auto find = config.find("Overrides");
+    if (find == config.end())
+    {
+        return;
+    }
+    if (type != "Platform")
+    {
+        throw std::invalid_argument(
+            "Overrides are only accepted in a Platform configuration");
+    }
+    const auto* array = find->second.get_ptr<const nlohmann::json::array_t*>();
+    if (array == nullptr)
+    {
+        throw std::invalid_argument("'Overrides' array has wrong type");
+    }
+    for (const nlohmann::json& item : *array)
+    {
+        parseOverride(overrides, item);
+    }
+}
+
+static void parseOverriddenValues(
+    std::map<std::string, std::map<std::string, EMOverriddenValue>>& values,
+    const nlohmann::json::object_t& config)
+{
+    auto find = config.find("OverriddenValues");
+    if (find == config.end())
+    {
+        return;
+    }
+    const auto* records =
+        find->second.get_ptr<const nlohmann::json::object_t*>();
+    if (records == nullptr)
+    {
+        throw std::invalid_argument("'OverriddenValues' has wrong type");
+    }
+    for (const auto& [key, properties] : *records)
+    {
+        const auto* object =
+            properties.get_ptr<const nlohmann::json::object_t*>();
+        if (object == nullptr)
+        {
+            throw std::invalid_argument(
+                "'OverriddenValues' record is not an object");
+        }
+        for (const auto& [property, value] : *object)
+        {
+            const auto* pair = value.get_ptr<const nlohmann::json::object_t*>();
+            if (pair == nullptr || !pair->contains("Applied"))
+            {
+                throw std::invalid_argument(std::format(
+                    "'OverriddenValues' property '{}' has no Applied value",
+                    property));
+            }
+            EMOverriddenValue parsed;
+            parsed.applied = pair->at("Applied");
+            if (auto original = pair->find("Original"); original != pair->end())
+            {
+                parsed.original = original->second;
+            }
+            values[key].insert_or_assign(property, std::move(parsed));
+        }
+    }
+}
+
 static bool parseExtraInterfaces(
     std::flat_map<std::string, nlohmann::json::object_t>& extraInterfaces,
     const nlohmann::json::object_t& config)
@@ -189,7 +370,7 @@ static bool parseExtraInterfaces(
     return true;
 }
 
-EMConfig::EMConfig(const nlohmann::json::object_t& config)
+EMConfig::EMConfig(const nlohmann::json::object_t& config, bool fromCache)
 {
     std::expected<void, std::string> result;
 
@@ -221,6 +402,18 @@ EMConfig::EMConfig(const nlohmann::json::object_t& config)
     if (!parseExposes(exposesRecords, config))
     {
         throw std::invalid_argument("could not parse Exposes array");
+    }
+
+    parseOverrides(overrides, config, type);
+
+    if (fromCache)
+    {
+        parseOverriddenValues(overriddenValues, config);
+    }
+    else if (config.contains("OverriddenValues"))
+    {
+        throw std::invalid_argument(
+            "'OverriddenValues' is only accepted from the cache");
     }
 
     if (!parseExtraInterfaces(extraInterfaces, config))
@@ -266,6 +459,40 @@ nlohmann::json::object_t EMConfig::toJsonObject() const
         {
             res["Exposes"].push_back(record);
         }
+    }
+
+    if (!overrides.empty())
+    {
+        nlohmann::json::array_t records;
+        for (const EMOverride& record : overrides)
+        {
+            records.push_back({{"Address", record.address},
+                               {"Bus", record.bus},
+                               {"Name", record.name},
+                               {"Properties", record.properties},
+                               {"TargetType", record.targetType}});
+        }
+        res["Overrides"] = std::move(records);
+    }
+
+    if (!overriddenValues.empty())
+    {
+        nlohmann::json::object_t records;
+        for (const auto& [key, properties] : overriddenValues)
+        {
+            nlohmann::json::object_t object;
+            for (const auto& [property, value] : properties)
+            {
+                nlohmann::json::object_t pair{{"Applied", value.applied}};
+                if (value.original.has_value())
+                {
+                    pair["Original"] = *value.original;
+                }
+                object[property] = std::move(pair);
+            }
+            records[key] = std::move(object);
+        }
+        res["OverriddenValues"] = std::move(records);
     }
 
     for (const auto& [k, v] : extraInterfaces)
