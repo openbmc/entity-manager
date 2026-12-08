@@ -33,9 +33,12 @@ using ConfigObject =
 
 EMDBusInterface::EMDBusInterface(
     boost::asio::io_context& io, sdbusplus::asio::object_server& objServer,
-    const std::filesystem::path& schemaDirectory, ConfigCache& configCache) :
+    const std::filesystem::path& schemaDirectory, ConfigCache& configCache,
+    RecordsChanged recordsChanged, WriteOverrideInput writeInput) :
     io(io), objServer(objServer), configCache(configCache),
-    schemaDirectory(schemaDirectory), schemaDBusTypes(schemaDirectory)
+    recordsChanged(std::move(recordsChanged)),
+    writeInput(std::move(writeInput)), schemaDirectory(schemaDirectory),
+    schemaDBusTypes(schemaDirectory)
 {}
 
 static constexpr const char* exposesSchema =
@@ -243,6 +246,15 @@ void EMDBusInterface::createDeleteObjectMethod(
 
         const sdbusplus::object_path path(dbusInterface->get_object_path());
         const bool isRecord = configPtr.exposesIndex && !configPtr.propertyName;
+        if (isRecord)
+        {
+            EMConfig& config = systemConfiguration.at(configPtr.boardId);
+            const size_t index = *configPtr.exposesIndex;
+            config.addedAtRuntime.erase(index);
+            std::erase_if(config.clearedReferences, [index](const auto& entry) {
+                return entry.first == index;
+            });
+        }
 
         // todo(james): dig through sdbusplus to find out why we can't
         // delete it in a method call
@@ -252,6 +264,10 @@ void EMDBusInterface::createDeleteObjectMethod(
                 removeConfigObject(path);
             }
         });
+        if (recordsChanged)
+        {
+            recordsChanged(nullptr);
+        }
 
         if (!configCache.writeJsonFiles(systemConfiguration))
         {
@@ -409,20 +425,46 @@ void EMDBusInterface::populateInterfaceFromJson(
         return;
     }
 
-    const PropertyWrite write =
-        [this, &systemConfiguration](const ConfigPointer& target,
-                                     const nlohmann::json& proposed) {
+    // Only the three of a record itself select it, not ones of the same name
+    // in an object below it.
+    const bool isRecord = configPtr.exposesIndex.has_value() &&
+                          !configPtr.propertyName.has_value();
+    for (const auto& [key, value] : dict)
+    {
+        const bool selector =
+            isRecord && (key == "Type" || key == "Bus" || key == "Address");
+        std::optional<OverrideInput> input;
+        if (selector && writeInput)
+        {
+            input = OverrideInput::selector;
+        }
+        else if (isRecord && writeInput && schemaInterface &&
+                 value.is_array() &&
+                 schemaDBusTypes.refersToSensors(*schemaInterface, key))
+        {
+            if (value.empty() &&
+                systemConfiguration.at(configPtr.boardId)
+                    .clearedReferences.contains({*configPtr.exposesIndex, key}))
+            {
+                dbusValues->try_emplace(key, std::vector<std::string>{});
+            }
+            input = OverrideInput::reference;
+        }
+        const PropertyWrite write = [this, &systemConfiguration,
+                                     input](const ConfigPointer& target,
+                                            const nlohmann::json& proposed) {
             if (!validateProperty(target, proposed, systemConfiguration,
                                   schemaDirectory))
             {
                 return false;
             }
+            if (input)
+            {
+                return writeInput(*input, target, proposed);
+            }
             return writeProperty(target, proposed, systemConfiguration,
                                  configCache);
         };
-
-    for (const auto& [key, value] : dict)
-    {
         auto dbusValue = dbusValues->find(key);
         if (dbusValue != dbusValues->end())
         {
@@ -603,13 +645,23 @@ void EMDBusInterface::addObjectJson(
                    "NAME", *name, "TYPE", *type, "ERR", e);
         throw;
     }
+    base.addedAtRuntime.insert(lastIndex);
+    if (recordsChanged)
+    {
+        recordsChanged(&base.exposesRecords.at(lastIndex).json);
+    }
 
     if (!configCache.writeJsonFiles(systemConfiguration))
     {
         lg2::error("Error writing json files");
     }
 
-    std::string dbusName = dbus_util::sanitizeForDBusPathSegment(*name);
+    // Published as stored and not as given, since recordsChanged may have set
+    // values in the record, its name among them.
+    const nlohmann::json::object_t& stored =
+        base.exposesRecords.at(lastIndex).json;
+    std::string dbusName = dbus_util::sanitizeForDBusPathSegment(
+        stored.at("Name").get<std::string>());
 
     std::shared_ptr<sdbusplus::asio::dbus_interface> interface =
         createInterface(path / dbusName, recordIface, board, true);
@@ -617,7 +669,7 @@ void EMDBusInterface::addObjectJson(
     // runtime modifiable
     populateInterfaceFromJson(
         systemConfiguration, ConfigPointer(boardId, lastIndex), interface,
-        newData, recordIface, sdbusplus::asio::PropertyPermission::readWrite);
+        stored, recordIface, sdbusplus::asio::PropertyPermission::readWrite);
 
     if (interface->is_initialized())
     {
