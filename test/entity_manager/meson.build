@@ -173,6 +173,31 @@ test(
 )
 
 test(
+    'test_overrides',
+    executable(
+        'test_overrides',
+        'test_overrides.cpp',
+        cpp_args: test_boost_args + [
+            '-DSCHEMA_DIR="' + meson.project_source_root() / 'schemas' + '"',
+            '-DENABLE_RUNTIME_VALIDATE_JSON=' + get_option(
+                'runtime-validate-json',
+            ).to_string(),
+        ],
+        dependencies: [
+            boost,
+            gtest,
+            nlohmann_json_dep,
+            phosphor_dbus_interfaces_dep,
+            phosphor_logging_dep,
+            sdbusplus,
+            threads,
+        ],
+        link_with: entity_manager_lib,
+        include_directories: test_include_dir,
+    ),
+)
+
+test(
     'test_config_pointer',
     executable(
         'test_config_pointer',
