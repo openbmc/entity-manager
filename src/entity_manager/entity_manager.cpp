@@ -11,6 +11,7 @@
 #include "dbus_interface.hpp"
 #include "log_device_inventory.hpp"
 #include "overlay.hpp"
+#include "overrides.hpp"
 #include "perform_scan.hpp"
 #include "topology.hpp"
 #include "utils.hpp"
@@ -442,8 +443,11 @@ void EntityManager::startRemovedTimer(boost::asio::steady_timer& timer)
         }
 
         bool powerOff = !powerStatus.isPowerOn();
+        bool platformRemoved = false;
         for (const auto& [name, device] : lastConfig)
         {
+            platformRemoved |= overrides::platformRemoved(
+                name, device, systemConfiguration, cachedBaseline);
             pruneDevice(systemConfiguration, cachedBaseline, name, device);
         }
 
@@ -452,7 +456,46 @@ void EntityManager::startRemovedTimer(boost::asio::steady_timer& timer)
         {
             scannedPowerOn = true;
         }
+        if (platformRemoved)
+        {
+            applyOverridesAfterRemoval();
+        }
     });
+}
+
+// These devices were not removed, only their records changed, so they are
+// published again without being logged as removed and added.
+void EntityManager::republishChanged(
+    const std::vector<std::string>& changed,
+    const SystemConfiguration& oldConfiguration,
+    SystemConfiguration& newConfiguration)
+{
+    for (const std::string& key : changed)
+    {
+        dbus_interface.removeDeviceInterfaces(oldConfiguration.at(key));
+        newConfiguration.insert_or_assign(key, systemConfiguration.at(key));
+    }
+}
+
+// A platform configuration that was cached and never came back no longer counts
+// as present, which takes back the values its Overrides gave. No scan follows
+// the removal, so the records are published again here.
+void EntityManager::applyOverridesAfterRemoval()
+{
+    const SystemConfiguration oldConfiguration = systemConfiguration;
+    const std::vector<std::string> changed =
+        overrides::apply(systemConfiguration, oldConfiguration, lastConfig,
+                         cachedBaseline, dbus_interface.schemaTypes());
+    if (changed.empty())
+    {
+        return;
+    }
+
+    SystemConfiguration newConfiguration;
+    republishChanged(changed, oldConfiguration, newConfiguration);
+    publishNewConfiguration(propertiesChangedInstance,
+                            propertiesChangedInstance, propertiesChangedTimer,
+                            newConfiguration);
 }
 
 void EntityManager::pruneConfiguration(const std::string& name,
@@ -548,6 +591,10 @@ void EntityManager::onScanComplete(
     {
         pruneConfiguration(name, device);
     }
+    const std::vector<std::string> changed =
+        overrides::apply(systemConfiguration, oldConfiguration, lastConfig,
+                         cachedBaseline, dbus_interface.schemaTypes());
+
     SystemConfiguration newConfiguration = systemConfiguration;
 
     deriveNewConfiguration(oldConfiguration, newConfiguration);
@@ -559,6 +606,8 @@ void EntityManager::onScanComplete(
             logDeviceAdded(device);
         }
     }
+
+    republishChanged(changed, oldConfiguration, newConfiguration);
 
     propertiesChangedInProgress = false;
 
