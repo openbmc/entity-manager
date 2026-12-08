@@ -11,6 +11,7 @@
 #include "dbus_interface.hpp"
 #include "log_device_inventory.hpp"
 #include "overlay.hpp"
+#include "overrides.hpp"
 #include "perform_scan.hpp"
 #include "topology.hpp"
 #include "utils.hpp"
@@ -59,7 +60,15 @@ EntityManager::EntityManager(
     objServer(sdbusplus::asio::object_server(systemBus, /*skipManager=*/true)),
     configuration(configurationDirectories, schemaDirectory), lastConfig(),
     systemConfiguration(), io(io), configCache(std::move(configCacheDir)),
-    dbus_interface(io, objServer, schemaDirectory, configCache),
+    dbus_interface(
+        io, objServer, schemaDirectory, configCache,
+        [this](const nlohmann::json::object_t* added) {
+            reapplyOverrides(added);
+        },
+        [this](dbus_interface::OverrideInput input, const ConfigPointer& target,
+               const nlohmann::json& value) {
+            return writeOverrideInput(input, target, value);
+        }),
     powerStatus(*systemBus), propertiesChangedTimer(io)
 {
     // All other objects that EntityManager currently support are under the
@@ -228,9 +237,10 @@ void EntityManager::postBoardToDBus(
             continue;
         }
         std::optional<sdbusplus::object_path> itemPath =
-            postExposesRecordsToDBus(configValues.exposesRecords[exposesIndex],
-                                     exposesIndex, configNameOrig, configId,
-                                     objectPath, configType);
+            postExposesRecordsToDBus(
+                configValues.exposesRecords[exposesIndex], exposesIndex,
+                configNameOrig, configId, objectPath, configType,
+                configValues.addedAtRuntime.contains(exposesIndex));
         if (itemPath)
         {
             dbus_interface.addConfigObject(*itemPath, configNameOrig);
@@ -243,7 +253,8 @@ void EntityManager::postBoardToDBus(
 std::optional<sdbusplus::object_path> EntityManager::postExposesRecordsToDBus(
     const nlohmann::json::object_t& item, size_t exposesIndex,
     const std::string& configNameOrig, const std::string& boardId,
-    const sdbusplus::object_path& objectPath, const std::string& configType)
+    const sdbusplus::object_path& objectPath, const std::string& configType,
+    bool addedAtRuntime)
 {
     const ConfigPointer configPointerPath(boardId, exposesIndex);
 
@@ -324,7 +335,8 @@ std::optional<sdbusplus::object_path> EntityManager::postExposesRecordsToDBus(
 
     dbus_interface.populateInterfaceFromJson(
         systemConfiguration, configPointerPath, itemIface, item, recordIface,
-        getPermission(itemType));
+        addedAtRuntime ? sdbusplus::asio::PropertyPermission::readWrite
+                       : getPermission(itemType));
 
     topology.addBoard(objectPath, configType, item);
 
@@ -442,8 +454,11 @@ void EntityManager::startRemovedTimer(boost::asio::steady_timer& timer)
         }
 
         bool powerOff = !powerStatus.isPowerOn();
+        bool platformRemoved = false;
         for (const auto& [name, device] : lastConfig)
         {
+            platformRemoved |= overrides::platformRemoved(
+                name, device, systemConfiguration, cachedBaseline);
             pruneDevice(systemConfiguration, cachedBaseline, name, device);
         }
 
@@ -452,7 +467,130 @@ void EntityManager::startRemovedTimer(boost::asio::steady_timer& timer)
         {
             scannedPowerOn = true;
         }
+        if (platformRemoved)
+        {
+            reapplyOverrides();
+            // A platform can disappear without another scan to save the
+            // restored values.
+            if (!configCache.writeJsonFiles(systemConfiguration))
+            {
+                lg2::error("Error writing json files");
+            }
+        }
     });
+}
+
+// These devices were not removed, only their records changed, so they are
+// published again without being logged as removed and added.
+void EntityManager::republishChanged(
+    const std::vector<std::string>& changed,
+    const SystemConfiguration& oldConfiguration,
+    SystemConfiguration& newConfiguration)
+{
+    for (const std::string& key : changed)
+    {
+        dbus_interface.removeDeviceInterfaces(oldConfiguration.at(key));
+        newConfiguration.insert_or_assign(key, systemConfiguration.at(key));
+    }
+}
+
+// No scan follows a runtime edit or the removal of a cached platform.
+// Recompute before the caller saves so the cache includes the new values
+// and drops any saved values for records that were deleted.
+void EntityManager::reapplyOverrides(const nlohmann::json::object_t* added)
+{
+    queueRepublish(
+        overrides::apply(systemConfiguration, systemConfiguration, lastConfig,
+                         cachedBaseline, dbus_interface.schemaTypes(), added));
+}
+
+void EntityManager::queueRepublish(std::vector<std::string> changed)
+{
+    if (changed.empty())
+    {
+        return;
+    }
+    if (propertiesChangedInProgress)
+    {
+        republishAfterScan.insert(changed.begin(), changed.end());
+        return;
+    }
+
+    // Posted, since AddObject and Delete call this from a method of an
+    // interface that publishing its board again removes. Not through
+    // publishNewConfiguration: it starts the timer that a pending scan waits
+    // on, and nothing an Override sets creates a device.
+    boost::asio::post(io, [this, changed{std::move(changed)}]() mutable {
+        std::erase_if(changed, [this](const std::string& key) {
+            return !systemConfiguration.contains(key);
+        });
+        SystemConfiguration newConfiguration;
+        republishChanged(changed, systemConfiguration, newConfiguration);
+        postToDbus(newConfiguration);
+    });
+}
+
+bool EntityManager::writeOverrideInput(dbus_interface::OverrideInput input,
+                                       const ConfigPointer& pointer,
+                                       const nlohmann::json& value)
+{
+    auto config = systemConfiguration.find(pointer.boardId);
+    if (config == systemConfiguration.end() || !pointer.exposesIndex ||
+        !pointer.propertyName ||
+        *pointer.exposesIndex >= config->second.exposesRecords.size())
+    {
+        return false;
+    }
+    const auto& current = config->second.exposesRecords[*pointer.exposesIndex];
+    const std::string& name = *pointer.propertyName;
+    const bool selector = input == dbus_interface::OverrideInput::selector;
+    if (selector && current.contains(name) &&
+        overrides::sameSelectorValue(name, current.at(name), value))
+    {
+        return dbus_interface::writeProperty(pointer, value,
+                                             systemConfiguration, configCache);
+    }
+
+    // A single reference or selector can change records on other boards.
+    // Keep those changes private until the cache accepts them together.
+    SystemConfiguration next = systemConfiguration;
+    EMConfig& board = next.at(pointer.boardId);
+    auto& record = board.exposesRecords[*pointer.exposesIndex];
+    // Restore the saved values before changing the key used to find them.
+    const bool tookBack = selector && overrides::takeBack(board, record);
+    if (!setJsonFromPointer(pointer, value, next))
+    {
+        return false;
+    }
+    if (!selector)
+    {
+        const auto field = std::pair{*pointer.exposesIndex, name};
+        auto& cleared = board.clearedReferences;
+        if (value.empty())
+        {
+            cleared.insert(field);
+        }
+        else
+        {
+            cleared.erase(field);
+        }
+    }
+    auto changed = overrides::apply(
+        next, systemConfiguration, lastConfig, cachedBaseline,
+        dbus_interface.schemaTypes(), selector ? &record : nullptr);
+    // Include a name restored by takeBack since apply sees it already restored.
+    if (tookBack && !std::ranges::contains(changed, pointer.boardId))
+    {
+        changed.push_back(pointer.boardId);
+    }
+    if (!configCache.writeJsonFiles(next))
+    {
+        lg2::error("error setting json file");
+        return false;
+    }
+    systemConfiguration.swap(next);
+    queueRepublish(std::move(changed));
+    return true;
 }
 
 void EntityManager::pruneConfiguration(const std::string& name,
@@ -494,7 +632,15 @@ void EntityManager::publishNewConfiguration(
     });
 
     boost::asio::post(io, [this, &instance, count, &timer, newConfiguration]() {
+        // postBoardToDBus reads the live records, so a write between scan
+        // completion and this callback is already covered for these boards.
+        std::erase_if(republishAfterScan, [&](const auto& key) {
+            return newConfiguration.contains(key);
+        });
         postToDbus(newConfiguration);
+        propertiesChangedInProgress = false;
+        queueRepublish({republishAfterScan.begin(), republishAfterScan.end()});
+        republishAfterScan.clear();
         if (count == instance)
         {
             startRemovedTimer(timer);
@@ -548,6 +694,19 @@ void EntityManager::onScanComplete(
     {
         pruneConfiguration(name, device);
     }
+    std::vector<std::string> changed =
+        overrides::apply(systemConfiguration, oldConfiguration, lastConfig,
+                         cachedBaseline, dbus_interface.schemaTypes());
+    for (const std::string& key : std::exchange(republishAfterScan, {}))
+    {
+        if (oldConfiguration.contains(key) &&
+            systemConfiguration.contains(key) &&
+            !std::ranges::contains(changed, key))
+        {
+            changed.push_back(key);
+        }
+    }
+
     SystemConfiguration newConfiguration = systemConfiguration;
 
     deriveNewConfiguration(oldConfiguration, newConfiguration);
@@ -560,8 +719,9 @@ void EntityManager::onScanComplete(
         }
     }
 
-    propertiesChangedInProgress = false;
+    republishChanged(changed, oldConfiguration, newConfiguration);
 
+    propertiesChangedInProgress = true;
     boost::asio::post(io, [this, newConfiguration, count] {
         publishNewConfiguration(std::ref(propertiesChangedInstance), count,
                                 std::ref(propertiesChangedTimer),
