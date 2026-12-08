@@ -54,6 +54,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "717dbebb_04688d8b",
+        "filename": "docs/eeprom_write_qemu_test.md",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1003207
+      },
+      "writtenOn": "2026-12-08T04:04:30Z",
+      "side": 1,
+      "message": "Thank you for the feedback. In patch set 2 I have:\n\n- Reduced the document from 234 to about 114 lines.\n- Removed the build, boot and devtool walkthrough and linked to the OpenBMC development environment guide instead.\n- Reworded the title and commit message so it is a short developer diagnostic, not a test guide or tutorial.",
+      "parentUuid": "bc7028b4_160934c3",
+      "revId": "e81079652b4ed4a8ea55d817ea6321cedc3d9f57",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "fbcfd48a_47d017c6",
@@ -91,6 +109,30 @@
       "side": 1,
       "message": "Agreed that LD_PRELOAD injection cannot demonstrate that the kernel or EEPROM driver can naturally produce these errors. \nIt only verifies how FruDevice handles simulated write() return values.\nI’ll make that limitation explicit and avoid presenting these cases as kernel-, driver-, or hardware-level validation. \nIf the goal is to verify naturally occurring failures, we need an injection point at the kernel/device boundary.",
       "parentUuid": "fbcfd48a_47d017c6",
+      "range": {
+        "startLine": 154,
+        "startChar": 0,
+        "endLine": 154,
+        "endChar": 2
+      },
+      "revId": "e81079652b4ed4a8ea55d817ea6321cedc3d9f57",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "bef603f3_b770afd7",
+        "filename": "docs/eeprom_write_qemu_test.md",
+        "patchSetId": 1
+      },
+      "lineNbr": 154,
+      "author": {
+        "id": 1003207
+      },
+      "writtenOn": "2026-12-08T04:04:30Z",
+      "side": 1,
+      "message": "Agreed. The LD_PRELOAD shim only simulates write() return values inside FruDevice. It shows how FruDevice handles those values. It does not show that the kernel, an EEPROM driver or hardware can produce them.\n\nPatch set 2 adds a \"Scope and limitations\" section saying this, and says the procedure must not be cited as kernel, driver or hardware validation.\n\nInjecting at a real kernel or device boundary would need a different mechanism, such as a fault-injecting device in the guest. That is beyond this note, so I have not attempted it. The unit tests remain the place for seek and fstat failures.",
+      "parentUuid": "a4bde267_11c4725f",
       "range": {
         "startLine": 154,
         "startChar": 0,
