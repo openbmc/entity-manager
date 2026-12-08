@@ -36,6 +36,7 @@
                     "$ref": "legacy.json#/$defs/Types/EntityInstance"
                 },
                 "Sensors": {
+                    "x-references-sensor-name": true,
                     "description": "Any DBus sensors whose values are used to determine the value of the virtual sensor.",
                     "items": {
                         "type": "string"

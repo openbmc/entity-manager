@@ -29,8 +29,21 @@ using JsonVariantType =
                  int64_t, uint64_t, double, int32_t, uint32_t, int16_t,
                  uint16_t, uint8_t, bool>;
 
+// AddObject identifies the new record so it cannot inherit values saved
+// for another record with the same selector. Delete passes nullptr.
+using RecordsChanged = std::function<void(const nlohmann::json::object_t*)>;
+
 using PropertyWrite =
     std::function<bool(const ConfigPointer&, const nlohmann::json&)>;
+
+enum class OverrideInput
+{
+    selector,
+    reference
+};
+
+using WriteOverrideInput = std::function<bool(
+    OverrideInput, const ConfigPointer&, const nlohmann::json&)>;
 
 bool writeProperty(const ConfigPointer& target, const nlohmann::json& value,
                    SystemConfiguration& configuration, ConfigCache& cache);
@@ -38,10 +51,10 @@ bool writeProperty(const ConfigPointer& target, const nlohmann::json& value,
 class EMDBusInterface
 {
   public:
-    EMDBusInterface(boost::asio::io_context& io,
-                    sdbusplus::asio::object_server& objServer,
-                    const std::filesystem::path& schemaDirectory,
-                    ConfigCache& configCache);
+    EMDBusInterface(
+        boost::asio::io_context& io, sdbusplus::asio::object_server& objServer,
+        const std::filesystem::path& schemaDirectory, ConfigCache& configCache,
+        RecordsChanged recordsChanged = {}, WriteOverrideInput writeInput = {});
 
     std::shared_ptr<sdbusplus::asio::dbus_interface> createInterface(
         const sdbusplus::object_path& path, const std::string& interface,
@@ -87,6 +100,11 @@ class EMDBusInterface
     // went with them
     void removeDeviceInterfaces(const EMConfig& device);
 
+    const schema_dbus_types::SchemaDBusTypes& schemaTypes() const
+    {
+        return schemaDBusTypes;
+    }
+
   protected:
     void addObject(
         const std::flat_map<std::string, JsonVariantType, std::less<>>& data,
@@ -122,6 +140,10 @@ class EMDBusInterface
 
     // records sharing a Name share one object and its Configuration.Object
     std::map<sdbusplus::object_path, ConfigObjectRecords> configObjects;
+
+    const RecordsChanged recordsChanged;
+
+    const WriteOverrideInput writeInput;
 
     const std::filesystem::path schemaDirectory;
 

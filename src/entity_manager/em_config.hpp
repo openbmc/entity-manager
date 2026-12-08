@@ -6,10 +6,14 @@
 
 #include <nlohmann/json.hpp>
 
+#include <cstdint>
 #include <flat_map>
+#include <map>
 #include <memory>
 #include <optional>
+#include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 struct ExtraObject
@@ -29,12 +33,42 @@ struct ExtraObject
     }
 };
 
+// Compare Bus and Address as numbers because template expansion can change
+// the representation of the selected record.
+struct EMOverride
+{
+    std::string name;
+    std::string targetType;
+    uint64_t bus = 0;
+    uint64_t address = 0;
+    nlohmann::json::object_t properties;
+
+    bool operator==(const EMOverride&) const = default;
+};
+
+// Kept so a property can go back to what it was when no Overrides state it any
+// more, and so a changed platform value can be told from a runtime edit.
+// Without an original the property was added, so taking the value back removes
+// it.
+struct EMOverriddenValue
+{
+    std::optional<nlohmann::json> original;
+    nlohmann::json applied;
+};
+
 class EMConfig
 {
   public:
     explicit EMConfig() = default;
 
-    static std::optional<EMConfig> fromJson(const nlohmann::json& config);
+    // The values an Overrides record replaced are kept in the cache and are
+    // not valid in a configuration file, so only the caller that reads the
+    // cache says so.
+    static std::optional<EMConfig> fromJson(const nlohmann::json& config,
+                                            bool fromCache = false);
+
+    static std::string overriddenKey(const std::string& type, uint64_t bus,
+                                     uint64_t address);
 
     nlohmann::json toJson() const;
     nlohmann::json::object_t toJsonObject() const;
@@ -56,6 +90,27 @@ class EMConfig
     // indices stable until cached configurations are restored.
     std::vector<ExposesRecord> exposesRecords;
 
+    // Keep platform instructions out of Exposes so they are not published
+    // as device properties.
+    std::vector<EMOverride> overrides;
+
+    // Keep the data needed to undo overrides outside Exposes so it stays
+    // off D-Bus. Use type, bus and address as the key because AddObject
+    // can reuse deleted slots and loading the cache removes them.
+    std::map<std::string, std::map<std::string, EMOverriddenValue>>
+        overriddenValues;
+
+    // The positions of the records that AddObject added since the daemon
+    // started. Such a record can be written and deleted until a restart, and
+    // publishing its configuration again must not end that earlier. Not saved:
+    // a record from the cache is published like one from a file.
+    std::set<size_t> addedAtRuntime;
+
+    // An empty array has no element to infer a D-Bus type from. Keep a
+    // reference list that a client cleared writable across publication,
+    // without exposing empty arrays that the file supplied.
+    std::set<std::pair<size_t, std::string>> clearedReferences;
+
     // Interfaces published below the configuration object. Named entries from
     // the Extra array let a board expose multiple instances of an interface
     // such as xyz.openbmc_project.Inventory.Item.NetworkInterface.
@@ -63,5 +118,5 @@ class EMConfig
 
   private:
     // @throws exception on error, prefer 'fromJson' function
-    explicit EMConfig(const nlohmann::json::object_t& config);
+    explicit EMConfig(const nlohmann::json::object_t& config, bool fromCache);
 };
