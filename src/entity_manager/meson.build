@@ -34,6 +34,7 @@ entity_manager_lib = static_library(
     'dbus_interface.cpp',
     'perform_scan.cpp',
     'perform_probe.cpp',
+    'overrides.cpp',
     'schema_dbus_types.cpp',
     'object_mapper.cpp',
     'probe_lexer.cpp',

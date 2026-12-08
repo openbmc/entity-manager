@@ -220,6 +220,27 @@ static SchemaDBusTypes::PropertyTypes propertyTypes(
     return typed;
 }
 
+// Only a marked property counts as a reference, since other arrays of strings
+// in a record are not sensor names.
+static std::vector<std::string> referenceProperties(
+    const nlohmann::json& properties, const std::filesystem::path& schemaName,
+    const Schemas& schemas)
+{
+    std::vector<std::string> marked;
+    for (const auto& [name, property] : properties.items())
+    {
+        std::optional<Definition> resolved = followRefs(
+            property, schemaName, schemas, [](const nlohmann::json& node) {
+                return node.contains("x-references-sensor-name");
+            });
+        if (resolved && resolved->node->at("x-references-sensor-name") == true)
+        {
+            marked.push_back(name);
+        }
+    }
+    return marked;
+}
+
 // The definition of a board property named after the D-Bus interface it is
 // published as, such as xyz.openbmc_project.Inventory.Item.Drive.
 static std::optional<Definition> interfaceDefinition(
@@ -265,9 +286,15 @@ void SchemaDBusTypes::addSchema(const nlohmann::json& schema,
         {
             const PropertyTypes recordProperties =
                 propertyTypes(*properties, schemaName, schemas);
+            const std::vector<std::string> references =
+                referenceProperties(*properties, schemaName, schemas);
             for (const std::string& type : recordTypeNames)
             {
                 add(recordInterface(type), recordProperties);
+                for (const std::string& property : references)
+                {
+                    sensorReferences[recordInterface(type)].insert(property);
+                }
             }
         }
 
@@ -320,6 +347,14 @@ std::optional<std::string_view> SchemaDBusTypes::find(
         return std::nullopt;
     }
     return dbusType->second;
+}
+
+bool SchemaDBusTypes::refersToSensors(std::string_view interface,
+                                      std::string_view property) const
+{
+    auto properties = sensorReferences.find(interface);
+    return properties != sensorReferences.end() &&
+           properties->second.contains(property);
 }
 
 using Number = std::variant<uint64_t, int64_t, double>;
