@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <flat_map>
+#include <flat_set>
 #include <functional>
 #include <optional>
 #include <string>
@@ -56,6 +57,12 @@ class SchemaDBusTypes
     std::optional<std::string_view> find(std::string_view interface,
                                          std::string_view property) const;
 
+    // Renaming a sensor is only safe when what refers to its old name is
+    // known, so the schemas mark the properties that hold sensor names with
+    // "x-references-sensor-name".
+    bool refersToSensors(std::string_view interface,
+                         std::string_view property) const;
+
     // The D-Bus type of each property that names one.
     using PropertyTypes = std::flat_map<std::string, std::string, std::less<>>;
 
@@ -63,6 +70,9 @@ class SchemaDBusTypes
     void add(const std::string& interface, const PropertyTypes& properties);
 
     std::flat_map<std::string, PropertyTypes, std::less<>> types;
+    std::flat_map<std::string, std::flat_set<std::string, std::less<>>,
+                  std::less<>>
+        sensorReferences;
 };
 
 // Whether dbusType is a type x-dbus-type can name, such as "uint64" or
