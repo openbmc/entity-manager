@@ -1,0 +1,105 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$defs": {
+        "Override": {
+            "description": "Values the platform owns for a record of another configuration, such as one for a device that many platforms use. entity-manager merges Properties into the selected record before it is published, so the record's consumers see the result. The record is selected by TargetType, Bus and Address, whichever device is installed there.",
+            "type": "object",
+            "properties": {
+                "Address": {
+                    "description": "Address of the selected record.",
+                    "$ref": "../legacy.json#/$defs/Types/Address"
+                },
+                "Bus": {
+                    "description": "Bus of the selected record.",
+                    "$ref": "../legacy.json#/$defs/Types/Bus"
+                },
+                "Name": {
+                    "description": "Name of this override, for log messages.",
+                    "type": "string"
+                },
+                "Properties": {
+                    "description": "The properties to set on the selected record. Only properties the platform decides are accepted, as listed for each TargetType."
+                },
+                "TargetType": {
+                    "description": "Type of the selected record."
+                }
+            },
+            "additionalProperties": false,
+            "required": ["Address", "Bus", "Name", "Properties", "TargetType"],
+            "anyOf": [
+                {
+                    "properties": {
+                        "Properties": {
+                            "$ref": "#/$defs/TempSensorValues"
+                        },
+                        "TargetType": {
+                            "$ref": "../legacy.json#/$defs/TempSensor/properties/Type"
+                        }
+                    }
+                },
+                {
+                    "properties": {
+                        "Properties": {
+                            "$ref": "#/$defs/NVME1000Values"
+                        },
+                        "TargetType": {
+                            "const": "NVME1000"
+                        }
+                    }
+                }
+            ]
+        },
+        "TempSensorValues": {
+            "type": "object",
+            "properties": {
+                "PowerState": {
+                    "$ref": "../legacy.json#/$defs/Types/PowerState"
+                },
+                "Thresholds": {
+                    "description": "The whole array replaces the record's, so every entry says which sensor it is for.",
+                    "allOf": [
+                        {
+                            "$ref": "../legacy.json#/$defs/Types/Thresholds"
+                        },
+                        {
+                            "items": {
+                                "required": ["Index"]
+                            }
+                        }
+                    ]
+                }
+            },
+            "patternProperties": {
+                "^Name([1-9][0-9]*)?$": {
+                    "$ref": "../legacy.json#/$defs/Types/Name"
+                }
+            },
+            "additionalProperties": false,
+            "minProperties": 1
+        },
+        "NVME1000Values": {
+            "type": "object",
+            "properties": {
+                "Name": {
+                    "$ref": "../legacy.json#/$defs/Types/Name"
+                },
+                "Thresholds": {
+                    "description": "The whole array replaces the record's, so every entry says which sensor it is for.",
+                    "allOf": [
+                        {
+                            "$ref": "../legacy.json#/$defs/Types/Thresholds"
+                        },
+                        {
+                            "items": {
+                                "required": ["Index"]
+                            }
+                        }
+                    ]
+                }
+            },
+            "additionalProperties": false,
+            "minProperties": 1
+        }
+    },
+    "title": "Entity Manager Overrides Record"
+}
