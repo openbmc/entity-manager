@@ -159,6 +159,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "67a4f090_d1130334",
+        "filename": "configurations/meta/yv5/yosemite5_marmotdome_mb_vr_mps_pvdd18vr_mps_socamm-mps_adc_tic_i2chub_rtt.json",
+        "patchSetId": 20
+      },
+      "lineNbr": 183,
+      "author": {
+        "id": 1002522
+      },
+      "writtenOn": "2026-12-08T02:39:16Z",
+      "side": 1,
+      "message": "I\u0027ve asked the owner of 97946 to mark it as active, thanks.",
+      "parentUuid": "073a6eec_938e8ac7",
+      "revId": "cd51ba5f1c8e087bff52b405aa15fa9d31ef6b0f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "693b985d_eda7cd7e",
@@ -261,6 +279,24 @@
       "side": 1,
       "message": "I agree we shouldn\u0027t mark these as \"Compatible\" if they are not.  Compatible should mean \"you could put this card in its place and have the same (or similar) capabilites\".\n\nEarly on, I think the expectation was that T1 was going to be T2 with no CXL, like it was for Yv4.  It is now morphed into an entirely different design.",
       "parentUuid": "b192394b_7f0f7140",
+      "revId": "cd51ba5f1c8e087bff52b405aa15fa9d31ef6b0f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0e8b9631_28f43237",
+        "filename": "configurations/meta/yv5/yosemite5_marmotdome_mb_vr_mps_pvdd18vr_mps_socamm-mps_adc_tic_i2chub_rtt.json",
+        "patchSetId": 20
+      },
+      "lineNbr": 1307,
+      "author": {
+        "id": 1002522
+      },
+      "writtenOn": "2026-12-08T02:39:16Z",
+      "side": 1,
+      "message": "Thanks, agreed. Marmot Dome now uses its own com.meta.Hardware.Yosemite5.MarmotDome.Boards.MB, and instead of a separate E1.S configuration, I\u0027ve added it with OR to the probe of the MB_E1S1 entry in yosemite5_mb_ssd.json so the E1.S configuration is shared.",
+      "parentUuid": "65bd8024_62128421",
       "revId": "cd51ba5f1c8e087bff52b405aa15fa9d31ef6b0f",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
