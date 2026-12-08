@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e5b74382_a454b4e7",
+        "filename": "configurations/meson.build",
+        "patchSetId": 13
+      },
+      "lineNbr": 331,
+      "author": {
+        "id": 1002134
+      },
+      "writtenOn": "2026-12-08T05:53:53Z",
+      "side": 1,
+      "message": "The board uses I3C hubs and the probe has `I3CHUB-RTT`, so this should be `i3chub` instead of `i2chub`.",
+      "range": {
+        "startLine": 331,
+        "startChar": 77,
+        "endLine": 331,
+        "endChar": 83
+      },
+      "revId": "c6b78e798a21bc4aedc9f77628203bb497f3183b",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
