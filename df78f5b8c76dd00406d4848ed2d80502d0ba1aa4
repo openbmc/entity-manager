@@ -1,0 +1,222 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c5c003e0_5179b65a",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 8
+      },
+      "lineNbr": 19,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-08T11:06:04Z",
+      "side": 1,
+      "message": "some discussion regarding \u0027division of responsibilities\u0027 between nvme-sensor and this proposed application could enhance the message.\n\nCurrently the commit message does not acknowledge there is an existing application talking to nvme drives.\n\nUsually there is a single service interacting with a given device, \nthere are exceptions within OpenBMC (such as VR devices handled by PSUSensor which also have fw-update features handled in phosphor-bmc-code-mgmt).",
+      "revId": "df78f5b8c76dd00406d4848ed2d80502d0ba1aa4",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "dfada0b3_dbdc8e70",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 8
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-08T11:06:04Z",
+      "side": 1,
+      "message": "i believe this is a strong point. Your service provides new spec properties that were previously not available and that fru-device cannot provide.\n\nThis could be highlighted more, the service is not just a workaround for missing VPD on a single drive model, but provides new capabilities for many existing drives.",
+      "range": {
+        "startLine": 20,
+        "startChar": 0,
+        "endLine": 23,
+        "endChar": 1
+      },
+      "revId": "df78f5b8c76dd00406d4848ed2d80502d0ba1aa4",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5967bda8_19f00d67",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 8
+      },
+      "lineNbr": 53,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-08T11:06:04Z",
+      "side": 1,
+      "message": "Could we use dynamic entity-manager based configuration instead of static json file?\n\nFor example in a blade server, the availability of different buses could vary as blades are (un)plugged.\n\nModern hardware is not static anymore, the configuration should reflect it.\n\nFor fru-device this is different because it needs to find the baseboard FRU which is the initial piece of information. After that has been found, other configuration can happen dynamically.",
+      "range": {
+        "startLine": 53,
+        "startChar": 17,
+        "endLine": 53,
+        "endChar": 59
+      },
+      "revId": "df78f5b8c76dd00406d4848ed2d80502d0ba1aa4",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f735dd6b_067ae17d",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 8
+      },
+      "lineNbr": 54,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-08T11:06:04Z",
+      "side": 1,
+      "message": "What is `BusID` , above you refer to `BUS`, is it the same?\n\nIf so, why do we need two names for it?",
+      "range": {
+        "startLine": 54,
+        "startChar": 22,
+        "endLine": 54,
+        "endChar": 27
+      },
+      "revId": "df78f5b8c76dd00406d4848ed2d80502d0ba1aa4",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "60d276f6_4c9d38f7",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 8
+      },
+      "lineNbr": 127,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-08T11:06:04Z",
+      "side": 1,
+      "message": "please add the topic to the gerrit change so people can find\n\nhttps://gerrit.openbmc.org/c/openbmc/phosphor-dbus-interfaces/+/97798\n\nand please also add EM maintainers + nvmesensor maintainers to your related change in PDI so updates and discussion can reach their inbox.",
+      "range": {
+        "startLine": 127,
+        "startChar": 0,
+        "endLine": 127,
+        "endChar": 31
+      },
+      "revId": "df78f5b8c76dd00406d4848ed2d80502d0ba1aa4",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "801808e8_5985746e",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 8
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-08T11:06:04Z",
+      "side": 1,
+      "message": "Thanks for your ongoing works, provided some comments.",
+      "revId": "df78f5b8c76dd00406d4848ed2d80502d0ba1aa4",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "056f2db8_458dab90",
+        "filename": "meson.options",
+        "patchSetId": 8
+      },
+      "lineNbr": 30,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-08T11:06:04Z",
+      "side": 1,
+      "message": "```suggestion\n    value: true,\n```\n\nAny option that compiles additional code should be enabled here for so that code can build and tests are run on it in CI.\n\nIf the daemon is supposed to be opt-in, it can be handled in the `.bb` file for the yocto recipe.",
+      "range": {
+        "startLine": 30,
+        "startChar": 0,
+        "endLine": 30,
+        "endChar": 2
+      },
+      "revId": "df78f5b8c76dd00406d4848ed2d80502d0ba1aa4",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0a8040d2_57f256b0",
+        "filename": "src/nvme_device/nvme_device.cpp",
+        "patchSetId": 8
+      },
+      "lineNbr": 66,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-08T11:06:04Z",
+      "side": 1,
+      "message": "This managed fd implementation is not specific to nvme or nvme-device. If we really need to have this i would expect it in an utils file at the toplevel (so other services can make use of it)",
+      "range": {
+        "startLine": 45,
+        "startChar": 1,
+        "endLine": 66,
+        "endChar": 2
+      },
+      "revId": "df78f5b8c76dd00406d4848ed2d80502d0ba1aa4",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e22e113a_18a02e61",
+        "filename": "src/nvme_device/nvme_device_utils.cpp",
+        "patchSetId": 8
+      },
+      "lineNbr": 22,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-08T11:06:04Z",
+      "side": 1,
+      "message": "Could we put this into `src/dbus_util.cpp`?\n\ni suspect it can be a shared code and hopefully eventually be upstreamed into `sdbusplus`",
+      "range": {
+        "startLine": 15,
+        "startChar": 1,
+        "endLine": 22,
+        "endChar": 1
+      },
+      "revId": "df78f5b8c76dd00406d4848ed2d80502d0ba1aa4",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cb5ce6d2_a1365440",
+        "filename": "src/nvme_device/nvme_device_utils.cpp",
+        "patchSetId": 8
+      },
+      "lineNbr": 147,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-08T11:06:04Z",
+      "side": 1,
+      "message": "This looks like we are representing data as control flow.\n\nCould this be a `std::flat_map` or similar data structure?\n\nCould you add a comment linking the data source?",
+      "range": {
+        "startLine": 128,
+        "startChar": 0,
+        "endLine": 147,
+        "endChar": 1
+      },
+      "revId": "df78f5b8c76dd00406d4848ed2d80502d0ba1aa4",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
