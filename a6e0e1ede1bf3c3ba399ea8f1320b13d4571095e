@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1c10ed08_0c6560f5",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 5
+      },
+      "lineNbr": 27,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-09T16:23:35Z",
+      "side": 1,
+      "message": "Thanks for testing on hw.",
+      "range": {
+        "startLine": 23,
+        "startChar": 1,
+        "endLine": 27,
+        "endChar": 25
+      },
+      "revId": "a6e0e1ede1bf3c3ba399ea8f1320b13d4571095e",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8748b16d_4dcb1e26",
+        "filename": "src/fru_device/fru_utils.cpp",
+        "patchSetId": 5
+      },
+      "lineNbr": 1360,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-09T16:23:35Z",
+      "side": 1,
+      "message": "\u003e const size_t headerSize \u003d fruAreaToUpdate \u003d\u003d fruAreas::fruAreaBoard ? 6 : 3;\n\nDon\u0027t we have almost the same code already in `findOrCreateField` function?\n\n```\n      switch (fruAreaToUpdate)\n      {    \n          case fruAreas::fruAreaChassis:\n              fruAreaFieldNames \u003d \u0026chassisFruAreas;\n              fieldIndex \u003d 3; \n              break;\n          case fruAreas::fruAreaBoard:\n              fruAreaFieldNames \u003d \u0026boardFruAreas;\n              fieldIndex \u003d 6; \n              break;\n          case fruAreas::fruAreaProduct:\n              fruAreaFieldNames \u003d \u0026productFruAreas;\n              fieldIndex \u003d 3; \n              break;\n          default:\n              lg2::info(\"Invalid FRU area: {AREA}\", \"AREA\",\n                        static_cast\u003cint\u003e(fruAreaToUpdate));\n              return std::nullopt;\n      }    \n```\n\nCould we extract a function here (e.g. `getFruAreaHeaderSize(...)`) (possibly in a patch preceding this one)\nso the existing code can be re-used and we handle the fixed-size section of each FRU area explicitly per-area (e.g. with a switch statement) instead of using a ternary operator.",
+      "range": {
+        "startLine": 1360,
+        "startChar": 0,
+        "endLine": 1360,
+        "endChar": 2
+      },
+      "revId": "a6e0e1ede1bf3c3ba399ea8f1320b13d4571095e",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
