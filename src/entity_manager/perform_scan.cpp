@@ -499,6 +499,28 @@ static void applyExposes(const std::string& recordName, EMConfig& record,
             recordName, dbusObject, foundDeviceIdx, replaceStr,
             record.extraInterfaces.at(key), systemConfiguration);
     }
+
+    for (auto it = record.extraObjects.begin();
+         it != record.extraObjects.end();)
+    {
+        em_utils::templateCharReplaceStr(it->name, dbusObject, foundDeviceIdx,
+                                         replaceStr, true);
+        if (it->name.empty())
+        {
+            lg2::error(
+                "Extra record of {BOARD} resolved to an empty Name, dropping",
+                "BOARD", record.name);
+            it = record.extraObjects.erase(it);
+            continue;
+        }
+        for (const auto& key : it->interfaces.keys())
+        {
+            applyTemplateAndExposeActions(
+                recordName, dbusObject, foundDeviceIdx, replaceStr,
+                it->interfaces.at(key), systemConfiguration);
+        }
+        ++it;
+    }
 }
 
 void scan::detail::applyTemplatesAndExposeActions(

@@ -11,6 +11,14 @@
 #include <string>
 #include <vector>
 
+struct ExtraObject
+{
+    std::string name;
+    // Map of extra interfaces. Interface name validity is verified when
+    // publishing, so the parser does not re-check it here.
+    std::flat_map<std::string, nlohmann::json::object_t> interfaces;
+};
+
 class EMConfig
 {
   public:
@@ -37,6 +45,12 @@ class EMConfig
     // Empty objects mark deleted slots and serialize as null. Keep their
     // indices stable until cached configurations are restored.
     std::vector<nlohmann::json::object_t> exposesRecords;
+
+    // Named child inventory objects from the board's Extra array. Unlike
+    // extraInterfaces, each entry is published on its own child object path,
+    // allowing a board to expose multiple instances of an interface such as
+    // xyz.openbmc_project.Inventory.Item.NetworkInterface.
+    std::vector<ExtraObject> extraObjects;
 
     // map of extra interfaces starting with 'xyz.openbmc_project....'
     std::flat_map<std::string, nlohmann::json::object_t> extraInterfaces;

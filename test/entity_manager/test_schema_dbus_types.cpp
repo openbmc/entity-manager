@@ -321,3 +321,38 @@ TEST(SchemaDBusTypes, KeepsRecordAndInterfaceTypesApart)
     // bare Type names nothing.
     EXPECT_EQ(types.find("Target", "Address"), std::nullopt);
 }
+
+TEST(SchemaDBusTypes, FindsTypesForExtraInterfacesDef)
+{
+    const std::filesystem::path dir = std::filesystem::temp_directory_path() /
+                                      "test_schema_dbus_types_extra_ifaces";
+    std::filesystem::remove_all(dir);
+    std::filesystem::create_directories(dir);
+
+    std::ofstream(dir / "openbmc-dbus.json") << R"({
+        "$defs": {
+            "ExtraInterfaces": {
+                "properties": {
+                    "xyz.openbmc_project.Inventory.Item.Drive": {
+                        "$ref": "#/$defs/xyz/Drive"
+                    }
+                }
+            },
+            "xyz": {
+                "Drive": {
+                    "properties": {
+                        "Capacity": {"type": "number", "x-dbus-type": "uint64"}
+                    }
+                }
+            }
+        }
+    })";
+
+    const SchemaDBusTypes types(dir);
+
+    EXPECT_EQ(types.find("xyz.openbmc_project.Inventory.Item.Drive",
+                         "Capacity"),
+              "uint64");
+
+    std::filesystem::remove_all(dir);
+}
