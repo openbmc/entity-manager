@@ -125,6 +125,7 @@
                         "NVMe",
                         "PowerSupply",
                         "Storage",
+                        "StorageController",
                         "Valve"
                     ]
                 },
@@ -178,6 +179,9 @@
                 },
                 "xyz.openbmc_project.Inventory.Item.Storage": {
                     "$ref": "openbmc-dbus.json#/$defs/xyz/openbmc_project/Inventory/Item/Storage"
+                },
+                "xyz.openbmc_project.Inventory.Item.StorageController": {
+                    "$ref": "openbmc-dbus.json#/$defs/xyz/openbmc_project/Inventory/Item/StorageController"
                 },
                 "xyz.openbmc_project.Inventory.Item.Drive": {
                     "$ref": "openbmc-dbus.json#/$defs/xyz/openbmc_project/Inventory/Item/Drive"
