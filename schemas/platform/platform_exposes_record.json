@@ -5,6 +5,9 @@
             "oneOf": [
                 {
                     "$ref": "mctp.json#/$defs/MCTPUSBDevice"
+                },
+                {
+                    "$ref": "mctp.json#/$defs/MCTPPCIeTarget"
                 }
             ]
         },
