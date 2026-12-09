@@ -1,12 +1,14 @@
 
 #include "em_config.hpp"
 
+#include "../dbus_util.hpp"
 #include "probe_parser.hpp"
 
 #include <nlohmann/json.hpp>
 #include <phosphor-logging/lg2.hpp>
 
 #include <expected>
+#include <unordered_set>
 
 // @returns error message on failure
 template <typename T>
@@ -166,11 +168,11 @@ static bool parseExposes(std::vector<nlohmann::json::object_t>& exposesRecords,
     return true;
 }
 
-static bool parseExtraInterfaces(
-    std::flat_map<std::string, nlohmann::json::object_t>& extraInterfaces,
-    const nlohmann::json::object_t& config)
+static bool parseExtraInterfaces(std::vector<ExtraObject>& extraObjects,
+                                 const nlohmann::json::object_t& config)
 {
-    // parse extra interfaces
+    // The configuration's own interfaces form a single unnamed ExtraObject.
+    ExtraObject extra;
     for (const auto& [key, value] : config)
     {
         if (key.starts_with("xyz.openbmc_project."))
@@ -182,7 +184,135 @@ static bool parseExtraInterfaces(
                 lg2::error("record was not an object");
                 return false;
             }
-            extraInterfaces.insert_or_assign(key, *obj);
+            extra.interfaces.insert_or_assign(key, *obj);
+        }
+    }
+
+    if (!extra.interfaces.empty())
+    {
+        extraObjects.push_back(std::move(extra));
+    }
+
+    return true;
+}
+
+static bool parseExtraObject(std::vector<ExtraObject>& extraObjects,
+                             const nlohmann::json::object_t& obj)
+{
+    ExtraObject extra;
+    std::string name;
+    auto result = getConfigProp<std::string>(obj, "Name", name);
+    if (!result.has_value())
+    {
+        lg2::error("Error: {ERROR}", "ERROR", result.error());
+        return false;
+    }
+    if (name.empty())
+    {
+        lg2::error("Extra record 'Name' was empty");
+        return false;
+    }
+
+    auto findInterfaces = obj.find("Interfaces");
+    if (findInterfaces == obj.end())
+    {
+        lg2::error("Extra record '{NAME}' has no 'Interfaces'", "NAME", name);
+        return false;
+    }
+
+    if (obj.size() != 2)
+    {
+        lg2::error("Extra record '{NAME}' has unexpected properties", "NAME",
+                   name);
+        return false;
+    }
+
+    const auto* interfacesObj =
+        findInterfaces->second.get_ptr<const nlohmann::json::object_t*>();
+    if (interfacesObj == nullptr)
+    {
+        lg2::error("Extra record '{NAME}' 'Interfaces' has wrong type", "NAME",
+                   name);
+        return false;
+    }
+
+    for (const auto& [key, value] : *interfacesObj)
+    {
+        const auto* intfObj = value.get_ptr<const nlohmann::json::object_t*>();
+        if (intfObj == nullptr)
+        {
+            lg2::error("Extra interface '{INTF}' of '{NAME}' was not an object",
+                       "INTF", key, "NAME", name);
+            return false;
+        }
+        if (!key.starts_with("xyz.openbmc_project.") ||
+            !dbus_util::validateDBusInterfaceSegments(key))
+        {
+            lg2::error("Extra interface '{INTF}' of '{NAME}' is not a valid "
+                       "OpenBMC D-Bus interface",
+                       "INTF", key, "NAME", name);
+            return false;
+        }
+        extra.interfaces.insert_or_assign(key, *intfObj);
+    }
+
+    if (extra.interfaces.empty())
+    {
+        lg2::error("Extra record '{NAME}' has no interfaces", "NAME", name);
+        return false;
+    }
+
+    extra.name = std::move(name);
+    extraObjects.emplace_back(std::move(extra));
+    return true;
+}
+
+static bool parseExtra(std::vector<ExtraObject>& extraObjects,
+                       const nlohmann::json::object_t& config)
+{
+    auto findExtra = config.find("Extra");
+    if (findExtra == config.end())
+    {
+        return true;
+    }
+
+    const auto* extraArray =
+        findExtra->second.get_ptr<const nlohmann::json::array_t*>();
+    if (extraArray == nullptr)
+    {
+        lg2::error("'Extra' array has wrong type");
+        return false;
+    }
+
+    if (extraArray->empty())
+    {
+        lg2::error("'Extra' array must not be empty");
+        return false;
+    }
+
+    std::unordered_set<std::string> seenNames;
+    for (const nlohmann::json& item : *extraArray)
+    {
+        const auto* obj = item.get_ptr<const nlohmann::json::object_t*>();
+        if (obj == nullptr)
+        {
+            lg2::error("Extra record was not an object");
+            return false;
+        }
+        if (!parseExtraObject(extraObjects, *obj))
+        {
+            return false;
+        }
+        const auto& childName = extraObjects.back().name;
+        if (!childName.has_value())
+        {
+            return false;
+        }
+        const auto& name = *childName;
+        if (!seenNames.insert(name).second)
+        {
+            lg2::error("Duplicate Extra record Name '{NAME}'", "NAME", name);
+            return false;
         }
     }
 
@@ -223,9 +353,14 @@ EMConfig::EMConfig(const nlohmann::json::object_t& config)
         throw std::invalid_argument("could not parse Exposes array");
     }
 
-    if (!parseExtraInterfaces(extraInterfaces, config))
+    if (!parseExtraInterfaces(extraObjects, config))
     {
         throw std::invalid_argument("could not parse extra DBus interfaces");
+    }
+
+    if (!parseExtra(extraObjects, config))
+    {
+        throw std::invalid_argument("could not parse Extra array");
     }
 }
 
@@ -268,9 +403,32 @@ nlohmann::json::object_t EMConfig::toJsonObject() const
         }
     }
 
-    for (const auto& [k, v] : extraInterfaces)
+    nlohmann::json::array_t extraArr;
+    for (const auto& extra : extraObjects)
     {
-        res[k] = v;
+        const auto& childName = extra.name;
+        if (!childName.has_value())
+        {
+            // Unnamed entries serialize back to top-level interface keys.
+            for (const auto& [k, v] : extra.interfaces)
+            {
+                res[k] = v;
+            }
+            continue;
+        }
+        nlohmann::json::object_t extraObj;
+        extraObj["Name"] = *childName;
+        nlohmann::json::object_t interfacesObj;
+        for (const auto& [k, v] : extra.interfaces)
+        {
+            interfacesObj[k] = v;
+        }
+        extraObj["Interfaces"] = std::move(interfacesObj);
+        extraArr.emplace_back(std::move(extraObj));
+    }
+    if (!extraArr.empty())
+    {
+        res["Extra"] = std::move(extraArr);
     }
 
     return res;
