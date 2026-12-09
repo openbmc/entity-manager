@@ -16,6 +16,7 @@
 
 #include <flat_map>
 #include <optional>
+#include <set>
 #include <string>
 #include <unordered_set>
 
@@ -81,8 +82,13 @@ class EntityManager
     std::optional<sdbusplus::object_path> postExposesRecordsToDBus(
         const nlohmann::json::object_t& item, size_t exposesIndex,
         const std::string& configNameOrig, const std::string& boardId,
-        const sdbusplus::object_path& objectPath,
-        const std::string& configType);
+        const sdbusplus::object_path& objectPath, const std::string& configType,
+        std::set<std::string>& takenChildNames);
+    void postExtraObjectToDBus(const ExtraObject& extraObject,
+                               const std::string& configNameOrig,
+                               const std::string& boardId,
+                               const sdbusplus::object_path& objectPath,
+                               std::set<std::string>& takenChildNames);
 
     // @returns false on error
     bool postConfigurationRecord(

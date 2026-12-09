@@ -60,6 +60,22 @@
             "description": "MATCH_ONE causes Entity Manager to retain one matching D-Bus object rather than all matching objects.",
             "const": "MATCH_ONE"
         },
+        "EMExtraElement": {
+            "title": "Extra Property Element",
+            "description": "A named child inventory object published below the configuration object, carrying one or more OpenBMC D-Bus interfaces.",
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+                "Interfaces": {
+                    "$ref": "openbmc-dbus.json#/$defs/ExtraInterfaces"
+                },
+                "Name": {
+                    "type": "string",
+                    "minLength": 1
+                }
+            },
+            "required": ["Interfaces", "Name"]
+        },
         "EMConfig": {
             "title": "Entity Manager Configuration",
             "description": "The schema for an entity manager configuration. An entity manager configuration describes an association between a match condition, also known as a probe, and an array of heterogeneous configuration data.  When a probe match occurs, the configuration data is exported to DBus.",
@@ -71,6 +87,14 @@
                     "type": "array",
                     "items": {
                         "$ref": "exposes_record.json#/$defs/EMExposesElement"
+                    }
+                },
+                "Extra": {
+                    "description": "Named child inventory objects published below the configuration object, allowing multiple instances of an OpenBMC D-Bus interface to be exposed.",
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "$ref": "#/$defs/EMExtraElement"
                     }
                 },
                 "Name": {
