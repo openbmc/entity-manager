@@ -19,8 +19,10 @@ TEST(LogDeviceInventory, PreservesNumericSerialNumber)
 {
     EMConfig config;
     config.type = "PowerSupply";
-    config.extraInterfaces["xyz.openbmc_project.Inventory.Decorator.Asset"] = {
+    ExtraObject asset;
+    asset.interfaces["xyz.openbmc_project.Inventory.Decorator.Asset"] = {
         {"Model", "Model"}, {"SerialNumber", 42}};
+    config.extraObjects.push_back(asset);
 
     const LegacyInvInfo info = queryLegacyInvInfo(config);
 

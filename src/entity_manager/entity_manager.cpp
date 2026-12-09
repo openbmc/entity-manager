@@ -186,20 +186,27 @@ void EntityManager::postBoardToDBus(
     postProbeConfig(objectPath, configNameOrig, configType,
                     configValues.probeStmt);
 
-    // iterate through configuration properties
-    for (const auto& [propName, propValue] : configValues.extraInterfaces)
+    // Publish the configuration's own interfaces on the object path.
+    for (const auto& extra : configValues.extraObjects)
     {
-        std::shared_ptr<sdbusplus::asio::dbus_interface> iface =
-            dbus_interface.createInterface(objectPath, propName,
-                                           configNameOrig);
-        if (propName == invItemIntf)
+        if (extra.isChildObject())
         {
-            typeIface = iface;
+            continue;
         }
+        for (const auto& [propName, propValue] : extra.interfaces)
+        {
+            std::shared_ptr<sdbusplus::asio::dbus_interface> iface =
+                dbus_interface.createInterface(objectPath, propName,
+                                               configNameOrig);
+            if (propName == invItemIntf)
+            {
+                typeIface = iface;
+            }
 
-        dbus_interface.populateInterfaceFromJson(
-            systemConfiguration, ConfigPointer(configId, propName), iface,
-            propValue, propName);
+            dbus_interface.populateInterfaceFromJson(
+                systemConfiguration, ConfigPointer(configId, propName), iface,
+                propValue, propName);
+        }
     }
 
     // The type interface is what consumers find the configuration by, so it
@@ -220,6 +227,12 @@ void EntityManager::postBoardToDBus(
         dbus_interface::tryIfaceInitialize(typeIface);
     }
 
+    // Exposes records and Extra records are both published on child object
+    // paths named by their Name. Exposes records are posted first so they keep
+    // their paths; an Extra record whose sanitized Name is already taken is
+    // skipped.
+    std::set<std::string> takenChildNames;
+
     for (size_t exposesIndex = 0;
          exposesIndex < configValues.exposesRecords.size(); ++exposesIndex)
     {
@@ -230,11 +243,21 @@ void EntityManager::postBoardToDBus(
         std::optional<sdbusplus::object_path> itemPath =
             postExposesRecordsToDBus(configValues.exposesRecords[exposesIndex],
                                      exposesIndex, configNameOrig, configId,
-                                     objectPath, configType);
+                                     objectPath, configType, takenChildNames);
         if (itemPath)
         {
             dbus_interface.addConfigObject(*itemPath, configNameOrig);
         }
+    }
+
+    for (const auto& extra : configValues.extraObjects)
+    {
+        if (!extra.isChildObject())
+        {
+            continue;
+        }
+        postExtraObjectToDBus(extra, configNameOrig, configId, objectPath,
+                              takenChildNames);
     }
 
     newObjects.emplace(objectPath, configNameOrig);
@@ -243,7 +266,8 @@ void EntityManager::postBoardToDBus(
 std::optional<sdbusplus::object_path> EntityManager::postExposesRecordsToDBus(
     const nlohmann::json::object_t& item, size_t exposesIndex,
     const std::string& configNameOrig, const std::string& boardId,
-    const sdbusplus::object_path& objectPath, const std::string& configType)
+    const sdbusplus::object_path& objectPath, const std::string& configType,
+    std::set<std::string>& takenChildNames)
 {
     const ConfigPointer configPointerPath(boardId, exposesIndex);
 
@@ -280,6 +304,10 @@ std::optional<sdbusplus::object_path> EntityManager::postExposesRecordsToDBus(
 
     const std::string itemName = dbus_util::sanitizeForDBusPathSegment(
         findName->second.get<std::string>());
+
+    // Reserve the child path as soon as this record reaches the publishing
+    // stage so a later Extra record cannot take it.
+    takenChildNames.insert(itemName);
 
     sdbusplus::object_path ifacePath = objectPath / itemName;
 
@@ -333,6 +361,47 @@ std::optional<sdbusplus::object_path> EntityManager::postExposesRecordsToDBus(
         return std::nullopt;
     }
     return ifacePath;
+}
+
+void EntityManager::postExtraObjectToDBus(
+    const ExtraObject& extraObject, const std::string& configNameOrig,
+    const std::string& boardId, const sdbusplus::object_path& objectPath,
+    std::set<std::string>& takenChildNames)
+{
+    const std::string itemName = dbus_util::sanitizeForDBusPathSegment(
+        extraObject.name.value_or(std::string{}));
+    if (itemName.empty())
+    {
+        lg2::error("Extra record of {BOARD} has an empty Name", "BOARD",
+                   configNameOrig);
+        return;
+    }
+
+    if (!takenChildNames.insert(itemName).second)
+    {
+        lg2::error(
+            "Extra record {NAME} of {BOARD} collides with an Exposes record "
+            "or another Extra record, skipping",
+            "NAME", itemName, "BOARD", configNameOrig);
+        return;
+    }
+
+    const sdbusplus::object_path ifacePath = objectPath / itemName;
+    const ConfigPointer configPtr(boardId);
+
+    for (const auto& [intfName, intfObj] : extraObject.interfaces)
+    {
+        if (!dbus_interface.convertSchemaTypes(intfName, intfObj))
+        {
+            lg2::error("Leaving out {INTF} at {PATH}", "INTF", intfName, "PATH",
+                       ifacePath);
+            continue;
+        }
+        std::shared_ptr<sdbusplus::asio::dbus_interface> iface =
+            dbus_interface.createInterface(ifacePath, intfName, configNameOrig);
+        dbus_interface.populateInterfaceFromJson(systemConfiguration, configPtr,
+                                                 iface, intfObj, intfName);
+    }
 }
 
 bool EntityManager::postConfigurationRecord(
