@@ -69,6 +69,82 @@
             ],
             "additionalProperties": false,
             "type": "object"
+        },
+        "MCTPPCIeTarget": {
+            "properties": {
+                "Address": {
+                    "description": "The PCIe BDF address (BB:DD.F) for the device.",
+                    "x-dbus-type": "string",
+                    "type": "string",
+                    "pattern": "^[0-9a-fA-F]{2}:[0-9a-fA-F]{2}\\.[0-7]$"
+                },
+                "Board": {
+                    "description": "Name of the board inventory object this device is on. Consumers use it to find the configuration that board exposes for the device, and to associate the resulting sensors with the correct board or chassis. The named board must be present, so it is expected as a FOUND precondition in the platform Probe.",
+                    "x-dbus-type": "string",
+                    "type": "string"
+                },
+                "BridgePoolSize": {
+                    "description": "The number of EIDs to be allocated to the bridge's EID pool.",
+                    "x-dbus-type": "byte",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 246
+                },
+                "BridgePoolStartEid": {
+                    "description": "The starting EID for the range of EIDs being allocated (0 for mctpd auto-selection, or 8 to 254 per DSP0236).",
+                    "x-dbus-type": "byte",
+                    "type": "integer",
+                    "oneOf": [
+                        {
+                            "const": 0
+                        },
+                        {
+                            "minimum": 8,
+                            "maximum": 254
+                        }
+                    ]
+                },
+                "BridgedEndpoints": {
+                    "description": "The devices reachable through this PCIe device acting as an MCTP bridge, in EID pool order: the Nth entry is assigned PoolStart + N.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/MCTPBridgedEndpoint"
+                    },
+                    "minItems": 1
+                },
+                "Bus": {
+                    "description": "The PCIe MCTP interface index (e.g. 0 for mctppci0).",
+                    "x-dbus-type": "uint64",
+                    "type": ["string", "number"]
+                },
+                "Name": {
+                    "description": "Name of this device. It must match the Name of one of the records the device's board exposes, which is how the two are paired up.",
+                    "x-dbus-type": "string",
+                    "type": "string"
+                },
+                "PowerState": {
+                    "$ref": "../legacy.json#/$defs/Types/PowerState"
+                },
+                "StaticEid": {
+                    "description": "An endpoint ID assigned to the target by platform policy (8 to 254 per DSP0236). If omitted, the consumer may allocate an EID dynamically.",
+                    "x-dbus-type": "byte",
+                    "type": "integer",
+                    "minimum": 8,
+                    "maximum": 254
+                },
+                "Type": {
+                    "x-dbus-type": "string",
+                    "type": "string",
+                    "enum": ["MCTPPCIeTarget"]
+                }
+            },
+            "dependentRequired": {
+                "BridgePoolStartEid": ["StaticEid", "BridgePoolSize"],
+                "BridgePoolSize": ["StaticEid", "BridgePoolStartEid"]
+            },
+            "required": ["Address", "Board", "Bus", "Name", "Type"],
+            "additionalProperties": false,
+            "type": "object"
         }
     }
 }
