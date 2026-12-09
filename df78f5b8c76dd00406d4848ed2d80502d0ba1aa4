@@ -66,6 +66,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "977d9c60_4f826dbb",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 8
+      },
+      "lineNbr": 53,
+      "author": {
+        "id": 1002711
+      },
+      "writtenOn": "2026-12-09T06:45:26Z",
+      "side": 1,
+      "message": "Yes. Currently I am looking for use dynamic EM base configuration instead of static json file.",
+      "parentUuid": "5967bda8_19f00d67",
+      "range": {
+        "startLine": 53,
+        "startChar": 17,
+        "endLine": 53,
+        "endChar": 59
+      },
+      "revId": "df78f5b8c76dd00406d4848ed2d80502d0ba1aa4",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "f735dd6b_067ae17d",
         "filename": "/COMMIT_MSG",
         "patchSetId": 8
@@ -77,6 +101,30 @@
       "writtenOn": "2026-12-08T11:06:04Z",
       "side": 1,
       "message": "What is `BusID` , above you refer to `BUS`, is it the same?\n\nIf so, why do we need two names for it?",
+      "range": {
+        "startLine": 54,
+        "startChar": 22,
+        "endLine": 54,
+        "endChar": 27
+      },
+      "revId": "df78f5b8c76dd00406d4848ed2d80502d0ba1aa4",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "39a882d3_da749ebf",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 8
+      },
+      "lineNbr": 54,
+      "author": {
+        "id": 1002711
+      },
+      "writtenOn": "2026-12-09T06:45:26Z",
+      "side": 1,
+      "message": "BusID: key work which use in config file, nvme_devie.json.\nBUS: property name of DBUS interface (xyz.openbmc_project.NvmeDevice).",
+      "parentUuid": "f735dd6b_067ae17d",
       "range": {
         "startLine": 54,
         "startChar": 22,
@@ -100,6 +148,30 @@
       "writtenOn": "2026-12-08T11:06:04Z",
       "side": 1,
       "message": "please add the topic to the gerrit change so people can find\n\nhttps://gerrit.openbmc.org/c/openbmc/phosphor-dbus-interfaces/+/97798\n\nand please also add EM maintainers + nvmesensor maintainers to your related change in PDI so updates and discussion can reach their inbox.",
+      "range": {
+        "startLine": 127,
+        "startChar": 0,
+        "endLine": 127,
+        "endChar": 31
+      },
+      "revId": "df78f5b8c76dd00406d4848ed2d80502d0ba1aa4",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "9e9a1e1c_a5b66f90",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 8
+      },
+      "lineNbr": 127,
+      "author": {
+        "id": 1002711
+      },
+      "writtenOn": "2026-12-09T06:45:26Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "60d276f6_4c9d38f7",
       "range": {
         "startLine": 127,
         "startChar": 0,
