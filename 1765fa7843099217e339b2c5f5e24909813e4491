@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e768eb8e_bace49ed",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-09T12:47:22Z",
+      "side": 1,
+      "message": "nit:\n\nThis explanation does not get to the point. \u0027some platforms need it\u0027 ? why?\n\n```\n\n                       BMC / I2C controller\n                              |\n                         SDA + SCL\n                              |\n                +-------------+-------------+\n                |                           |\n         +------+------+             +------+------+\n         | Mux A       |             | Mux B       |\n         | addr: 0x70  |             | addr: 0x71  |\n         +------+------+             +------+------+\n                | CH0                       | CH0\n                |                           |\n         +------+------+             +------+------+\n         | Temp sensor |             | Temp sensor |\n         | addr: 0x48  |             | addr: 0x48  |\n         +-------------+             +-------------+\n\nWith idle mode AsIs\n\n1. Read sensor A:  Mux A selects CH0.\n2. Read finishes:  Mux A leaves CH0 connected.\n3. Read sensor B:  Mux B selects CH0.\n\n   Parent bus\n       |\n       +--- Mux A [CH0 CONNECTED] --- Sensor A @ 0x48 --+\n       |                                               | BOTH respond\n       +--- Mux B [CH0 CONNECTED] --- Sensor B @ 0x48 --+  to address 0x48\n\nSelecting Mux B does not deselect Mux A. Both sensors are now electrically connected to the \nparent bus. Reads can return corrupted data, and writes can affect both sensors.\n```\n\nAlternatively, to keep it short, \"not disconnecting i2c muxes when idle can leave multiple downstream devices with the same address connected on the same parent bus, leading to address collision\"\n\nAnother alternative would be to to link to relevant kernel docs or commits which introduced that feature.",
+      "range": {
+        "startLine": 10,
+        "startChar": 46,
+        "endLine": 11,
+        "endChar": 43
+      },
+      "revId": "1765fa7843099217e339b2c5f5e24909813e4491",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
