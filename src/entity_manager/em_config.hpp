@@ -11,6 +11,23 @@
 #include <string>
 #include <vector>
 
+struct ExtraObject
+{
+    // Unnamed: the configuration's own interfaces, published on the
+    // configuration object path. Named: an Extra array entry, published on
+    // a child object path.
+    std::optional<std::string> name;
+    // Interfaces carried by this object, keyed by interface name. A named
+    // record is a child D-Bus object that can carry multiple interfaces;
+    // its interface names are validated when parsing.
+    std::flat_map<std::string, nlohmann::json::object_t> interfaces;
+
+    bool isChildObject() const
+    {
+        return name.has_value();
+    }
+};
+
 class EMConfig
 {
   public:
@@ -38,8 +55,10 @@ class EMConfig
     // indices stable until cached configurations are restored.
     std::vector<nlohmann::json::object_t> exposesRecords;
 
-    // map of extra interfaces starting with 'xyz.openbmc_project....'
-    std::flat_map<std::string, nlohmann::json::object_t> extraInterfaces;
+    // Interfaces published below the configuration object. Named entries from
+    // the Extra array let a board expose multiple instances of an interface
+    // such as xyz.openbmc_project.Inventory.Item.NetworkInterface.
+    std::vector<ExtraObject> extraObjects;
 
   private:
     // @throws exception on error, prefer 'fromJson' function
