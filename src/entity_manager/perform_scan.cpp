@@ -495,11 +495,19 @@ static void applyExposes(const std::string& recordName, EMConfig& record,
                                       systemConfiguration);
     }
 
-    for (const auto& key : record.extraInterfaces.keys())
+    for (auto& extra : record.extraObjects)
     {
-        applyTemplateAndExposeActions(
-            recordName, dbusObject, foundDeviceIdx, replaceStr,
-            record.extraInterfaces.at(key), systemConfiguration);
+        if (auto& childName = extra.name; childName.has_value())
+        {
+            em_utils::templateCharReplaceStr(*childName, dbusObject,
+                                             foundDeviceIdx, replaceStr, true);
+        }
+        for (const auto& key : extra.interfaces.keys())
+        {
+            applyTemplateAndExposeActions(
+                recordName, dbusObject, foundDeviceIdx, replaceStr,
+                extra.interfaces.at(key), systemConfiguration);
+        }
     }
 }
 

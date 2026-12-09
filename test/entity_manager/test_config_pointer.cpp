@@ -185,9 +185,10 @@ TEST(ConfigPointer, writeNestedInterfaceProperties)
 {
     SystemConfiguration systemConfiguration;
     systemConfiguration["823"] = getSampleConfig();
-    systemConfiguration["823"]
-        .extraInterfaces["xyz.openbmc_project.Inventory.Decorator.Asset"] = {
+    ExtraObject asset;
+    asset.interfaces["xyz.openbmc_project.Inventory.Decorator.Asset"] = {
         {"Model", "old"}};
+    systemConfiguration["823"].extraObjects.emplace_back(asset);
     systemConfiguration["823"].exposesRecords.emplace_back(
         getSampleConfigRecord());
     systemConfiguration["823"].exposesRecords[0].json["Polling"] = {

@@ -9,15 +9,19 @@
 #include <sdbusplus/asio/connection.hpp>
 
 #include <algorithm>
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <limits>
 #include <list>
+#include <map>
 #include <memory>
 #include <optional>
 #include <set>
 #include <string>
+#include <utility>
+#include <variant>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -491,4 +495,202 @@ TEST(UpdateSystemConfigurationForDevice, RegistersEachInstance)
     EXPECT_EQ(passed,
               (std::vector<std::string>{"Nvidia RTX PRO 6000 Blackwell 1",
                                         "Nvidia RTX PRO 6000 Blackwell 2"}));
+}
+
+TEST(TemplateFields, ResolvesExtraObjects)
+{
+    const DBusObject dbusObject = {
+        {"xyz.openbmc_project.FruDevice",
+         {{"CHASSIS_INFO_AM1", std::string("020011223301")},
+          {"CHASSIS_INFO_AM2", std::string("020011223302")}}}};
+
+    const json input = {
+        {"Name", "Test Board"},
+        {"Type", "Board"},
+        {"Probe", "TRUE"},
+        {"Exposes", json::array()},
+        {"Extra",
+         json::array({{{"Name", "NIC $index"},
+                       {"Interfaces",
+                        {{"xyz.openbmc_project.Inventory.Item.NetworkInterface",
+                          {{"MACAddress", "$CHASSIS_INFO_AM1"}}}}}},
+                      {{"Name", "NIC1"},
+                       {"Interfaces",
+                        {{"xyz.openbmc_project.Inventory.Item.NetworkInterface",
+                          {{"MACAddress", "$CHASSIS_INFO_AM2"}}}}}}})}};
+
+    auto record = EMConfig::fromJson(input);
+    if (!record.has_value())
+    {
+        throw std::invalid_argument("could not parse config");
+    }
+
+    SystemConfiguration configuration;
+    std::optional<std::string> replaceStr;
+    scan::detail::applyTemplatesAndExposeActions(
+        record->name, *record, dbusObject, 0, replaceStr, configuration);
+
+    const json resolved = record->toJson();
+    ASSERT_TRUE(resolved.contains("Extra"));
+    ASSERT_EQ(resolved.at("Extra").size(), 2U);
+
+    const auto& nic0 = resolved.at("Extra").at(0);
+    EXPECT_EQ(nic0.at("Name"), "NIC 0");
+    EXPECT_EQ(nic0.at("Interfaces")
+                  .at("xyz.openbmc_project.Inventory.Item.NetworkInterface")
+                  .at("MACAddress"),
+              "020011223301");
+
+    const auto& nic1 = resolved.at("Extra").at(1);
+    EXPECT_EQ(nic1.at("Name"), "NIC1");
+    EXPECT_EQ(nic1.at("Interfaces")
+                  .at("xyz.openbmc_project.Inventory.Item.NetworkInterface")
+                  .at("MACAddress"),
+              "020011223302");
+}
+
+using ManagedObjects = std::map<
+    sdbusplus::object_path,
+    std::map<std::string,
+             std::map<std::string,
+                      std::variant<std::string, uint8_t, uint64_t, int64_t,
+                                   double, bool, std::vector<std::string>>>>>;
+
+static ManagedObjects getManagedInventoryObjects(
+    boost::asio::io_context& busIo, sdbusplus::asio::connection& bus)
+{
+    ManagedObjects objects;
+    boost::system::error_code ecOut;
+    bool done = false;
+    bus.async_method_call(
+        [&](const boost::system::error_code& ec, ManagedObjects res) {
+            ecOut = ec;
+            if (!ec)
+            {
+                objects = std::move(res);
+            }
+            done = true;
+        },
+        bus.get_unique_name(), "/xyz/openbmc_project/inventory",
+        "org.freedesktop.DBus.ObjectManager", "GetManagedObjects");
+    for (int i = 0; !done && i < 100; ++i)
+    {
+        busIo.run_one_for(std::chrono::milliseconds(50));
+    }
+    EXPECT_TRUE(done);
+    EXPECT_FALSE(ecOut) << ecOut.message();
+    return objects;
+}
+
+TEST(PostToDbus, PublishesAndRemovesExtraObjects)
+{
+    boost::asio::io_context busIo;
+    auto bus = std::make_shared<sdbusplus::asio::connection>(
+        busIo, sdbusplus::bus::new_default_user());
+
+    boost::asio::io_context io;
+    EntityManager em(bus, io, {}, {});
+
+    const json board = {
+        {"Name", "Test Board"},
+        {"Type", "Board"},
+        {"Probe", "TRUE"},
+        {"Exposes", json::array({{{"Name", "Bmc0"}, {"Type", "Bmc"}}})},
+        {"Extra",
+         json::array(
+             {{{"Name", "NIC 0"},
+               {"Interfaces",
+                {{"xyz.openbmc_project.Inventory.Item.NetworkInterface",
+                  {{"MACAddress", "02:00:11:22:33:01"}}}}}},
+              {{"Name", "NIC1"},
+               {"Interfaces",
+                {{"xyz.openbmc_project.Inventory.Item.NetworkInterface",
+                  {{"MACAddress", "02:00:11:22:33:02"}}},
+                 {"xyz.openbmc_project.Inventory.Decorator.LocationCode",
+                  {{"LocationCode", "NIC_SLOT_1"}}}}}},
+              {{"Name", "NIC_0"},
+               {"Interfaces",
+                {{"xyz.openbmc_project.Inventory.Item.NetworkInterface",
+                  {{"MACAddress", "02:00:11:22:33:99"}}},
+                 {"xyz.openbmc_project.Inventory.Decorator.LocationCode",
+                  {{"LocationCode", "SLOT_0"}}}}}},
+              {{"Name", "Bmc0"},
+               {"Interfaces",
+                {{"xyz.openbmc_project.Inventory.Item.NetworkInterface",
+                  {{"MACAddress", "02:00:11:22:33:03"}}}}}}})}};
+
+    auto config = EMConfig::fromJson(board);
+    if (!config.has_value())
+    {
+        throw std::invalid_argument("could not parse config");
+    }
+
+    // Simulate an Extra record whose templated Name resolved to empty.
+    ExtraObject emptyName;
+    emptyName.name = "";
+    emptyName
+        .interfaces["xyz.openbmc_project.Inventory.Item.NetworkInterface"] = {
+        {"MACAddress", "02:00:11:22:33:04"}};
+    config->extraObjects.push_back(std::move(emptyName));
+
+    em.systemConfiguration["Test Board"] = *config;
+    em.postToDbus(em.systemConfiguration);
+
+    const sdbusplus::object_path boardPath(
+        "/xyz/openbmc_project/inventory/system/board/Test_Board");
+    const sdbusplus::object_path nic0Path(
+        "/xyz/openbmc_project/inventory/system/board/Test_Board/NIC_0");
+    const sdbusplus::object_path nic1Path(
+        "/xyz/openbmc_project/inventory/system/board/Test_Board/NIC1");
+    const sdbusplus::object_path bmc0Path(
+        "/xyz/openbmc_project/inventory/system/board/Test_Board/Bmc0");
+    const std::string netIntf =
+        "xyz.openbmc_project.Inventory.Item.NetworkInterface";
+    const std::string locIntf =
+        "xyz.openbmc_project.Inventory.Decorator.LocationCode";
+    const std::string cfgObjIntf = "xyz.openbmc_project.Configuration.Object";
+
+    const ManagedObjects objects = getManagedInventoryObjects(busIo, *bus);
+
+    // Empty resolved Name is skipped instead of publishing on the board path.
+    ASSERT_TRUE(objects.contains(boardPath));
+    EXPECT_FALSE(objects.at(boardPath).contains(netIntf));
+
+    // "NIC 0" takes /NIC_0 without Configuration.Object; sanitized collision
+    // "NIC_0" is skipped entirely (its LocationCode is not merged in).
+    ASSERT_TRUE(objects.contains(nic0Path));
+    ASSERT_TRUE(objects.at(nic0Path).contains(netIntf));
+    EXPECT_EQ(std::get<std::string>(
+                  objects.at(nic0Path).at(netIntf).at("MACAddress")),
+              "02:00:11:22:33:01");
+    EXPECT_FALSE(objects.at(nic0Path).contains(locIntf));
+    EXPECT_FALSE(objects.at(nic0Path).contains(cfgObjIntf));
+
+    // Second Extra child carries a second NetworkInterface and multiple
+    // interfaces on its own path.
+    ASSERT_TRUE(objects.contains(nic1Path));
+    ASSERT_TRUE(objects.at(nic1Path).contains(netIntf));
+    EXPECT_EQ(std::get<std::string>(
+                  objects.at(nic1Path).at(netIntf).at("MACAddress")),
+              "02:00:11:22:33:02");
+    ASSERT_TRUE(objects.at(nic1Path).contains(locIntf));
+    EXPECT_EQ(std::get<std::string>(
+                  objects.at(nic1Path).at(locIntf).at("LocationCode")),
+              "NIC_SLOT_1");
+
+    // Extra keeps its path; colliding Exposes record is skipped.
+    ASSERT_TRUE(objects.contains(bmc0Path));
+    EXPECT_TRUE(objects.at(bmc0Path).contains(netIntf));
+    EXPECT_FALSE(
+        objects.at(bmc0Path).contains("xyz.openbmc_project.Configuration.Bmc"));
+    EXPECT_FALSE(objects.at(bmc0Path).contains(cfgObjIntf));
+
+    em.dbus_interface.removeDeviceInterfaces(*config);
+
+    const ManagedObjects objectsAfter = getManagedInventoryObjects(busIo, *bus);
+    EXPECT_FALSE(objectsAfter.contains(nic0Path));
+    EXPECT_FALSE(objectsAfter.contains(nic1Path));
+    EXPECT_FALSE(objectsAfter.contains(bmc0Path));
+
+    ASSERT_NO_FATAL_FAILURE(drainPendingBusCalls(*bus));
 }
