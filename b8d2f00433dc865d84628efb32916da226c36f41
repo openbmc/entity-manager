@@ -56,6 +56,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "5746048a_931b9179",
+        "filename": "src/fru_device/fru_device.cpp",
+        "patchSetId": 8
+      },
+      "lineNbr": 1478,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-09T17:07:48Z",
+      "side": 1,
+      "message": "Edit: actually it might be even more complicated if we take into account devices we know to be physically present (soldered component) but cannot be reached, meaning they are defective.",
+      "parentUuid": "fa07d456_cf8f91e4",
+      "revId": "b8d2f00433dc865d84628efb32916da226c36f41",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "264f0057_758eb13e",
         "filename": "test/fru_device/test_fru_device.cpp",
         "patchSetId": 8
