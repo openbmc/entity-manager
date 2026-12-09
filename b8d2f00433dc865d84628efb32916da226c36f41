@@ -38,6 +38,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "fa07d456_cf8f91e4",
+        "filename": "src/fru_device/fru_device.cpp",
+        "patchSetId": 8
+      },
+      "lineNbr": 1478,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-09T17:05:32Z",
+      "side": 1,
+      "message": "\u003e If opening a bus or querying its capabilities fails,its devices won’t be added to probedDevices and will be pruned here,even though their removal wasn’t confirmed. Should failed scans preserve those interfaces?\n\nMy own perspective (others may disagree):\n\nAny pluggable device that cannot be confirmed to be present might as well be absent.\n\nIt does not matter much if the device is physically still there if it cannot be\nreached or communicated with. Functionally it is no longer part of the platform.\n\nIf we want to model it in a way that is more fine grained than that then\nwe need to propagate that information properly through a D-Bus interface such that services (like EM) can set `Inventory.Item` property `Present\u003dfalse`.\n\nOtherwise services cannot distinguish a device that\u0027s present from one that\u0027s (temporarily) absent and will try to communicate with it, spamming the journal with error logs.\n\n@vijaykumars@ami.com do you want to take the responsibility to implement this (temporarily) absent device behavior across services and raise the relevant interfaces and patches?\n\nCould we separate that concern from the original purpose of this patch (which was to avoid temporarily dropping D-Bus interfaces of devices that are present).",
+      "parentUuid": "317a3fc4_e0eba8ec",
+      "revId": "b8d2f00433dc865d84628efb32916da226c36f41",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "264f0057_758eb13e",
         "filename": "test/fru_device/test_fru_device.cpp",
         "patchSetId": 8
