@@ -87,7 +87,8 @@ Within a configuration file, there is a JSON object which consists of multiple
 | :------------ | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | "Name"        | `"X1000 1U Chassis"`                                                | Human readable name used for identification and sorting.                                                                                                                                                                                                                                                      |
 | "Probe"       | `"xyz.openbmc_project.FruDevice({'BOARD_PRODUCT_NAME':'FFPANEL'})"` | Statement which attempts to read from d-bus. The result determines if a configuration record should be applied. The value for probe can be set to “TRUE” in the case the record should always be applied, or set to more complex lookups, for instance a field in a FRU file that is exposed by the frudevice |
-| "Exposes"     | `[{"Name" : "CPU fan"}, ...]`                                       | An array of JSON objects which are valid if the probe result is successful. These objects describe the devices BMC can interact.                                                                                                                                                                              |
+| "Exposes"     | `[{"Name" : "CPU fan"}, ...]`                                       | An array of JSON objects which are valid if the probe result is successful. Each object is a typed inventory item describing a device the BMC can interact with; its 'Type' determines the D-Bus interfaces, schema, and topology it involves.                                                                |
+| "Extra"       | `[{"Name":"eth0","Interfaces":{...}}, ...]`                         | An array of named child inventory objects, each published on its own object path below the configuration object. Allows exposing multiple instances of an interface (e.g. multiple NICs); see the Multiple Network Interfaces example.                                                                        |
 | "Status"      | `"disabled"`                                                        | An indicator that allows for some records to be disabled by default.                                                                                                                                                                                                                                          |
 | "Bind\*"      | `"2U System Fan connector 1"`                                       | The record isn't complete and needs to be combined with another to be functional. The value is a unique reference to a record elsewhere.                                                                                                                                                                      |
 | "DisableNode" | `"Fan 1"`                                                           | Sets the status of another Entity to disabled.                                                                                                                                                                                                                                                                |
@@ -247,6 +248,43 @@ together.
   ]
 }
 ```
+
+## Configuration Records - Multiple Network Interfaces Example
+
+A configuration object can expose more than one instance of the same interface
+by using the "Extra" keyword. Each entry of "Extra" is a named child inventory
+object that is published on its own object path below the configuration object,
+so a board can expose several network interfaces (for example eth0 and eth1),
+each carrying its own MAC address. Unlike an "Exposes" record, which is a single
+typed inventory item, "Extra" exposes multiple instances of an interface.
+
+```json
+{
+  "Extra": [
+    {
+      "Name": "eth0",
+      "Interfaces": {
+        "xyz.openbmc_project.Inventory.Item.NetworkInterface": {
+          "MACAddress": "020011223301"
+        }
+      }
+    },
+    {
+      "Name": "eth1",
+      "Interfaces": {
+        "xyz.openbmc_project.Inventory.Item.NetworkInterface": {
+          "MACAddress": "020011223302"
+        }
+      }
+    }
+  ]
+}
+```
+
+The "Name" of an "Extra" record selects the child object path it is published
+on, and the interfaces under "Interfaces" are published on that object. Because
+"Extra" and "Exposes" records share the same child object path namespace, an
+"Extra" record must not reuse the "Name" of an "Exposes" record.
 
 ## Enabling Sensors
 
