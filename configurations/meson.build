@@ -248,6 +248,7 @@ configs = [
     'meta/santabarbara/santabarbara_scm.json',
     'meta/santabarbara/santabarbara_sitv_eth.json',
     'meta/santabarbara/santabarbara_sitv_pcie.json',
+    'meta/storagecontroller.json',
     'meta/terminus_100g_nic_tsff.json',
     'meta/twinlake.json',
     'meta/ventura/ventura_cable.json',
