@@ -2,6 +2,8 @@
 
 #include <nlohmann/json.hpp>
 
+#include <vector>
+
 #include <gtest/gtest.h>
 
 static nlohmann::json::object_t getSampleConfig()
@@ -236,4 +238,85 @@ TEST(EMConfig, RejectsEmptySourceExpose)
     input["Exposes"].push_back(nlohmann::json::object());
 
     EXPECT_FALSE(EMConfig::fromJson(input).has_value());
+}
+
+TEST(EMConfig, ParseExtraAndRoundTrip)
+{
+    nlohmann::json::object_t input = getSampleConfig();
+    input["Extra"] = nlohmann::json::array(
+        {{{"Name", "NIC0"},
+          {"Interfaces",
+           {{"xyz.openbmc_project.Inventory.Item.NetworkInterface",
+             {{"MACAddress", "$CHASSIS_INFO_AM1"}}}}}},
+         {{"Name", "NIC1"},
+          {"Interfaces",
+           {{"xyz.openbmc_project.Inventory.Item.NetworkInterface",
+             {{"MACAddress", "$CHASSIS_INFO_AM2"}}},
+            {"xyz.openbmc_project.Inventory.Decorator.LocationCode",
+             {{"LocationCode", "J1"}}}}}}});
+
+    std::optional<EMConfig> optConfig = EMConfig::fromJson(input);
+    ASSERT_TRUE(optConfig.has_value());
+    const auto& config = optConfig.value();
+
+    ASSERT_EQ(config.extraObjects.size(), 2U);
+    EXPECT_EQ(config.extraObjects[0].name, "NIC0");
+    ASSERT_TRUE(config.extraObjects[0].interfaces.contains(
+        "xyz.openbmc_project.Inventory.Item.NetworkInterface"));
+    EXPECT_EQ(config.extraObjects[0]
+                  .interfaces
+                  .at("xyz.openbmc_project.Inventory.Item.NetworkInterface")
+                  .at("MACAddress"),
+              "$CHASSIS_INFO_AM1");
+    EXPECT_EQ(config.extraObjects[1].name, "NIC1");
+    EXPECT_EQ(config.extraObjects[1].interfaces.size(), 2U);
+    EXPECT_EQ(config.toJson(), nlohmann::json(input));
+}
+
+TEST(EMConfig, RejectsInvalidExtra)
+{
+    const std::vector<nlohmann::json> invalidExtras = {
+        nlohmann::json::object(),
+        nlohmann::json::array({"not-an-object"}),
+        nlohmann::json::array({{{"Interfaces",
+                                 {{"xyz.openbmc_project.Inventory.Item.Bmc",
+                                   nlohmann::json::object()}}}}}),
+        nlohmann::json::array({{{"Name", ""},
+                                {"Interfaces",
+                                 {{"xyz.openbmc_project.Inventory.Item.Bmc",
+                                   nlohmann::json::object()}}}}}),
+        nlohmann::json::array({{{"Name", "NIC0"}}}),
+        nlohmann::json::array(
+            {{{"Name", "NIC0"}, {"Interfaces", nlohmann::json::array()}}}),
+        nlohmann::json::array(
+            {{{"Name", "NIC0"}, {"Interfaces", nlohmann::json::object()}}}),
+        nlohmann::json::array(
+            {{{"Name", "NIC0"},
+              {"Interfaces",
+               {{"xyz.openbmc_project.Inventory.Item.NetworkInterface",
+                 "not-an-object"}}}}}),
+        nlohmann::json::array(),
+        nlohmann::json::array({{{"Name", "NIC0"},
+                                {"Interfaces",
+                                 {{"xyz.openbmc_project.Inventory.Item.Bmc",
+                                   nlohmann::json::object()}}},
+                                {"Unexpected", true}}}),
+        nlohmann::json::array(
+            {{{"Name", "NIC0"},
+              {"Interfaces",
+               {{"xyz.openbmc_project.Inventory.Item.Bmc",
+                 nlohmann::json::object()}}}},
+             {{"Name", "NIC0"},
+              {"Interfaces",
+               {{"xyz.openbmc_project.Inventory.Item.System",
+                 nlohmann::json::object()}}}}}),
+    };
+
+    for (const auto& badExtra : invalidExtras)
+    {
+        SCOPED_TRACE(badExtra.dump());
+        nlohmann::json::object_t input = getSampleConfig();
+        input["Extra"] = badExtra;
+        EXPECT_FALSE(EMConfig::fromJson(input).has_value());
+    }
 }
