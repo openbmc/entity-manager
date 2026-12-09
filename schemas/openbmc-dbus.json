@@ -2,6 +2,17 @@
     "$schema": "http://json-schema.org/draft-07/schema#",
     "title": "Schemas for JSON representations of OpenBMC DBus interfaces",
     "$defs": {
+        "ExtraInterfaces": {
+            "description": "OpenBMC D-Bus interfaces that may be exported on a named Extra child object. Only interfaces a configuration actually uses are listed, each referencing a definition already in this file, so adding one is a single '$ref' line. Machine-level inventory items (System, Bmc, Board) are singletons belonging to the configuration object itself, so they cannot be published on a child of it.",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "type": "object",
+            "properties": {
+                "xyz.openbmc_project.Inventory.Item.NetworkInterface": {
+                    "$ref": "#/$defs/xyz/openbmc_project/Inventory/Item/NetworkInterface"
+                }
+            }
+        },
         "xyz": {
             "openbmc_project": {
                 "Inventory": {
