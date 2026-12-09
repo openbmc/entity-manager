@@ -41,6 +41,30 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "e4031658_abd5ac2d",
+        "filename": "src/entity_manager/probe_lexer.cpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 170,
+      "author": {
+        "id": 1002522
+      },
+      "writtenOn": "2026-12-09T01:26:02Z",
+      "side": 1,
+      "message": "Agreed, one branch per token reads better. Done.\nThanks 😊",
+      "parentUuid": "80c86c2d_1d83128f",
+      "range": {
+        "startLine": 162,
+        "startChar": 0,
+        "endLine": 170,
+        "endChar": 1
+      },
+      "revId": "b2ee5f1725614c09dd0dda12978378782ab15804",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "d87ae90a_b1b1186d",
@@ -54,6 +78,30 @@
       "writtenOn": "2026-12-08T15:06:12Z",
       "side": 1,
       "message": "nit: Could we add `NOT (FOUND(\u0027Board\u0027))` to illustrate the unsafe case?\n\nThese examples contain no FOUND, so they demonstrate the restriction without \nexplaining its motivation.\n\nIMO it could be made clearer (e.g. comment) that `NOT (TRUE)` is perfectly valid, but rejected by the parser due to implementation limitations (currently we do not inspect for \u0027FOUND\u0027 to be able to tell apart a valid expression from a potentially problematic one).\n\nSo that when we eventually remove these limitations and improve the implementation to be able to accept things like `NOT (TRUE)` it will be clear that this testcase was capturing a current limitation of the implementation rather than a design choice.",
+      "range": {
+        "startLine": 248,
+        "startChar": 1,
+        "endLine": 250,
+        "endChar": 68
+      },
+      "revId": "b2ee5f1725614c09dd0dda12978378782ab15804",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8dab4218_d35e23be",
+        "filename": "test/entity_manager/test_probe_parser.cpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 250,
+      "author": {
+        "id": 1002522
+      },
+      "writtenOn": "2026-12-09T01:26:02Z",
+      "side": 1,
+      "message": "Done, added NOT (FOUND(\u0027Board\u0027)) as the case the restriction is for. probe_grammar.md now gives the reason, and the test notes that NOT (TRUE) is rejected only because of a limit of the implementation.",
+      "parentUuid": "d87ae90a_b1b1186d",
       "range": {
         "startLine": 248,
         "startChar": 1,
