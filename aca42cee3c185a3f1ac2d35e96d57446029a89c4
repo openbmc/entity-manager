@@ -51,6 +51,24 @@
       "message": "`Decorator.Compatible` here is `com.meta.Hardware.Yosemite5.Boards.MB`, which is the T2 MB value. If the T1 MB differs from the T2 MB, this needs its own `Boards.MB` value registered in PDI. T1 then also needs its own E1.S configuration that probes on this value.",
       "revId": "aca42cee3c185a3f1ac2d35e96d57446029a89c4",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c67a9409_f4d1a488",
+        "filename": "configurations/meta/yv5/yosemite5_marmotdome_mb_vr_adi_pvdd18vr_sni_socamm-tic_adc_tic_i2chub_rtt.json",
+        "patchSetId": 10
+      },
+      "lineNbr": 1434,
+      "author": {
+        "id": 1002753
+      },
+      "writtenOn": "2026-12-09T02:35:50Z",
+      "side": 1,
+      "message": "Done. Marmot Dome uses its own com.meta.Hardware.Yosemite5.MarmotDome.Boards.MB. The E1.S design is the same as the T2 MB, so instead of a separate E1.S configuration, 95057 adds this value with OR to the MB_E1S1 probe in yosemite5_mb_ssd.json, and this configuration shares it.",
+      "parentUuid": "c09a02cd_bef5cf37",
+      "revId": "aca42cee3c185a3f1ac2d35e96d57446029a89c4",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
