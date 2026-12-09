@@ -42,13 +42,17 @@ LegacyInvInfo queryLegacyInvInfo(const EMConfig& record)
     const std::string key = sdbusplus::common::xyz::openbmc_project::inventory::
         decorator::Asset::interface;
 
-    if (record.extraInterfaces.contains(key))
+    for (const auto& extra : record.extraObjects)
     {
-        const nlohmann::json::object_t& findAsset =
-            record.extraInterfaces.at(key);
+        if (!extra.isChildObject() && extra.interfaces.contains(key))
+        {
+            const nlohmann::json::object_t& findAsset =
+                extra.interfaces.at(key);
 
-        setStringIfFound(ret.model, "Model", findAsset);
-        setStringIfFound(ret.sn, "SerialNumber", findAsset, true);
+            setStringIfFound(ret.model, "Model", findAsset);
+            setStringIfFound(ret.sn, "SerialNumber", findAsset, true);
+            break;
+        }
     }
 
     return ret;
