@@ -105,6 +105,42 @@ TEST(DoProbe, EvaluateDbusProbe)
                           objects));
 }
 
+TEST(DoProbe, InvalidRegexRetainsBooleanAndDeviceBehavior)
+{
+    const DBusObject interfaces = {
+        {"xyz.openbmc_project.FruDevice", {{"Product", std::string("Board")}}}};
+    const MapperGetSubTreeResponse objects = {{"/test/device", interfaces}};
+    const Token invalid =
+        dbusProbe("xyz.openbmc_project.FruDevice", {{"Product", "["}});
+    const Token valid =
+        dbusProbe("xyz.openbmc_project.FruDevice", {{"Product", "Board"}});
+
+    scan::FoundDevices devices;
+    EXPECT_FALSE(runProbe({invalid}, objects));
+    EXPECT_TRUE(runProbe({invalid, opOr, valid}, objects, {}, &devices));
+    ASSERT_EQ(devices.size(), 1U);
+    EXPECT_EQ(devices.front().path, "/test/device");
+    EXPECT_TRUE(runProbe({opNot, invalid}, objects));
+}
+
+TEST(DoProbe, OrdinaryMismatchRemainsUnmatched)
+{
+    const DBusObject interfaces = {
+        {"xyz.openbmc_project.FruDevice",
+         {{"Name", std::string("Board")}, {"Product", std::string("Board")}}}};
+    const MapperGetSubTreeResponse objects = {{"/test/device", interfaces}};
+    const Token mismatch =
+        dbusProbe("xyz.openbmc_project.MissingDevice", {{"Product", "Other"}});
+    const Token wrongValue =
+        dbusProbe("xyz.openbmc_project.FruDevice", {{"Product", "Other"}});
+    const Token skippedRegex = dbusProbe("xyz.openbmc_project.FruDevice",
+                                         {{"Name", "Other"}, {"Product", "["}});
+
+    EXPECT_FALSE(runProbe({mismatch}, objects));
+    EXPECT_FALSE(runProbe({wrongValue}, objects));
+    EXPECT_FALSE(runProbe({skippedRegex}, objects));
+}
+
 TEST(DoProbe, NegatedDbusProbeDoesNotReportDevices)
 {
     const DBusInterface properties1 = {
