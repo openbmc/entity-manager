@@ -102,6 +102,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "c7b9dade_e291d4f4",
+        "filename": "schemas/platform/mctp.json",
+        "patchSetId": 12
+      },
+      "lineNbr": 33,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-10T14:24:49Z",
+      "side": 1,
+      "message": "\u003e and the record\u0027s object carries it on Configuration.Probe instead, the same way a board does.\n\nMy understanding of why we did `Configuration.Probe` is that it was partially because `Probe` was wrongly published on some other interface and we were not sure if `Probe` is consumed by anyone. Also for debug reasons.\n\nWould it make sense to be inconsistent here and not publish `Configuration.Probe` interface for each exposes record ?\n\nreasons to publish `Configuration.Probe` for exposes records \n- consistency\n- debug? (but can we achieve it with a debug log?)\n- consumer? (they do not have a probe parser)\n\nreasons to not publish\n- minor performance loss\n- consistency with other D-Bus objects created by exposes records without their own `Probe`\n\nnot entirely sure here but have a slight preference not to publish it given that\nadding one interface later on is less of an issue than removing one that users could already rely on.\n\nLooking forward to your and Matt\u0027s take on this.",
+      "parentUuid": "901795d9_4ab9c221",
+      "range": {
+        "startLine": 33,
+        "startChar": 0,
+        "endLine": 33,
+        "endChar": 2
+      },
+      "revId": "d2d61ba81c42ac2e3fe04d3b6f96c9ff78bd9023",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "0dde40d8_aa6d81f5",
         "filename": "src/entity_manager/em_config.hpp",
         "patchSetId": 12

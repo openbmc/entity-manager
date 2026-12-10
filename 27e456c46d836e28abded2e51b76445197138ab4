@@ -1,0 +1,136 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9b012e0b_5906ef3d",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 16
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-10T14:24:49Z",
+      "side": 1,
+      "message": "```suggestion\nentity-manager: probe exposes records\n```\n\nwould this title better capture the generalized feature?\n\ni would image this to be very useful for board variants as well,\nto be able to capture them in a single config and not have to make a new config for each variant (there can be a large number of possible variants)",
+      "range": {
+        "startLine": 7,
+        "startChar": 0,
+        "endLine": 7,
+        "endChar": 2
+      },
+      "revId": "27e456c46d836e28abded2e51b76445197138ab4",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2f255996_0aa4c389",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 16
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-10T14:24:49Z",
+      "side": 1,
+      "message": "thanks for your ongoing works here and reviews on other changes 👍",
+      "revId": "27e456c46d836e28abded2e51b76445197138ab4",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7548d123_544fb85a",
+        "filename": "configurations/platform/nvidia/mgx_connectx8_supernic_switch_server.json",
+        "patchSetId": 16
+      },
+      "lineNbr": 238,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-10T14:24:49Z",
+      "side": 1,
+      "message": "would this `Probe` statement need adjusted as well?\n\nCurrently it looks like it would require all cards to be present before the config can probe.\n\nMy impression was that the nested probes should only be run after the toplevel probe has already passed.\n\n(btw. there is a grouping feature now so parentheses can be used in probe expressions)",
+      "range": {
+        "startLine": 218,
+        "startChar": 2,
+        "endLine": 238,
+        "endChar": 6
+      },
+      "revId": "27e456c46d836e28abded2e51b76445197138ab4",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "32a1a065_0662289d",
+        "filename": "src/entity_manager/em_config.hpp",
+        "patchSetId": 16
+      },
+      "lineNbr": 58,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-10T14:24:49Z",
+      "side": 1,
+      "message": "Can we instead store a single object for each exposes record and put the json object and its probe as members?\n\nHaving those in two separate arrays seems error-prone as each function would have to uphold the invariant that both vectors are exactly the same size.\n\nThis complicates deletion and pruning semantics and requires other code to index into separate vectors.\n\nIf we put both into a single object there is no invariant to uphold and an exposes record can always be alongside it\u0027s probe.",
+      "range": {
+        "startLine": 50,
+        "startChar": 1,
+        "endLine": 58,
+        "endChar": 42
+      },
+      "revId": "27e456c46d836e28abded2e51b76445197138ab4",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d97989d2_b7730d8d",
+        "filename": "src/entity_manager/entity_manager.cpp",
+        "patchSetId": 16
+      },
+      "lineNbr": 233,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-10T14:24:49Z",
+      "side": 1,
+      "message": "i am wondering if we need special cases at all. An exposes record without a `Probe` could have a `Probe: TRUE`. No need for parsing or overhead, just a single AST node. That would allow us to treat all exposes records equally and store a single-node AST on them by default.\n\nWhat do you think about this idea?",
+      "range": {
+        "startLine": 233,
+        "startChar": 0,
+        "endLine": 233,
+        "endChar": 2
+      },
+      "revId": "27e456c46d836e28abded2e51b76445197138ab4",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "15fbb3eb_f5c87227",
+        "filename": "src/entity_manager/entity_manager.hpp",
+        "patchSetId": 16
+      },
+      "lineNbr": 108,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-10T14:24:49Z",
+      "side": 1,
+      "message": "All these functions have `Platform` in them, which marks this as a limited feature for a use-case only a single company has.\n\nWould it be possible to change the naming of them to reflect the generalized feature that would work for any config type ?\n\ne.g. `refreshExposesRecords`",
+      "range": {
+        "startLine": 108,
+        "startChar": 9,
+        "endLine": 108,
+        "endChar": 31
+      },
+      "revId": "27e456c46d836e28abded2e51b76445197138ab4",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
