@@ -18,6 +18,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "1e615984_6b22a548",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 14,
+      "author": {
+        "id": 1000000
+      },
+      "writtenOn": "2026-12-10T17:07:11Z",
+      "side": 1,
+      "message": "\u003e please include a migration timeline\n\nDone.\n\n\u003e how you plan to communicate this to downstream so they don\u0027t have get their things broken once the fallback goes away.\n\nI don\u0027t really care much about \"downstream\", and the project has no policy that we need to or should, but if required I\u0027ll post to the mailing list that this change is happening.",
+      "parentUuid": "919e23f2_66791f9e",
+      "revId": "583e46476fb7a904021bfdb324ac0dfca3005c5c",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "c32618bf_d6336758",
@@ -31,6 +49,30 @@
       "writtenOn": "2026-12-10T16:41:03Z",
       "side": 1,
       "message": "can we use `std::filesystem::path` here?",
+      "range": {
+        "startLine": 792,
+        "startChar": 0,
+        "endLine": 792,
+        "endChar": 2
+      },
+      "revId": "583e46476fb7a904021bfdb324ac0dfca3005c5c",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1bbb3997_8a02fa48",
+        "filename": "src/fru_device/fru_device.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 792,
+      "author": {
+        "id": 1000000
+      },
+      "writtenOn": "2026-12-10T17:07:11Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "c32618bf_d6336758",
       "range": {
         "startLine": 792,
         "startChar": 0,
