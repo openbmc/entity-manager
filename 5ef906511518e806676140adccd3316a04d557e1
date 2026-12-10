@@ -1,0 +1,96 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "05ab4b40_6b164ae2",
+        "filename": "configurations/meta/ventura2/ventura2_rmcv2_mb_2nd.json",
+        "patchSetId": 8
+      },
+      "lineNbr": 789,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-10T15:53:37Z",
+      "side": 1,
+      "message": "to make it more self-similar in the future it would be an opportunity to move the existing extra interfaces (like `AssetTag` and so on) underneath an `Interfaces` key.\n\nEnabling everything to be represented similarly for toplevel and nested things.\n\nThis is only an idea for the future and unrealistic to implement for this change as almost all upstream configs would need to be modified.",
+      "range": {
+        "startLine": 775,
+        "startChar": 8,
+        "endLine": 789,
+        "endChar": 66
+      },
+      "revId": "5ef906511518e806676140adccd3316a04d557e1",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "af141e63_69261cd5",
+        "filename": "src/entity_manager/em_config.hpp",
+        "patchSetId": 8
+      },
+      "lineNbr": 56,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-10T15:53:37Z",
+      "side": 1,
+      "message": "would it be less code to combine the two cases here and simply have `std::optional\u003cstd::string\u003e name`  in `ExtraObject` to separate the normal extra interface?\n\nThat would mean the parsing and serialization logic take on more of the complexity and the code path responsible for publishing interfaces is simpler.",
+      "range": {
+        "startLine": 48,
+        "startChar": 1,
+        "endLine": 56,
+        "endChar": 73
+      },
+      "revId": "5ef906511518e806676140adccd3316a04d557e1",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9df8c34a_90a0f06e",
+        "filename": "src/entity_manager/entity_manager.cpp",
+        "patchSetId": 8
+      },
+      "lineNbr": 390,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-10T15:53:37Z",
+      "side": 1,
+      "message": "Since the interface names for the extra interfaces are known from the start, would it be better to check the interface name during configuration parsing instead of during publishing ?\n\nThat way, any errors would cropp up sooner and developers can find issues more quickly 😊",
+      "range": {
+        "startLine": 383,
+        "startChar": 8,
+        "endLine": 390,
+        "endChar": 9
+      },
+      "revId": "5ef906511518e806676140adccd3316a04d557e1",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e11e9b51_fa016f4c",
+        "filename": "src/entity_manager/entity_manager.cpp",
+        "patchSetId": 8
+      },
+      "lineNbr": 410,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-10T15:53:37Z",
+      "side": 1,
+      "message": "would it make sense to be consistent with the other publishing paths when handling property values?\n\nThe usefulness of an empty string depends on the interface and it\u0027s semantics.\n\nAn empty string can be intentional, i am not aware that empty strings are forbidden  in D-Bus or even in PDI.\n\nif i\u0027m reading this correctly it means that for the same interface, an empty string would mean it\u0027s rejected here while it is allowed if the interface is on the parent object path.\n\n\ni would recommend to drop this extra logic for now. If you want to make publishing of an interface conditional there is some patch in the works from Ender who is implementing nested `Probe` support.\n\ninterface-specific validation handler logic would also be possible but i would not combine that idea with this patch.",
+      "range": {
+        "startLine": 391,
+        "startChar": 8,
+        "endLine": 410,
+        "endChar": 9
+      },
+      "revId": "5ef906511518e806676140adccd3316a04d557e1",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
