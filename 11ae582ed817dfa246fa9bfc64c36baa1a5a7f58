@@ -16,6 +16,24 @@
       "message": "On the CI systems there will be other jobs running.  Is it still OK to parallelize this much?",
       "revId": "11ae582ed817dfa246fa9bfc64c36baa1a5a7f58",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ec774792_975a841e",
+        "filename": "src/entity_manager/validate_configs.cpp",
+        "patchSetId": 7
+      },
+      "lineNbr": 139,
+      "author": {
+        "id": 1002790
+      },
+      "writtenOn": "2026-12-10T02:37:15Z",
+      "side": 1,
+      "message": "Since the numbers show little gain beyond 16 threads, could the default be capped, or the meson test pass a fixed --threads, so it does not take every core on a shared CI machine?",
+      "parentUuid": "e1a9f5cf_cf5a0517",
+      "revId": "11ae582ed817dfa246fa9bfc64c36baa1a5a7f58",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
