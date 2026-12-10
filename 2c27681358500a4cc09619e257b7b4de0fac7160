@@ -50,6 +50,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "1f3744fe_9cead34d",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 22,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-10T13:08:31Z",
+      "side": 1,
+      "message": "How is this done? I don\u0027t see a single error log in the commit message?",
+      "parentUuid": "b327d117_ad257e22",
+      "range": {
+        "startLine": 21,
+        "startChar": 0,
+        "endLine": 22,
+        "endChar": 31
+      },
+      "revId": "2c27681358500a4cc09619e257b7b4de0fac7160",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "997a0fdd_8c6b2776",
         "filename": "docs/probe_grammar.md",
         "patchSetId": 1
@@ -120,6 +144,30 @@
       "side": 1,
       "message": "An invalid regex currently makes its operand a non-match. Rejecting it during parsing would change NOT and OR behavior, so this change preserves the existing semantics.",
       "parentUuid": "dad640c9_3ee5d40f",
+      "range": {
+        "startLine": 51,
+        "startChar": 0,
+        "endLine": 51,
+        "endChar": 2
+      },
+      "revId": "2c27681358500a4cc09619e257b7b4de0fac7160",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ad8c9d2e_545eea60",
+        "filename": "src/entity_manager/perform_probe.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 51,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-10T13:08:31Z",
+      "side": 1,
+      "message": "Please let\u0027s not accept any invalid regex and convert it to non-match.\n\nA broken regex does not say \u0027this device is not present\u0027. It\u0027s a broken regex and should be treated as such (invalid configuration) and ideally get checked and caught in CI once the C++ config validator goes in.\n\nDon\u0027t we have to compile all these regexes anyways to even evaluate the probe ? What if we did it upfront ?\n\n\u003e Should the regex be constructed during parsing instead? That would help to see the syntax error earlier rather than later when the probe is run. If there are performance problems with suggested approach we would have to re-evaluate.\n\nWhat is your take on this? Can you evaluate this tradeoff?\n\n\u003e Rejecting it during parsing would change NOT and OR behavior, so this change preserves the existing semantics.\n\nThe existing semantics are not some immovable object. Please justify why catching this error later in the flow and converting invalid configuration into non-match is preferable.",
+      "parentUuid": "a42344b1_18957d58",
       "range": {
         "startLine": 51,
         "startChar": 0,
