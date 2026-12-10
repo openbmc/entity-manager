@@ -141,6 +141,30 @@
       },
       "revId": "2e53f37e0e3d8784e77cf2986ac254678e496692",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "70b57898_979df02b",
+        "filename": "schemas/legacy.json",
+        "patchSetId": 5
+      },
+      "lineNbr": 167,
+      "author": {
+        "id": 1002775
+      },
+      "writtenOn": "2026-12-10T19:25:41Z",
+      "side": 1,
+      "message": "I see the point, but XeonCPU already works this way today: Bus is optional in the schema (required was Name, Type, CpuID, Address), yet intelcpusensor needs it and logs \"Can\u0027t find \u0027Bus\u0027 setting\" without it, as for the existing STP configs. XeonCPU is read by more than one service, so \"optional\" here means optional for the record, not for every consumer: intelcpusensor needs Bus/Address for PECI, and smbios-mdr needs CpuID and, optionally, the PIROM location.\n\nThis change only puts Address in the same category as Bus, so that a CPU described only by its PIROM is valid. For instance JNCRP doesn\u0027t run intelcpusensor so this configuration doesn\u0027t hit that log.\n\nIf it helps, I can add descriptions to these properties saying which service needs them (Bus/Address for intelcpusensor, the PIROM properties for smbios-mdr). That would make the split explicit in the schema.",
+      "parentUuid": "8643462d_fc4713be",
+      "range": {
+        "startLine": 167,
+        "startChar": 0,
+        "endLine": 167,
+        "endChar": 2
+      },
+      "revId": "2e53f37e0e3d8784e77cf2986ac254678e496692",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
