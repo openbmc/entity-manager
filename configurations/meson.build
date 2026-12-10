@@ -238,6 +238,7 @@ configs = [
     'meta/santabarbara/santabarbara_pcie_switch_board_aeb.json',
     'meta/santabarbara/santabarbara_pcie_switch_board_aeb_vr_rtt.json',
     'meta/santabarbara/santabarbara_pcie_switch_board_brcm.json',
+    'meta/santabarbara/santabarbara_pcie_switch_board_brcm_gen2.json',
     'meta/santabarbara/santabarbara_pcie_switch_board_brcm_vr_sni.json',
     'meta/santabarbara/santabarbara_pdb1.json',
     'meta/santabarbara/santabarbara_pdb1_vr_adv_efu_tos.json',
