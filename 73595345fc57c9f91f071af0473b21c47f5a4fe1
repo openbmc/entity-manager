@@ -1,0 +1,72 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9834b5cc_050c3c3f",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 37,
+      "author": {
+        "id": 1002970
+      },
+      "writtenOn": "2026-12-10T07:01:47Z",
+      "side": 1,
+      "message": "The message has no Tested section. Could you add how this was verified, for example dropping 12/0x55 out of a rescan or using WriteFru/UpdateFruField, and the object paths before and after? The four-cartridge Clemente case from the description would be ideal.",
+      "revId": "73595345fc57c9f91f071af0473b21c47f5a4fe1",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2bd41ace_2410a42a",
+        "filename": "src/fru_device/fru_device.cpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 904,
+      "author": {
+        "id": 1002970
+      },
+      "writtenOn": "2026-12-10T07:01:47Z",
+      "side": 1,
+      "message": "Every assignment for any other (bus, address, product) key is reserved for the life of the daemon, including entries for the same bus/address under a different product name. For example, after WriteFru renames a product from \"A\" to \"B\", the path for \"A\" stays reserved, so a later genuine \"A\" on another bus gets \"A_0\" instead of \"A\", where it got \"A\" before this change. The map is also only in memory, so paths reset when fru-device restarts. Is that the intended trade-off? If so, please say so in the commit message.",
+      "revId": "73595345fc57c9f91f071af0473b21c47f5a4fe1",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bb7c123a_d5d011f1",
+        "filename": "src/fru_device/fru_utils.cpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 1473,
+      "author": {
+        "id": 1002970
+      },
+      "writtenOn": "2026-12-10T07:01:47Z",
+      "side": 1,
+      "message": "This also replaces the old regex matching (which built a regex from the product name, so names with regex characters could mis-match) with string parsing. That is a separate fix from the stable-path change. Could it be a preceding commit, or at least be mentioned in the commit message?",
+      "revId": "73595345fc57c9f91f071af0473b21c47f5a4fe1",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4b2bec5c_fc02b167",
+        "filename": "src/fru_device/fru_utils.cpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 1508,
+      "author": {
+        "id": 1002970
+      },
+      "writtenOn": "2026-12-10T07:01:47Z",
+      "side": 1,
+      "message": "resolveFruObjectPath() (and the static getFruPathIndex() behind it) is a pure function, but this change adds no tests, and the old findIndexForFRU() had none either.",
+      "revId": "73595345fc57c9f91f071af0473b21c47f5a4fe1",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
