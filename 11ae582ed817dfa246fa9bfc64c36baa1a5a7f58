@@ -34,6 +34,24 @@
       "parentUuid": "e1a9f5cf_cf5a0517",
       "revId": "11ae582ed817dfa246fa9bfc64c36baa1a5a7f58",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0c8c929f_834e86ab",
+        "filename": "src/entity_manager/validate_configs.cpp",
+        "patchSetId": 7
+      },
+      "lineNbr": 139,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-10T10:49:24Z",
+      "side": 1,
+      "message": "Agree, additional threads beyond 16 do not improve the performance that much anymore.\n\nAdded an extra function `size_t defaultThreadCount()` which caps it at 16, with a comment documenting how we got there.",
+      "parentUuid": "ec774792_975a841e",
+      "revId": "11ae582ed817dfa246fa9bfc64c36baa1a5a7f58",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
