@@ -35,6 +35,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "d77c0264_7b33aa2f",
+        "filename": "schemas/network_interface.json",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1002520
+      },
+      "writtenOn": "2026-12-10T01:55:48Z",
+      "side": 1,
+      "message": "@alexander.hansen@9elements.com Thanks for taking the time to review this patch. Patchset#8 no longer adds the dedicated network_interface.json and reuses the existing definitions instead. openbmc-dbus.json gains an ExtraInterfaces whitelist whose entries are plain $refs to the existing interface definitions (e.g. the NetworkInterface definition still requires MACAddress), so no new schema per interface is needed. That matches the \"named extra interfaces\" idea and your sketch: each Extra entry has Name + Interfaces and gets its own object path.\n\n\nOn the open questions: I kept it under a separate Extra key rather than Exposes because Exposes records carry Type/probe semantics and get a Configuration.Object, while these children are read-only inventory without that. Port/association handling is intentionally out of scope for now (single-board use case). Happy to discuss separately if you want to design that part.\n\n\n\nCould you take a look when you have some time?\ncc @patrick@stwcx.xyz @paligill@gmail.com @amithash@meta.com",
+      "parentUuid": "835ab3e0_8b214893",
+      "revId": "adc74f16af4101090bc8a1716747a2a2738ab71a",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "480bac98_b5e5e69a",
@@ -52,6 +70,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "339fdbe3_3f18145b",
+        "filename": "src/entity_manager/entity_manager.cpp",
+        "patchSetId": 4
+      },
+      "lineNbr": 374,
+      "author": {
+        "id": 1002520
+      },
+      "writtenOn": "2026-12-10T01:55:48Z",
+      "side": 1,
+      "message": "Agreed. I removed the per-interface special cases.",
+      "parentUuid": "480bac98_b5e5e69a",
+      "revId": "adc74f16af4101090bc8a1716747a2a2738ab71a",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "4781aadd_ac311361",
@@ -65,6 +101,30 @@
       "writtenOn": "2026-12-03T16:41:27Z",
       "side": 1,
       "message": "The schema already tells us the properties (and via `x-dbus-type`, the type can also be configured).\n\nWould it be simpler if we used a generic mechanism rather than a special case code?",
+      "range": {
+        "startLine": 374,
+        "startChar": 4,
+        "endLine": 397,
+        "endChar": 5
+      },
+      "revId": "adc74f16af4101090bc8a1716747a2a2738ab71a",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b04bd027_4e2de350",
+        "filename": "src/entity_manager/entity_manager.cpp",
+        "patchSetId": 4
+      },
+      "lineNbr": 397,
+      "author": {
+        "id": 1002520
+      },
+      "writtenOn": "2026-12-10T01:55:48Z",
+      "side": 1,
+      "message": "Thanks for pointing that out. Patchset#8 applies the x-dbus-type from openbmc-dbus.json, so property handling is schema-driven with no special-case code.",
+      "parentUuid": "4781aadd_ac311361",
       "range": {
         "startLine": 374,
         "startChar": 4,
