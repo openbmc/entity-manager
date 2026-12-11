@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2a756230_aa598b09",
+        "filename": "configurations/meta/yv5/yosemite5_t2_chassis.json",
+        "patchSetId": 2
+      },
+      "lineNbr": 483,
+      "author": {
+        "id": 1002253
+      },
+      "writtenOn": "2026-12-11T18:27:15Z",
+      "side": 1,
+      "message": "I think these conditions should be combined using AND rather than OR.\n\nInstead of defining multiple Probe conditions, I think it would be better to include PRODUCT_INFO_AM2 in a single Probe condition, as shown below:\n```\n\"xyz.openbmc_project.FruDevice({\u0027PRODUCT_PRODUCT_NAME\u0027: \u0027Yosemite V5 .*\u0027, \u0027PRODUCT_INFO_AM2\u0027: \u0027Yosemite V5 T2\u0027, \u0027BOARD_PRODUCT_NAME\u0027: \u0027SCM board(?!.*2700).*\u0027, \u0027BOARD_MANUFACTURER\u0027: \u0027(Quanta|Wiwynn)\u0027})\"\n```",
+      "range": {
+        "startLine": 479,
+        "startChar": 0,
+        "endLine": 483,
+        "endChar": 6
+      },
+      "revId": "c05f9216422f50b0797c6b85c9e5503311e9c7f2",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
