@@ -26,6 +26,30 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "8dc278a1_3d3413dd",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 16
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1002790
+      },
+      "writtenOn": "2026-12-11T10:35:07Z",
+      "side": 1,
+      "message": "Thanks for the suggestion. The motivation here is that one missing board, or one whose FRU cannot be read, should not take a whole platform down. Probes on every Exposes record go a bit beyond that, and to be honest I do not see duplication across board configurations as much of a problem. I would prefer to leave that for a later discussion and hear more opinions on it.",
+      "parentUuid": "9b012e0b_5906ef3d",
+      "range": {
+        "startLine": 7,
+        "startChar": 0,
+        "endLine": 7,
+        "endChar": 2
+      },
+      "revId": "27e456c46d836e28abded2e51b76445197138ab4",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "2f255996_0aa4c389",
         "filename": "/PATCHSET_LEVEL",
         "patchSetId": 16
@@ -64,6 +88,30 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "2e2731b0_5d3ae951",
+        "filename": "configurations/platform/nvidia/mgx_connectx8_supernic_switch_server.json",
+        "patchSetId": 16
+      },
+      "lineNbr": 238,
+      "author": {
+        "id": 1002790
+      },
+      "writtenOn": "2026-12-11T10:35:07Z",
+      "side": 1,
+      "message": "The nested `Probes` are only evaluated for configurations whose top-level `Probe` has passed, as you describe. This change keeps the MGX `Probe` as it is, and https://gerrit.openbmc.org/c/openbmc/entity-manager/+/97760 cuts it down to the HPM and the switch, so the GPU cards are only required by their own records.",
+      "parentUuid": "7548d123_544fb85a",
+      "range": {
+        "startLine": 218,
+        "startChar": 2,
+        "endLine": 238,
+        "endChar": 6
+      },
+      "revId": "27e456c46d836e28abded2e51b76445197138ab4",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "32a1a065_0662289d",
@@ -77,6 +125,30 @@
       "writtenOn": "2026-12-10T14:24:49Z",
       "side": 1,
       "message": "Can we instead store a single object for each exposes record and put the json object and its probe as members?\n\nHaving those in two separate arrays seems error-prone as each function would have to uphold the invariant that both vectors are exactly the same size.\n\nThis complicates deletion and pruning semantics and requires other code to index into separate vectors.\n\nIf we put both into a single object there is no invariant to uphold and an exposes record can always be alongside it\u0027s probe.",
+      "range": {
+        "startLine": 50,
+        "startChar": 1,
+        "endLine": 58,
+        "endChar": 42
+      },
+      "revId": "27e456c46d836e28abded2e51b76445197138ab4",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "465146c5_edb8b87f",
+        "filename": "src/entity_manager/em_config.hpp",
+        "patchSetId": 16
+      },
+      "lineNbr": 58,
+      "author": {
+        "id": 1002790
+      },
+      "writtenOn": "2026-12-11T10:35:07Z",
+      "side": 1,
+      "message": "Good point, done. Each Exposes record now holds its JSON and, for a platform, its `Probe` in one object, so there are no parallel vectors to keep in step.",
+      "parentUuid": "32a1a065_0662289d",
       "range": {
         "startLine": 50,
         "startChar": 1,
@@ -110,6 +182,30 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "a4e74a84_d3767754",
+        "filename": "src/entity_manager/entity_manager.cpp",
+        "patchSetId": 16
+      },
+      "lineNbr": 233,
+      "author": {
+        "id": 1002790
+      },
+      "writtenOn": "2026-12-11T10:35:07Z",
+      "side": 1,
+      "message": "Thanks, I took that idea for `platform` records: a record without a `Probe` of its own now gets a `TRUE` one, so every platform record takes the same path and existing `platform` configurations keep working. \n`Board` records still take the existing path, since giving them `Probes` is the generalization I would like to leave out of this change, as mentioned on the commit message.",
+      "parentUuid": "d97989d2_b7730d8d",
+      "range": {
+        "startLine": 233,
+        "startChar": 0,
+        "endLine": 233,
+        "endChar": 2
+      },
+      "revId": "27e456c46d836e28abded2e51b76445197138ab4",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "15fbb3eb_f5c87227",
@@ -123,6 +219,30 @@
       "writtenOn": "2026-12-10T14:24:49Z",
       "side": 1,
       "message": "All these functions have `Platform` in them, which marks this as a limited feature for a use-case only a single company has.\n\nWould it be possible to change the naming of them to reflect the generalized feature that would work for any config type ?\n\ne.g. `refreshExposesRecords`",
+      "range": {
+        "startLine": 108,
+        "startChar": 9,
+        "endLine": 108,
+        "endChar": 31
+      },
+      "revId": "27e456c46d836e28abded2e51b76445197138ab4",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d9a2fb58_847e020d",
+        "filename": "src/entity_manager/entity_manager.hpp",
+        "patchSetId": 16
+      },
+      "lineNbr": 108,
+      "author": {
+        "id": 1002790
+      },
+      "writtenOn": "2026-12-11T10:35:07Z",
+      "side": 1,
+      "message": "Since this change stays with platform records, I kept `Platform` in the names, and they can be renamed if the feature is generalized later.",
+      "parentUuid": "15fbb3eb_f5c87227",
       "range": {
         "startLine": 108,
         "startChar": 9,
