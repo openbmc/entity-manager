@@ -1,0 +1,61 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c16038e6_5a7efa41",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-11T16:39:27Z",
+      "side": 1,
+      "message": "Thanks for working on this",
+      "revId": "fa93424ffa14790ab8b6bb4380c3c8a997448b6c",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b6a959da_55a6ad03",
+        "filename": "src/fru_device/fru_utils.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-11T16:39:27Z",
+      "side": 1,
+      "message": "The change in this file looks good to me.",
+      "revId": "fa93424ffa14790ab8b6bb4380c3c8a997448b6c",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "557a9a2d_c7a8f73c",
+        "filename": "test/fru_device/test_fru-utils.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 909,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-11T16:39:27Z",
+      "side": 1,
+      "message": "do we have build matrix for this?\n\nIdeally we should test with resize enabled and resize disabled.\n\nOtherwise the outcome of the test depends on the build configuration, which is wrong because the tests should pass for every valid configuration.\n\n\nMaybe it would make sense to split off the tests into a separate patch since the changes in production code are quite minimal.",
+      "range": {
+        "startLine": 909,
+        "startChar": 0,
+        "endLine": 909,
+        "endChar": 2
+      },
+      "revId": "fa93424ffa14790ab8b6bb4380c3c8a997448b6c",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
