@@ -2,6 +2,7 @@
 
 #include "../dbus_util.hpp"
 #include "config_pointer.hpp"
+#include "config_validation.hpp"
 #include "perform_probe.hpp"
 #include "schema_dbus_types.hpp"
 #include "utils.hpp"
@@ -12,7 +13,6 @@
 
 #include <algorithm>
 #include <flat_map>
-#include <fstream>
 #include <functional>
 #include <map>
 #include <optional>
@@ -359,32 +359,25 @@ void EMDBusInterface::populateInterfaceFromJson(
 
 // @brief: throws on error
 static void addObjectRuntimeValidateJson(
-    const nlohmann::json& newData, const std::string* type,
-    const std::filesystem::path& schemaDirectory)
+    const nlohmann::json& newData, const std::filesystem::path& schemaDirectory,
+    const std::string& name, const std::string& type)
 {
-    if constexpr (!ENABLE_RUNTIME_VALIDATE_JSON)
+    bool valid = false;
+    try
     {
-        return;
+        const config_validation::Validator validator(
+            schemaDirectory, "exposes_record.json#/$defs/EMExposesElement");
+        valid = validator.validate(newData);
+    }
+    catch (const std::exception& e)
+    {
+        lg2::error("Cannot validate {NAME} of type {TYPE} for AddObject: {ERR}",
+                   "NAME", name, "TYPE", type, "ERR", e);
+        throw Failed("METHOD", "AddObject", "DETAILS",
+                     "Schema cannot be used to validate");
     }
 
-    const std::filesystem::path schemaPath =
-        std::filesystem::path(schemaDirectory) / "exposes_record.json";
-
-    std::ifstream schemaFile{schemaPath};
-
-    if (!schemaFile.good())
-    {
-        throw std::invalid_argument("No schema available, cannot validate.");
-    }
-    nlohmann::json schema =
-        nlohmann::json::parse(schemaFile, nullptr, false, true);
-    if (schema.is_discarded())
-    {
-        lg2::error("Schema not legal: {TYPE}.json", "TYPE", *type);
-        throw Failed("METHOD", "AddObject", "DETAILS", "Schema is not legal");
-    }
-
-    if (!validateJson(schema, newData))
+    if (!valid)
     {
         throw std::invalid_argument("Data does not match schema");
     }
@@ -442,7 +435,7 @@ static size_t insertIntoExposes(
         lastIndex++;
     }
 
-    addObjectRuntimeValidateJson(newData, &type, schemaDirectory);
+    addObjectRuntimeValidateJson(newData, schemaDirectory, name, type);
 
     if (foundDeleted)
     {
@@ -491,6 +484,11 @@ void EMDBusInterface::addObjectJson(
     {
         lastIndex = insertIntoExposes(base.exposesRecords, *name, *type,
                                       newData, schemaDirectory);
+    }
+    catch (const Failed&)
+    {
+        // Avoid logging the same schema failure twice.
+        throw;
     }
     catch (const std::exception& e)
     {

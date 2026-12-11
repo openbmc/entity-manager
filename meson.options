@@ -36,12 +36,6 @@ option(
     description: 'Run JSON schema validation during the build.',
 )
 option(
-    'runtime-validate-json',
-    type: 'boolean',
-    value: false,
-    description: 'Run JSON schema validation for AddObject.',
-)
-option(
     'gpio-presence',
     type: 'boolean',
     value: true,

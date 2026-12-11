@@ -7,10 +7,6 @@
 
 #include <nlohmann/json.hpp>
 #include <phosphor-logging/lg2.hpp>
-#include <valijson/adapters/nlohmann_json_adapter.hpp>
-#include <valijson/schema.hpp>
-#include <valijson/schema_parser.hpp>
-#include <valijson/validator.hpp>
 
 #include <filesystem>
 #include <fstream>
@@ -111,18 +107,6 @@ void deriveNewConfiguration(const SystemConfiguration& oldConfiguration,
             it++;
         }
     }
-}
-
-// validates a given input(configuration) with a given json schema file.
-bool validateJson(const nlohmann::json& schemaFile, const nlohmann::json& input)
-{
-    valijson::Schema schema;
-    valijson::SchemaParser parser;
-    valijson::adapters::NlohmannJsonAdapter schemaAdapter(schemaFile);
-    parser.populateSchema(schemaAdapter, schema);
-    valijson::Validator validator;
-    valijson::adapters::NlohmannJsonAdapter targetAdapter(input);
-    return validator.validate(schema, targetAdapter, nullptr);
 }
 
 // Extract the D-Bus interfaces to probe from the JSON config files.
