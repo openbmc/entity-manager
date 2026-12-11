@@ -2,6 +2,7 @@
 
 #include "../dbus_util.hpp"
 #include "config_pointer.hpp"
+#include "config_validation.hpp"
 #include "perform_probe.hpp"
 #include "schema_dbus_types.hpp"
 #include "utils.hpp"
@@ -359,32 +360,31 @@ void EMDBusInterface::populateInterfaceFromJson(
 
 // @brief: throws on error
 static void addObjectRuntimeValidateJson(
-    const nlohmann::json& newData, const std::string* type,
-    const std::filesystem::path& schemaDirectory)
+    const nlohmann::json& newData, const std::filesystem::path& schemaDirectory)
 {
     if constexpr (!ENABLE_RUNTIME_VALIDATE_JSON)
     {
         return;
     }
 
-    const std::filesystem::path schemaPath =
-        std::filesystem::path(schemaDirectory) / "exposes_record.json";
-
-    std::ifstream schemaFile{schemaPath};
-
-    if (!schemaFile.good())
+    // The root of exposes_record.json has only $defs, so validating against
+    // the file itself accepts any document.
+    bool valid = false;
+    try
     {
-        throw std::invalid_argument("No schema available, cannot validate.");
+        const config_validation::Validator validator(
+            schemaDirectory, "exposes_record.json#/$defs/EMExposesElement");
+        valid = validator.validate(newData);
     }
-    nlohmann::json schema =
-        nlohmann::json::parse(schemaFile, nullptr, false, true);
-    if (schema.is_discarded())
+    catch (const std::exception& e)
     {
-        lg2::error("Schema not legal: {TYPE}.json", "TYPE", *type);
-        throw Failed("METHOD", "AddObject", "DETAILS", "Schema is not legal");
+        lg2::error("Cannot validate the AddObject record: {ERROR}", "ERROR",
+                   std::string(e.what()));
+        throw Failed("METHOD", "AddObject", "DETAILS",
+                     "Schema cannot be used to validate");
     }
 
-    if (!validateJson(schema, newData))
+    if (!valid)
     {
         throw std::invalid_argument("Data does not match schema");
     }
@@ -439,7 +439,7 @@ static size_t insertIntoExposes(
         lastIndex++;
     }
 
-    addObjectRuntimeValidateJson(newData, &type, schemaDirectory);
+    addObjectRuntimeValidateJson(newData, schemaDirectory);
 
     if (foundDeleted)
     {
