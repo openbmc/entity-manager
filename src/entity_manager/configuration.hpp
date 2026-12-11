@@ -43,6 +43,3 @@ bool setJsonFromPointer(const ConfigPointer& configPtr, const JsonType& value,
 
 void deriveNewConfiguration(const SystemConfiguration& oldConfiguration,
                             SystemConfiguration& newConfiguration);
-
-bool validateJson(const nlohmann::json& schemaFile,
-                  const nlohmann::json& input);

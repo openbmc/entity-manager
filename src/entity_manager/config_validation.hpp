@@ -25,6 +25,11 @@ class Validator
 {
   public:
     explicit Validator(const std::filesystem::path& schemaPath);
+
+    // The root of exposes_record.json applies no constraints, so use
+    // "exposes_record.json#/$defs/EMExposesElement" to check a single record.
+    Validator(const std::filesystem::path& schemaDirectory,
+              const std::string& reference);
     ~Validator();
 
     Validator(const Validator&) = delete;
