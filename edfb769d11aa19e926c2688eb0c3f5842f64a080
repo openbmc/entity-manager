@@ -24,6 +24,30 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "db337837_258141c9",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 1003207
+      },
+      "writtenOn": "2026-12-11T04:47:27Z",
+      "side": 1,
+      "message": "This was identified through code inspection and tested with injected failures. \nI do not have evidence of a production occurrence. \nThe QEMU test exercised the fixed missing-line path, but did not reproduce the issue on an unpatched image. I will avoid claiming otherwise.",
+      "parentUuid": "5dd5816f_0a749d5a",
+      "range": {
+        "startLine": 19,
+        "startChar": 1,
+        "endLine": 23,
+        "endChar": 50
+      },
+      "revId": "edfb769d11aa19e926c2688eb0c3f5842f64a080",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "6eca7ced_cd673589",
@@ -37,6 +61,24 @@
       "writtenOn": "2026-12-10T06:28:46Z",
       "side": 1,
       "message": "line.release() is repeated in three separate failure paths (here, in the lineFd \u003c 0 branch and in the fdio catch). A failure path added later could easily miss it and leak the requested line. Consider a single cleanup, such as a small scope guard or lambda that releases the line unless setup completes, instead of repeating the call in each path.",
+      "revId": "edfb769d11aa19e926c2688eb0c3f5842f64a080",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d756c745_23e7a6b5",
+        "filename": "src/gpio-presence/gpio_presence_manager.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 134,
+      "author": {
+        "id": 1003207
+      },
+      "writtenOn": "2026-12-11T04:47:27Z",
+      "side": 1,
+      "message": "Added a scope guard that releases the requested line and rolls back the maps if setup fails.",
+      "parentUuid": "6eca7ced_cd673589",
       "revId": "edfb769d11aa19e926c2688eb0c3f5842f64a080",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
@@ -58,6 +100,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "8de1e89d_a1f21671",
+        "filename": "src/gpio-presence/gpio_presence_manager.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 157,
+      "author": {
+        "id": 1003207
+      },
+      "writtenOn": "2026-12-11T04:47:27Z",
+      "side": 1,
+      "message": "Added a comment beside the insertions documenting that the line and watcher are inserted and erased together.",
+      "parentUuid": "def7236b_0c63c70a",
+      "revId": "edfb769d11aa19e926c2688eb0c3f5842f64a080",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "baeb23ca_f5e8b3da",
@@ -71,6 +131,24 @@
       "writtenOn": "2026-12-10T06:28:46Z",
       "side": 1,
       "message": "The linker wrapping relies on hand-written Itanium-mangled names, repeated here and again in the asm() labels in test_gpio_presence.cpp. They must be kept in sync manually, and they tie the test to GNU-style --wrap, the libstdc++ cxx11 ABI and the exact libgpiod v1 signatures. A mismatch only shows up as an unresolved __real_ symbol at link time, which is hard to diagnose.\n\nCould we avoid linker wrapping by introducing a small seam, for example an injectable line provider in GPIOPresenceManager that the test can replace? If wrapping is kept, please add a comment here explaining why the names are hard-coded and where they have to stay in sync.",
+      "revId": "edfb769d11aa19e926c2688eb0c3f5842f64a080",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6966b351_b369626c",
+        "filename": "test/meson.build",
+        "patchSetId": 1
+      },
+      "lineNbr": 57,
+      "author": {
+        "id": 1003207
+      },
+      "writtenOn": "2026-12-11T04:47:27Z",
+      "side": 1,
+      "message": "Retained the wrappers to test multiple libgpiod failure paths without a broader abstraction. Added a comment documenting the libgpiod v1 and libstdc++ ABI dependency and where the symbols must stay synchronized.",
+      "parentUuid": "baeb23ca_f5e8b3da",
       "revId": "edfb769d11aa19e926c2688eb0c3f5842f64a080",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
