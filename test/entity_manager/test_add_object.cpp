@@ -2,12 +2,14 @@
 // SPDX-FileCopyrightText: Copyright 2026 Intel Corporation
 
 #include "entity_manager/config_pointer.hpp"
+#include "entity_manager/configuration.hpp"
 #include "entity_manager/dbus_interface.hpp"
 #include "entity_manager/schema_dbus_types.hpp"
 #include "entity_manager/utils.hpp"
 
 #include <boost/asio/io_context.hpp>
 #include <nlohmann/json.hpp>
+#include <org/freedesktop/DBus/Error/event.hpp>
 #include <sdbusplus/asio/connection.hpp>
 #include <sdbusplus/asio/object_server.hpp>
 #include <xyz/openbmc_project/Configuration/Object/common.hpp>
@@ -34,6 +36,8 @@ using ConfigObject =
     sdbusplus::common::xyz::openbmc_project::configuration::Object;
 
 static constexpr const char* kBoardId = "TestBoard";
+
+using Failed = sdbusplus::error::org::freedesktop::d_bus::Error::Failed;
 
 class TestableEMDBusInterface : public dbus_interface::EMDBusInterface
 {
@@ -97,8 +101,9 @@ TEST_F(AddObjectTest, AddObject)
     using Params = std::flat_map<std::string, dbus_interface::JsonVariantType,
                                  std::less<>>;
     iface->addObject(Params{{"Name", std::string{"Sensor1"}},
-                            {"Type", std::string{"Temperature"}},
-                            {"Address", uint64_t{0x41}}},
+                            {"Type", std::string{"TMP75"}},
+                            {"Bus", uint64_t{24}},
+                            {"Address", std::string{"0x41"}}},
                      sysConfig, kBoardId, boardPath, kBoardId);
 
     const auto exposes = sysConfig[kBoardId].toJson().at("Exposes");
@@ -109,8 +114,8 @@ TEST_F(AddObjectTest, AddObject)
     ASSERT_TRUE(f.is_open());
     auto onDisk = nlohmann::json::parse(f);
     EXPECT_EQ(onDisk[kBoardId]["Exposes"][0]["Name"], "Sensor1");
-    EXPECT_EQ(onDisk[kBoardId]["Exposes"][0]["Type"], "Temperature");
-    EXPECT_EQ(onDisk[kBoardId]["Exposes"][0]["Address"], uint64_t{0x41});
+    EXPECT_EQ(onDisk[kBoardId]["Exposes"][0]["Type"], "TMP75");
+    EXPECT_EQ(onDisk[kBoardId]["Exposes"][0]["Address"], "0x41");
 }
 
 class AddObjectExposesTest : public AddObjectTest
@@ -139,9 +144,11 @@ class AddObjectExposesTest : public AddObjectTest
         using Params =
             std::flat_map<std::string, dbus_interface::JsonVariantType,
                           std::less<>>;
-        iface->addObject(
-            Params{{"Name", name}, {"Type", std::string{"Temperature"}}},
-            sysConfig, kBoardId, boardPath, kBoardId);
+        iface->addObject(Params{{"Name", name},
+                                {"Type", std::string{"TMP75"}},
+                                {"Bus", uint64_t{24}},
+                                {"Address", std::string{"0x4a"}}},
+                         sysConfig, kBoardId, boardPath, kBoardId);
     }
 
     nlohmann::json exposes()
@@ -150,9 +157,12 @@ class AddObjectExposesTest : public AddObjectTest
     }
 };
 
+// The Exposes schema rejects a TMP75 without Bus and Address, so the records
+// built here carry both.
 static nlohmann::json expose(const std::string& name)
 {
-    return {{"Name", name}, {"Type", "Temperature"}};
+    return {
+        {"Name", name}, {"Type", "TMP75"}, {"Bus", 24}, {"Address", "0x4a"}};
 }
 
 static nlohmann::json disabledExpose(const std::string& name)
@@ -227,8 +237,11 @@ class ConfigObjectTest : public AddObjectExposesTest
         using Params =
             std::flat_map<std::string, dbus_interface::JsonVariantType,
                           std::less<>>;
-        iface->addObject(Params{{"Name", name}, {"Type", type}}, sysConfig,
-                         kBoardId, boardPath, kBoardId);
+        iface->addObject(Params{{"Name", name},
+                                {"Type", type},
+                                {"Bus", uint64_t{24}},
+                                {"Address", std::string{"0x4a"}}},
+                         sysConfig, kBoardId, boardPath, kBoardId);
         return boardPath / name;
     }
 
@@ -278,20 +291,20 @@ class ConfigObjectTest : public AddObjectExposesTest
 
 TEST_F(ConfigObjectTest, DeleteRemovesConfigObject)
 {
-    const sdbusplus::object_path path = add("Zone", "Pid.Zone");
+    const sdbusplus::object_path path = add("Zone", "TMP75");
     EXPECT_TRUE(exposesConfigObject(path));
 
-    remove(path, "Pid.Zone");
+    remove(path, "TMP75");
     EXPECT_FALSE(exposesConfigObject(path));
 }
 
 TEST_F(ConfigObjectTest, SharedNameKeepsConfigObjectUntilLastDelete)
 {
-    const sdbusplus::object_path path = add("Shared", "Pid.Zone");
+    const sdbusplus::object_path path = add("Shared", "TMP421");
     add("Shared", "TMP75");
     EXPECT_TRUE(exposesConfigObject(path));
 
-    remove(path, "Pid.Zone");
+    remove(path, "TMP421");
     EXPECT_TRUE(exposesConfigObject(path));
 
     remove(path, "TMP75");
@@ -300,13 +313,13 @@ TEST_F(ConfigObjectTest, SharedNameKeepsConfigObjectUntilLastDelete)
 
 TEST_F(ConfigObjectTest, RenameKeepsConfigObject)
 {
-    const sdbusplus::object_path path = add("RenameSource", "Pid.Zone");
+    const sdbusplus::object_path path = add("RenameSource", "TMP421");
     add("RenameSource", "TMP75");
 
     call(path, "org.freedesktop.DBus.Properties", "Set",
          std::string{"xyz.openbmc_project.Configuration.TMP75"},
          std::string{"Name"}, std::variant<std::string>{"Renamed"});
-    remove(path, "Pid.Zone");
+    remove(path, "TMP421");
     EXPECT_TRUE(exposesConfigObject(path));
 
     remove(path, "TMP75");
@@ -315,7 +328,7 @@ TEST_F(ConfigObjectTest, RenameKeepsConfigObject)
 
 TEST_F(ConfigObjectTest, RemoveDeviceInterfacesRemovesConfigObject)
 {
-    const sdbusplus::object_path path = add("Zone", "Pid.Zone");
+    const sdbusplus::object_path path = add("Zone", "TMP75");
     EXPECT_TRUE(exposesConfigObject(path));
 
     iface->removeDeviceInterfaces(sysConfig[kBoardId]);
@@ -328,7 +341,10 @@ TEST_F(ConfigObjectTest, BoardHasAddObject)
 
     call(boardPath, "xyz.openbmc_project.AddObject", "AddObject",
          std::map<std::string, std::variant<std::string>>{
-             {"Name", "Zone"}, {"Type", "Pid.Zone"}});
+             {"Name", "Zone"},
+             {"Type", "TMP75"},
+             {"Bus", "24"},
+             {"Address", "0x4a"}});
     EXPECT_EQ(sysConfig[kBoardId].exposesRecords.size(), 1U);
 }
 
@@ -339,8 +355,73 @@ TEST_F(ConfigObjectTest, PlatformHasNoAddObject)
 
     EXPECT_TRUE(tryCall(boardPath, "xyz.openbmc_project.AddObject", "AddObject",
                         std::map<std::string, std::variant<std::string>>{
-                            {"Name", "Zone"}, {"Type", "Pid.Zone"}}));
+                            {"Name", "Zone"},
+                            {"Type", "TMP75"},
+                            {"Bus", "24"},
+                            {"Address", "0x4a"}}));
     EXPECT_TRUE(sysConfig[kBoardId].exposesRecords.empty());
+}
+
+TEST_F(ConfigObjectTest, AddObjectChecksTheRecordAgainstTheExposesSchema)
+{
+    using Params = std::flat_map<std::string, dbus_interface::JsonVariantType,
+                                 std::less<>>;
+    const Params record{{"Name", std::string{"Sensor1"}},
+                        {"Type", std::string{"TMP75"}}};
+
+    if constexpr (ENABLE_RUNTIME_VALIDATE_JSON)
+    {
+        EXPECT_THROW(
+            iface->addObject(record, sysConfig, kBoardId, boardPath, kBoardId),
+            std::invalid_argument);
+
+        // The schema is read at the time of the call, so a directory without
+        // it makes AddObject fail rather than accept the record unchecked.
+        TestableEMDBusInterface noSchema(io, *objServer, tmpDir, *configCache);
+        EXPECT_THROW(noSchema.addObject(record, sysConfig, kBoardId, boardPath,
+                                        kBoardId),
+                     Failed);
+    }
+    else
+    {
+        EXPECT_NO_THROW(
+            iface->addObject(record, sysConfig, kBoardId, boardPath, kBoardId));
+    }
+}
+
+// The accepted file shows that validation does not drop every file.
+TEST_F(AddObjectTest, FileTheSchemaRejectsIsLoadedOnlyWithoutValidation)
+{
+    const std::filesystem::path directory = tmpDir / "configurations";
+    std::filesystem::create_directories(directory);
+
+    const auto writeBoard =
+        [&directory](const std::string& name, const nlohmann::json& record) {
+            std::ofstream(directory / (name + ".json")) << nlohmann::json{
+                {"Name", name},
+                {"Type", "Board"},
+                {"Probe", "TRUE"},
+                {"Exposes", nlohmann::json::array({record})}}.dump();
+        };
+    writeBoard("RejectedBoard", {{"Name", "Sensor1"}, {"Type", "TMP75"}});
+    writeBoard("AcceptedBoard", expose("Sensor2"));
+
+    const Configuration configuration({directory}, SCHEMA_DIR);
+
+    std::vector<std::string> names;
+    names.reserve(configuration.configurations.size());
+    for (const EMConfig& config : configuration.configurations)
+    {
+        names.push_back(config.name);
+    }
+    if constexpr (ENABLE_RUNTIME_VALIDATE_JSON)
+    {
+        EXPECT_EQ(names, std::vector<std::string>{"AcceptedBoard"});
+    }
+    else
+    {
+        EXPECT_EQ(names.size(), 2U);
+    }
 }
 
 class PublishRecordTest : public AddObjectTest
