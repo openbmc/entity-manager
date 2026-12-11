@@ -25,6 +25,12 @@ class Validator
 {
   public:
     explicit Validator(const std::filesystem::path& schemaPath);
+
+    // A schema file whose root holds only $defs accepts any document, so a
+    // record is checked against one definition by reference, for example
+    // "exposes_record.json#/$defs/EMExposesElement".
+    Validator(const std::filesystem::path& schemaDirectory,
+              const std::string& reference);
     ~Validator();
 
     Validator(const Validator&) = delete;

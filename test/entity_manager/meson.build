@@ -125,6 +125,9 @@ test(
         'test_add_object.cpp',
         cpp_args: test_boost_args + [
             '-DSCHEMA_DIR="' + meson.project_source_root() / 'schemas' + '"',
+            '-DENABLE_RUNTIME_VALIDATE_JSON=' + get_option(
+                'runtime-validate-json',
+            ).to_string(),
         ],
         dependencies: [
             boost,
@@ -135,6 +138,18 @@ test(
             valijson,
         ],
         link_with: [entity_manager_lib, utils_lib],
+        include_directories: test_include_dir,
+    ),
+)
+
+test(
+    'test_config_validation',
+    executable(
+        'test_config_validation',
+        'test_config_validation.cpp',
+        cpp_args: test_boost_args,
+        dependencies: [gtest, nlohmann_json_dep],
+        link_with: entity_manager_lib,
         include_directories: test_include_dir,
     ),
 )
