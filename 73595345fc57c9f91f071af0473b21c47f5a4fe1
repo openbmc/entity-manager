@@ -18,6 +18,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "52118675_99d9491a",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 37,
+      "author": {
+        "id": 1002479
+      },
+      "writtenOn": "2026-12-11T03:27:02Z",
+      "side": 1,
+      "message": "Done. Added a Tested section. The DVT system has no cable cartridges, so\nI reproduced the same failure with its five PM9D3a drive FRUs and listed\nthe object paths with and without the change.",
+      "parentUuid": "9834b5cc_050c3c3f",
+      "revId": "73595345fc57c9f91f071af0473b21c47f5a4fe1",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "2bd41ace_2410a42a",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-12-10T07:01:47Z",
       "side": 1,
       "message": "Every assignment for any other (bus, address, product) key is reserved for the life of the daemon, including entries for the same bus/address under a different product name. For example, after WriteFru renames a product from \"A\" to \"B\", the path for \"A\" stays reserved, so a later genuine \"A\" on another bus gets \"A_0\" instead of \"A\", where it got \"A\" before this change. The map is also only in memory, so paths reset when fru-device restarts. Is that the intended trade-off? If so, please say so in the commit message.",
+      "revId": "73595345fc57c9f91f071af0473b21c47f5a4fe1",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "73e7753e_e1b0fed6",
+        "filename": "src/fru_device/fru_device.cpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 904,
+      "author": {
+        "id": 1002479
+      },
+      "writtenOn": "2026-12-11T03:27:02Z",
+      "side": 1,
+      "message": "Yes, this is intended. A single bad read cannot be told apart from a real\nproduct change, and keeping the old path reserved is what lets PM9D3a_0\ncome back as PM9D3a_0 after it was read once as QM9D3a. The cost is the\nWriteFru case you describe: the later \"A\" gets \"A_0\", the same kind of\nsuffix the old code could already give. Not persisting the map is also\nintended: after a restart FRUs are named in scan order, as before. I added\nboth points to the commit message.",
+      "parentUuid": "2bd41ace_2410a42a",
       "revId": "73595345fc57c9f91f071af0473b21c47f5a4fe1",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
@@ -52,6 +88,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "e3c584fc_452a1638",
+        "filename": "src/fru_device/fru_utils.cpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 1473,
+      "author": {
+        "id": 1002479
+      },
+      "writtenOn": "2026-12-11T03:27:02Z",
+      "side": 1,
+      "message": "getProductName() passes the name through sanitizeForDBusPathSegment(), so\nit only contains [A-Za-z0-9_] (or is UNKNOWN\u003cn\u003e), and the old regex could\nnot mis-match. The parsing is not a separate fix: resolveFruObjectPath()\nworks on path strings from both the published and the reserved set, so the\nsuffix is parsed directly instead of building a regex per path. For\nsanitized names both give the same result. I mentioned this in the commit\nmessage.",
+      "parentUuid": "bb7c123a_d5d011f1",
+      "revId": "73595345fc57c9f91f071af0473b21c47f5a4fe1",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "4b2bec5c_fc02b167",
@@ -65,6 +119,24 @@
       "writtenOn": "2026-12-10T07:01:47Z",
       "side": 1,
       "message": "resolveFruObjectPath() (and the static getFruPathIndex() behind it) is a pure function, but this change adds no tests, and the old findIndexForFRU() had none either.",
+      "revId": "73595345fc57c9f91f071af0473b21c47f5a4fe1",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5c49fc26_35366bbf",
+        "filename": "src/fru_device/fru_utils.cpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 1508,
+      "author": {
+        "id": 1002479
+      },
+      "writtenOn": "2026-12-11T03:27:02Z",
+      "side": 1,
+      "message": "Done. Added ResolveFruObjectPath tests in test/fru_device/test_fru-utils.cpp.\ngetFruPathIndex() is static, so it is covered through resolveFruObjectPath():\nother product names with the same prefix, the next suffix, reusing a free\nprevious path, a previous path that is in use, reserved paths, and a\nprevious path of another product.",
+      "parentUuid": "4b2bec5c_fc02b167",
       "revId": "73595345fc57c9f91f071af0473b21c47f5a4fe1",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
