@@ -25,6 +25,12 @@ class Validator
 {
   public:
     explicit Validator(const std::filesystem::path& schemaPath);
+
+    // The root of exposes_record.json holds only $defs and accepts anything, so
+    // reference names one definition, e.g.
+    // "exposes_record.json#/$defs/EMExposesElement".
+    Validator(const std::filesystem::path& schemaDirectory,
+              const std::string& reference);
     ~Validator();
 
     Validator(const Validator&) = delete;
