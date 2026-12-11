@@ -1,13 +1,274 @@
 #include "gpio-presence/device_presence.hpp"
 #include "gpio-presence/gpio_presence_manager.hpp"
 
+#include <fcntl.h>
+#include <unistd.h>
+
 #include <gpiod.hpp>
 #include <phosphor-logging/lg2.hpp>
 #include <xyz/openbmc_project/Inventory/Source/DevicePresence/client.hpp>
 
+#include <array>
+#include <stdexcept>
+
 #include <gtest/gtest.h>
 
 using namespace gpio_presence;
+
+class GpioLookupTest : public ::testing::Test
+{
+  public:
+    enum class Failure
+    {
+        none,
+        lookup,
+        missing,
+        request,
+        eventFd,
+        invalidFd,
+        watcher,
+        success,
+    };
+
+    static inline size_t lookupCalls = 0;
+    static inline size_t requestCalls = 0;
+    static inline size_t releaseCalls = 0;
+    static inline size_t valueCalls = 0;
+    static inline int eventFd = -1;
+    static inline Failure failure = Failure::none;
+
+  protected:
+    std::array<int, 2> pipeFds{-1, -1};
+
+    void TearDown() override
+    {
+        failure = Failure::none;
+        for (const int fd : pipeFds)
+        {
+            if (fd >= 0)
+            {
+                EXPECT_EQ(close(fd), 0);
+            }
+        }
+    }
+};
+
+// GNU ld wraps libgpiod calls to exercise failures without GPIO hardware.
+gpiod::line realFindLine(const std::string& name) asm(
+    "__real__ZN5gpiod9find_lineERKNSt7__cxx1112basic_string"
+    "IcSt11char_traitsIcESaIcEEE");
+gpiod::line wrapFindLine(const std::string& name) asm(
+    "__wrap__ZN5gpiod9find_lineERKNSt7__cxx1112basic_string"
+    "IcSt11char_traitsIcESaIcEEE");
+
+gpiod::line wrapFindLine(const std::string& name)
+{
+    if (name != "GPIO_LOOKUP_TEST")
+    {
+        return realFindLine(name);
+    }
+
+    ++GpioLookupTest::lookupCalls;
+    if (GpioLookupTest::failure == GpioLookupTest::Failure::lookup)
+    {
+        throw std::runtime_error("injected GPIO lookup failure");
+    }
+    return {};
+}
+
+bool realLineEmpty(const gpiod::line* line) asm("__real__ZNK5gpiod4linentEv");
+bool wrapLineEmpty(const gpiod::line* line) asm("__wrap__ZNK5gpiod4linentEv");
+
+bool wrapLineEmpty(const gpiod::line* line)
+{
+    if (GpioLookupTest::failure >= GpioLookupTest::Failure::request)
+    {
+        return false;
+    }
+    return realLineEmpty(line);
+}
+
+void realLineRequest(
+    const gpiod::line* line, const gpiod::line_request& config,
+    int value) asm("__real__ZNK5gpiod4line7requestERKNS_12line_requestEi");
+void wrapLineRequest(
+    const gpiod::line* line, const gpiod::line_request& config,
+    int value) asm("__wrap__ZNK5gpiod4line7requestERKNS_12line_requestEi");
+
+void wrapLineRequest(const gpiod::line* line, const gpiod::line_request& config,
+                     int value)
+{
+    if (GpioLookupTest::failure >= GpioLookupTest::Failure::request)
+    {
+        ++GpioLookupTest::requestCalls;
+        if (GpioLookupTest::failure == GpioLookupTest::Failure::request)
+        {
+            throw std::runtime_error("injected GPIO request failure");
+        }
+        return;
+    }
+    realLineRequest(line, config, value);
+}
+
+int realEventFd(const gpiod::line* line) asm(
+    "__real__ZNK5gpiod4line12event_get_fdEv");
+int wrapEventFd(const gpiod::line* line) asm(
+    "__wrap__ZNK5gpiod4line12event_get_fdEv");
+
+int wrapEventFd(const gpiod::line* line)
+{
+    if (GpioLookupTest::failure == GpioLookupTest::Failure::eventFd)
+    {
+        throw std::runtime_error("injected GPIO event fd failure");
+    }
+    if (GpioLookupTest::failure == GpioLookupTest::Failure::invalidFd)
+    {
+        return -1;
+    }
+    if (GpioLookupTest::failure == GpioLookupTest::Failure::watcher ||
+        GpioLookupTest::failure == GpioLookupTest::Failure::success)
+    {
+        return GpioLookupTest::eventFd;
+    }
+    return realEventFd(line);
+}
+
+void realLineRelease(const gpiod::line* line) asm(
+    "__real__ZNK5gpiod4line7releaseEv");
+void wrapLineRelease(const gpiod::line* line) asm(
+    "__wrap__ZNK5gpiod4line7releaseEv");
+
+void wrapLineRelease(const gpiod::line* line)
+{
+    if (GpioLookupTest::failure >= GpioLookupTest::Failure::request)
+    {
+        ++GpioLookupTest::releaseCalls;
+        return;
+    }
+    realLineRelease(line);
+}
+
+int realLineValue(const gpiod::line* line) asm(
+    "__real__ZNK5gpiod4line9get_valueEv");
+int wrapLineValue(const gpiod::line* line) asm(
+    "__wrap__ZNK5gpiod4line9get_valueEv");
+
+int wrapLineValue(const gpiod::line* line)
+{
+    if (GpioLookupTest::failure == GpioLookupTest::Failure::success)
+    {
+        ++GpioLookupTest::valueCalls;
+        throw std::runtime_error("stop simulated GPIO watcher");
+    }
+    return realLineValue(line);
+}
+
+auto requestStop(sdbusplus::async::context& io) -> sdbusplus::async::task<>;
+
+TEST_F(GpioLookupTest, FailedLookupIsRetriedOnReadd)
+{
+    sdbusplus::async::context ctx;
+    GPIOPresenceManager sensor(ctx);
+    lookupCalls = 0;
+    failure = Failure::lookup;
+
+    auto addConfig = [&] {
+        auto config = std::make_unique<DevicePresence>(
+            ctx, std::vector<std::string>{"GPIO_LOOKUP_TEST"},
+            std::vector<uint64_t>{0}, "lookup-test", sensor.gpioState,
+            std::vector<std::string>{});
+        sensor.addConfig(sdbusplus::object_path("lookup-test"),
+                         std::move(config));
+    };
+
+    addConfig();
+    EXPECT_EQ(lookupCalls, 1);
+    failure = Failure::missing;
+    addConfig();
+    EXPECT_EQ(lookupCalls, 2);
+    addConfig();
+    EXPECT_EQ(lookupCalls, 3);
+    EXPECT_FALSE(sensor.getPresence("lookup-test"));
+}
+
+TEST_F(GpioLookupTest, SetupFailuresAreRetriedAndReleaseRequestedLines)
+{
+    sdbusplus::async::context ctx;
+    GPIOPresenceManager sensor(ctx);
+    lookupCalls = 0;
+    requestCalls = 0;
+    releaseCalls = 0;
+
+    auto addConfig = [&] {
+        auto config = std::make_unique<DevicePresence>(
+            ctx, std::vector<std::string>{"GPIO_LOOKUP_TEST"},
+            std::vector<uint64_t>{0}, "lookup-test", sensor.gpioState,
+            std::vector<std::string>{});
+        sensor.addConfig(sdbusplus::object_path("lookup-test"),
+                         std::move(config));
+    };
+
+    failure = Failure::request;
+    addConfig();
+    EXPECT_EQ(requestCalls, 1);
+    EXPECT_EQ(releaseCalls, 0);
+
+    failure = Failure::eventFd;
+    addConfig();
+    EXPECT_EQ(requestCalls, 2);
+    EXPECT_EQ(releaseCalls, 1);
+
+    failure = Failure::invalidFd;
+    addConfig();
+    EXPECT_EQ(requestCalls, 3);
+    EXPECT_EQ(releaseCalls, 2);
+    EXPECT_EQ(lookupCalls, 3);
+}
+
+TEST_F(GpioLookupTest, WatcherFailureReleasesLineAndSuccessfulReaddReusesIt)
+{
+    sdbusplus::async::context ctx;
+    GPIOPresenceManager sensor(ctx);
+    lookupCalls = 0;
+    requestCalls = 0;
+    releaseCalls = 0;
+    valueCalls = 0;
+
+    ASSERT_EQ(pipe(pipeFds.data()), 0);
+    const int closedFd = fcntl(pipeFds[0], F_DUPFD_CLOEXEC, 512);
+    ASSERT_GE(closedFd, 0);
+    ASSERT_EQ(close(closedFd), 0);
+
+    auto addConfig = [&] {
+        auto config = std::make_unique<DevicePresence>(
+            ctx, std::vector<std::string>{"GPIO_LOOKUP_TEST"},
+            std::vector<uint64_t>{0}, "lookup-test", sensor.gpioState,
+            std::vector<std::string>{});
+        sensor.addConfig(sdbusplus::object_path("lookup-test"),
+                         std::move(config));
+    };
+
+    failure = Failure::watcher;
+    eventFd = closedFd;
+    addConfig();
+    EXPECT_EQ(lookupCalls, 1);
+    EXPECT_EQ(requestCalls, 1);
+    EXPECT_EQ(releaseCalls, 1);
+
+    failure = Failure::success;
+    eventFd = pipeFds[0];
+    addConfig();
+    EXPECT_EQ(lookupCalls, 2);
+    EXPECT_EQ(requestCalls, 2);
+    EXPECT_EQ(releaseCalls, 1);
+    addConfig();
+    EXPECT_EQ(lookupCalls, 2);
+    EXPECT_EQ(requestCalls, 2);
+
+    ctx.spawn(requestStop(ctx));
+    ctx.run();
+    EXPECT_EQ(valueCalls, 1);
+}
 
 auto requestStop(sdbusplus::async::context& io) -> sdbusplus::async::task<>
 {

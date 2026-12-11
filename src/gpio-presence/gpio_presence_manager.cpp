@@ -8,6 +8,7 @@
 #include "device_presence.hpp"
 
 #include <boost/asio/posix/stream_descriptor.hpp>
+#include <boost/scope/scope_exit.hpp>
 #include <gpiod.hpp>
 #include <phosphor-logging/lg2.hpp>
 #include <sdbusplus/async/timer.hpp>
@@ -91,13 +92,21 @@ auto GPIOPresenceManager::addConfig(const sdbusplus::object_path& obj,
             continue;
         }
 
+        gpiod::line line;
         try
         {
-            gpioLines[gpioName] = gpiod::find_line(gpioName);
+            line = gpiod::find_line(gpioName);
         }
-        catch (std::exception& e)
+        catch (const std::exception& e)
         {
-            error("gpiod::find_line failed: {ERROR}", "ERROR", e);
+            error("Failed to find GPIO line {NAME}: {ERROR}", "NAME", gpioName,
+                  "ERROR", e);
+            return;
+        }
+
+        if (!line)
+        {
+            error("GPIO line {NAME} not found", "NAME", gpioName);
             return;
         }
 
@@ -108,13 +117,27 @@ auto GPIOPresenceManager::addConfig(const sdbusplus::object_path& obj,
         int lineFd = -1;
         try
         {
-            gpioLines[gpioName].request(lineConfig);
-
-            lineFd = gpioLines[gpioName].event_get_fd();
+            line.request(lineConfig);
         }
-        catch (std::exception& e)
+        catch (const std::exception& e)
         {
             error("{NAME}: {ERROR}", "NAME", gpioName, "ERROR", e);
+            return;
+        }
+        boost::scope::scope_exit cleanup([&] {
+            fdios.erase(gpioName);
+            gpioLines.erase(gpioName);
+            line.release();
+        });
+
+        try
+        {
+            lineFd = line.event_get_fd();
+        }
+        catch (const std::exception& e)
+        {
+            error("Failed to get event fd for GPIO {NAME}: {ERROR}", "NAME",
+                  gpioName, "ERROR", e);
             return;
         }
         if (lineFd < 0)
@@ -123,14 +146,23 @@ auto GPIOPresenceManager::addConfig(const sdbusplus::object_path& obj,
             return;
         }
 
-        if (!fdios.contains(gpioName))
+        // The event fd belongs to libgpiod, fdio only watches it.
+        std::unique_ptr<sdbusplus::async::fdio> fdio;
+        try
         {
-            fdios.insert(
-                {gpioName,
-                 std::make_unique<sdbusplus::async::fdio>(ctx, lineFd)});
-
-            ctx.spawn(readGPIOAsyncEvent(gpioName));
+            fdio = std::make_unique<sdbusplus::async::fdio>(ctx, lineFd);
         }
+        catch (const std::exception& e)
+        {
+            error("Failed to watch GPIO {NAME}: {ERROR}", "NAME", gpioName,
+                  "ERROR", e);
+            return;
+        }
+        // GPIO lines and their watchers are inserted and erased together.
+        gpioLines.emplace(gpioName, line);
+        fdios.emplace(gpioName, std::move(fdio));
+        cleanup.set_active(false);
+        ctx.spawn(readGPIOAsyncEvent(gpioName));
     }
 }
 
