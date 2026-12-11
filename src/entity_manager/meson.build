@@ -1,10 +1,7 @@
-cpp_args_em = cpp_args + ['-DBOOST_ASIO_DISABLE_THREADS']
-
-if get_option('runtime-validate-json')
-    cpp_args_em += ['-DENABLE_RUNTIME_VALIDATE_JSON=true']
-else
-    cpp_args_em += ['-DENABLE_RUNTIME_VALIDATE_JSON=false']
-endif
+cpp_args_em = cpp_args + [
+    '-DBOOST_ASIO_DISABLE_THREADS',
+    '-DVALIJSON_USE_EXCEPTIONS=1',
+]
 
 allowed = get_option('new-device-detection')
 cpp_args_em += '-DEM_CACHE_CONFIGURATION=' + allowed.to_string()
@@ -22,6 +19,7 @@ entity_manager_lib = static_library(
     'entity-manager',
     'entity_manager.cpp',
     'config_cache.cpp',
+    'config_validation.cpp',
     'configuration.cpp',
     'config_pointer.cpp',
     'em_config.cpp',
@@ -57,6 +55,7 @@ if get_option('validate-json') or get_option('tests').allowed()
         'config_validation.cpp',
         native: true,
         override_options: ['cpp_std=c++23'],
+        cpp_args: ['-DVALIJSON_USE_EXCEPTIONS=1'],
         dependencies: [native_json_dep, valijson],
     )
 
