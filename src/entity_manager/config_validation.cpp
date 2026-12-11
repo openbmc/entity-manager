@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "config_validation.hpp"
 
+// Without it valijson calls abort() on a schema it cannot compile (an
+// unresolvable $ref, an invalid pattern), and entity-manager has to survive
+// that.
+#ifndef VALIJSON_USE_EXCEPTIONS
+#error "config_validation.cpp must be built with -DVALIJSON_USE_EXCEPTIONS=1"
+#endif
+
 #include <valijson/adapters/nlohmann_json_adapter.hpp>
 #include <valijson/schema.hpp>
 #include <valijson/schema_parser.hpp>
@@ -69,19 +76,37 @@ struct Validator::Impl
     valijson::Validator validator;
 };
 
-Validator::Validator(const fs::path& schemaPath) :
-    impl(std::make_unique<Impl>())
+namespace
 {
-    const fs::path schemaDirectory = fs::canonical(schemaPath).parent_path();
-    const nlohmann::json root = loadJson(schemaPath);
+
+void compileSchema(const nlohmann::json& root, const fs::path& schemaDirectory,
+                   valijson::Schema& schema)
+{
     valijson::adapters::NlohmannJsonAdapter adapter(root);
 
     // Valijson owns referenced documents until schema compilation completes.
     valijson::SchemaParser parser;
     parser.populateSchema(
-        adapter, impl->schema,
+        adapter, schema,
         std::bind_front(fetchSchemaDocument, std::cref(schemaDirectory)),
         freeSchemaDocument);
+}
+
+} // namespace
+
+Validator::Validator(const fs::path& schemaPath) :
+    impl(std::make_unique<Impl>())
+{
+    compileSchema(loadJson(schemaPath), fs::canonical(schemaPath).parent_path(),
+                  impl->schema);
+}
+
+Validator::Validator(const fs::path& schemaDirectory,
+                     const std::string& reference) :
+    impl(std::make_unique<Impl>())
+{
+    compileSchema(nlohmann::json::object({{"$ref", reference}}),
+                  fs::canonical(schemaDirectory), impl->schema);
 }
 
 Validator::~Validator() = default;
