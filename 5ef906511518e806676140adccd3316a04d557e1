@@ -47,6 +47,30 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "83eaef89_b3bb5264",
+        "filename": "src/entity_manager/em_config.hpp",
+        "patchSetId": 8
+      },
+      "lineNbr": 56,
+      "author": {
+        "id": 1002520
+      },
+      "writtenOn": "2026-12-11T10:06:52Z",
+      "side": 1,
+      "message": "Thanks for the suggestion. ExtraObject::name is now std::optional\u003cstd::string\u003e and both cases share one std::vector\u003cExtraObject\u003e: unnamed \u003d the configuration\u0027s own interfaces (published on the config object path), named \u003d Extra children (child object paths). Parsing wraps the top-level interfaces into one unnamed entry and serialization splits them back, so the JSON shape and round-trip are unchanged. Publishing iterates a single container with an isChildObject() predicate; extraInterfaces is removed.",
+      "parentUuid": "af141e63_69261cd5",
+      "range": {
+        "startLine": 48,
+        "startChar": 1,
+        "endLine": 56,
+        "endChar": 73
+      },
+      "revId": "5ef906511518e806676140adccd3316a04d557e1",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "9df8c34a_90a0f06e",
@@ -70,6 +94,30 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "7ca82a1e_73fdda8e",
+        "filename": "src/entity_manager/entity_manager.cpp",
+        "patchSetId": 8
+      },
+      "lineNbr": 390,
+      "author": {
+        "id": 1002520
+      },
+      "writtenOn": "2026-12-11T10:06:52Z",
+      "side": 1,
+      "message": "That makes sense. The check moved into parseExtraObject(): a bad interface name now rejects the configuration right when it is loaded, same as the other Extra record errors (missing Name, duplicates). The publishing-time check is removed since nothing can reach it anymore, and the RejectsInvalidExtra test case now covers two invalid interface names -- one without the xyz.openbmc_project. prefix, one with an invalid D-Bus segment.",
+      "parentUuid": "9df8c34a_90a0f06e",
+      "range": {
+        "startLine": 383,
+        "startChar": 8,
+        "endLine": 390,
+        "endChar": 9
+      },
+      "revId": "5ef906511518e806676140adccd3316a04d557e1",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "e11e9b51_fa016f4c",
@@ -83,6 +131,30 @@
       "writtenOn": "2026-12-10T15:53:37Z",
       "side": 1,
       "message": "would it make sense to be consistent with the other publishing paths when handling property values?\n\nThe usefulness of an empty string depends on the interface and it\u0027s semantics.\n\nAn empty string can be intentional, i am not aware that empty strings are forbidden  in D-Bus or even in PDI.\n\nif i\u0027m reading this correctly it means that for the same interface, an empty string would mean it\u0027s rejected here while it is allowed if the interface is on the parent object path.\n\n\ni would recommend to drop this extra logic for now. If you want to make publishing of an interface conditional there is some patch in the works from Ender who is implementing nested `Probe` support.\n\ninterface-specific validation handler logic would also be possible but i would not combine that idea with this patch.",
+      "range": {
+        "startLine": 391,
+        "startChar": 8,
+        "endLine": 410,
+        "endChar": 9
+      },
+      "revId": "5ef906511518e806676140adccd3316a04d557e1",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "418555cc_ed422764",
+        "filename": "src/entity_manager/entity_manager.cpp",
+        "patchSetId": 8
+      },
+      "lineNbr": 410,
+      "author": {
+        "id": 1002520
+      },
+      "writtenOn": "2026-12-11T10:06:52Z",
+      "side": 1,
+      "message": "Thanks for pointing that out. I agree that an empty string can be intentional. Some properties are meant to be filled in at runtime by other components; leaving the interface out would deny them the property to set. The parent path publishes empty values anyway, so the check also made the child path inconsistent.\n\nRemoved the empty-value logic from postExtraObjectToDBus(); the interface is now published with whatever the templates resolved to, consistent with the other publishing paths.",
+      "parentUuid": "e11e9b51_fa016f4c",
       "range": {
         "startLine": 391,
         "startChar": 8,
