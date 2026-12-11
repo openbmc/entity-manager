@@ -1,5 +1,6 @@
 #include "configuration.hpp"
 
+#include "config_validation.hpp"
 #include "em_config.hpp"
 #include "perform_probe.hpp"
 #include "probe_lexer.hpp"
@@ -7,16 +8,52 @@
 
 #include <nlohmann/json.hpp>
 #include <phosphor-logging/lg2.hpp>
-#include <valijson/adapters/nlohmann_json_adapter.hpp>
-#include <valijson/schema.hpp>
-#include <valijson/schema_parser.hpp>
-#include <valijson/validator.hpp>
 
+#include <exception>
 #include <filesystem>
 #include <fstream>
+#include <memory>
 #include <string>
 #include <utility>
 #include <vector>
+
+namespace
+{
+
+// Valid or not is logged here so the caller only decides whether to skip.
+bool isValidConfigFile(const config_validation::Validator& validator,
+                       const nlohmann::json& data,
+                       const std::filesystem::path& jsonPath)
+{
+    try
+    {
+        // Without a results object valijson stops at the first failed
+        // constraint, so the second pass that checks every constraint is
+        // paid by a file already known to be invalid.
+        if (validator.validate(data))
+        {
+            return true;
+        }
+        std::vector<config_validation::Error> errors;
+        validator.validate(data, &errors);
+        lg2::error("Error validating {PATH}: {ERROR} at {POINTER}", "PATH",
+                   jsonPath.string(), "ERROR",
+                   errors.empty() ? std::string() : errors.front().message,
+                   "POINTER",
+                   errors.empty() ? std::string() : errors.front().path);
+    }
+    catch (const std::exception& e)
+    {
+        // A pattern the regex engine rejects throws on the first document
+        // only, so one broken schema must skip the file rather than stop the
+        // daemon.
+        lg2::error("Cannot validate {PATH}: {ERROR}", "PATH", jsonPath.string(),
+                   "ERROR", std::string(e.what()));
+    }
+    return false;
+}
+
+} // namespace
 
 Configuration::Configuration(
     const std::vector<std::filesystem::path>& configurationDirectories,
@@ -28,8 +65,9 @@ Configuration::Configuration(
     filterProbeInterfaces();
 }
 
-void Configuration::loadSingleConfigFile(const std::filesystem::path& jsonPath,
-                                         const nlohmann::json& schema)
+void Configuration::loadSingleConfigFile(
+    const std::filesystem::path& jsonPath,
+    const config_validation::Validator* validator)
 {
     std::ifstream jsonStream(jsonPath.c_str());
     if (!jsonStream.good())
@@ -44,9 +82,8 @@ void Configuration::loadSingleConfigFile(const std::filesystem::path& jsonPath,
         return;
     }
 
-    if (ENABLE_RUNTIME_VALIDATE_JSON && !validateJson(schema, data))
+    if (validator != nullptr && !isValidConfigFile(*validator, data, jsonPath))
     {
-        lg2::error("Error validating {PATH}", "PATH", jsonPath.string());
         return;
     }
 
@@ -87,23 +124,20 @@ void Configuration::loadConfigurations()
         return;
     }
 
-    nlohmann::json schema;
+    std::unique_ptr<config_validation::Validator> validator;
 
     if constexpr (ENABLE_RUNTIME_VALIDATE_JSON)
     {
-        std::ifstream schemaStream(schemaDirectory / "global.json");
-        if (!schemaStream.good())
+        try
         {
-            lg2::error(
-                "Cannot open schema file,  cannot validate JSON, exiting");
-            std::exit(EXIT_FAILURE);
-            return;
+            validator = std::make_unique<config_validation::Validator>(
+                schemaDirectory / "global.json");
         }
-        schema = nlohmann::json::parse(schemaStream, nullptr, false, true);
-        if (schema.is_discarded())
+        catch (const std::exception& e)
         {
             lg2::error(
-                "Illegal schema file detected, cannot validate JSON, exiting");
+                "Cannot compile schema file, cannot validate JSON, exiting: {ERROR}",
+                "ERROR", std::string(e.what()));
             std::exit(EXIT_FAILURE);
             return;
         }
@@ -111,7 +145,7 @@ void Configuration::loadConfigurations()
 
     for (auto& jsonPath : jsonPaths)
     {
-        loadSingleConfigFile(jsonPath, schema);
+        loadSingleConfigFile(jsonPath, validator.get());
     }
 
     const auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(
@@ -142,18 +176,6 @@ void deriveNewConfiguration(const SystemConfiguration& oldConfiguration,
             it++;
         }
     }
-}
-
-// validates a given input(configuration) with a given json schema file.
-bool validateJson(const nlohmann::json& schemaFile, const nlohmann::json& input)
-{
-    valijson::Schema schema;
-    valijson::SchemaParser parser;
-    valijson::adapters::NlohmannJsonAdapter schemaAdapter(schemaFile);
-    parser.populateSchema(schemaAdapter, schema);
-    valijson::Validator validator;
-    valijson::adapters::NlohmannJsonAdapter targetAdapter(input);
-    return validator.validate(schema, targetAdapter, nullptr);
 }
 
 // Extract the D-Bus interfaces to probe from the JSON config files.
