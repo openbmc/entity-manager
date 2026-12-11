@@ -1,6 +1,7 @@
 #pragma once
 
 #include "config_pointer.hpp"
+#include "config_validation.hpp"
 #include "em_config.hpp"
 #include "system_configuration.hpp"
 
@@ -27,7 +28,7 @@ class Configuration
 
   private:
     void loadSingleConfigFile(const std::filesystem::path& jsonPath,
-                              const nlohmann::json& schema);
+                              const config_validation::Validator* validator);
     std::vector<std::filesystem::path> configurationDirectories;
 };
 
@@ -47,6 +48,3 @@ bool setJsonFromPointer(const ConfigPointer& configPtr, const JsonType& value,
 
 void deriveNewConfiguration(const SystemConfiguration& oldConfiguration,
                             SystemConfiguration& newConfiguration);
-
-bool validateJson(const nlohmann::json& schemaFile,
-                  const nlohmann::json& input);

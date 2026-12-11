@@ -97,8 +97,9 @@ TEST_F(AddObjectTest, AddObject)
     using Params = std::flat_map<std::string, dbus_interface::JsonVariantType,
                                  std::less<>>;
     iface->addObject(Params{{"Name", std::string{"Sensor1"}},
-                            {"Type", std::string{"Temperature"}},
-                            {"Address", uint64_t{0x41}}},
+                            {"Type", std::string{"TMP75"}},
+                            {"Bus", uint64_t{24}},
+                            {"Address", std::string{"0x41"}}},
                      sysConfig, kBoardId, boardPath, kBoardId);
 
     const auto exposes = sysConfig[kBoardId].toJson().at("Exposes");
@@ -109,8 +110,8 @@ TEST_F(AddObjectTest, AddObject)
     ASSERT_TRUE(f.is_open());
     auto onDisk = nlohmann::json::parse(f);
     EXPECT_EQ(onDisk[kBoardId]["Exposes"][0]["Name"], "Sensor1");
-    EXPECT_EQ(onDisk[kBoardId]["Exposes"][0]["Type"], "Temperature");
-    EXPECT_EQ(onDisk[kBoardId]["Exposes"][0]["Address"], uint64_t{0x41});
+    EXPECT_EQ(onDisk[kBoardId]["Exposes"][0]["Type"], "TMP75");
+    EXPECT_EQ(onDisk[kBoardId]["Exposes"][0]["Address"], "0x41");
 }
 
 class AddObjectExposesTest : public AddObjectTest
@@ -139,9 +140,11 @@ class AddObjectExposesTest : public AddObjectTest
         using Params =
             std::flat_map<std::string, dbus_interface::JsonVariantType,
                           std::less<>>;
-        iface->addObject(
-            Params{{"Name", name}, {"Type", std::string{"Temperature"}}},
-            sysConfig, kBoardId, boardPath, kBoardId);
+        iface->addObject(Params{{"Name", name},
+                                {"Type", std::string{"TMP75"}},
+                                {"Bus", uint64_t{24}},
+                                {"Address", std::string{"0x4a"}}},
+                         sysConfig, kBoardId, boardPath, kBoardId);
     }
 
     nlohmann::json exposes()
@@ -152,7 +155,8 @@ class AddObjectExposesTest : public AddObjectTest
 
 static nlohmann::json expose(const std::string& name)
 {
-    return {{"Name", name}, {"Type", "Temperature"}};
+    return {
+        {"Name", name}, {"Type", "TMP75"}, {"Bus", 24}, {"Address", "0x4a"}};
 }
 
 static nlohmann::json disabledExpose(const std::string& name)
@@ -227,8 +231,11 @@ class ConfigObjectTest : public AddObjectExposesTest
         using Params =
             std::flat_map<std::string, dbus_interface::JsonVariantType,
                           std::less<>>;
-        iface->addObject(Params{{"Name", name}, {"Type", type}}, sysConfig,
-                         kBoardId, boardPath, kBoardId);
+        iface->addObject(Params{{"Name", name},
+                                {"Type", type},
+                                {"Bus", uint64_t{24}},
+                                {"Address", std::string{"0x4a"}}},
+                         sysConfig, kBoardId, boardPath, kBoardId);
         return boardPath / name;
     }
 
@@ -278,20 +285,20 @@ class ConfigObjectTest : public AddObjectExposesTest
 
 TEST_F(ConfigObjectTest, DeleteRemovesConfigObject)
 {
-    const sdbusplus::object_path path = add("Zone", "Pid.Zone");
+    const sdbusplus::object_path path = add("Zone", "TMP75");
     EXPECT_TRUE(exposesConfigObject(path));
 
-    remove(path, "Pid.Zone");
+    remove(path, "TMP75");
     EXPECT_FALSE(exposesConfigObject(path));
 }
 
 TEST_F(ConfigObjectTest, SharedNameKeepsConfigObjectUntilLastDelete)
 {
-    const sdbusplus::object_path path = add("Shared", "Pid.Zone");
+    const sdbusplus::object_path path = add("Shared", "TMP421");
     add("Shared", "TMP75");
     EXPECT_TRUE(exposesConfigObject(path));
 
-    remove(path, "Pid.Zone");
+    remove(path, "TMP421");
     EXPECT_TRUE(exposesConfigObject(path));
 
     remove(path, "TMP75");
@@ -300,13 +307,13 @@ TEST_F(ConfigObjectTest, SharedNameKeepsConfigObjectUntilLastDelete)
 
 TEST_F(ConfigObjectTest, RenameKeepsConfigObject)
 {
-    const sdbusplus::object_path path = add("RenameSource", "Pid.Zone");
+    const sdbusplus::object_path path = add("RenameSource", "TMP421");
     add("RenameSource", "TMP75");
 
     call(path, "org.freedesktop.DBus.Properties", "Set",
          std::string{"xyz.openbmc_project.Configuration.TMP75"},
          std::string{"Name"}, std::variant<std::string>{"Renamed"});
-    remove(path, "Pid.Zone");
+    remove(path, "TMP421");
     EXPECT_TRUE(exposesConfigObject(path));
 
     remove(path, "TMP75");
@@ -315,7 +322,7 @@ TEST_F(ConfigObjectTest, RenameKeepsConfigObject)
 
 TEST_F(ConfigObjectTest, RemoveDeviceInterfacesRemovesConfigObject)
 {
-    const sdbusplus::object_path path = add("Zone", "Pid.Zone");
+    const sdbusplus::object_path path = add("Zone", "TMP75");
     EXPECT_TRUE(exposesConfigObject(path));
 
     iface->removeDeviceInterfaces(sysConfig[kBoardId]);
@@ -328,7 +335,10 @@ TEST_F(ConfigObjectTest, BoardHasAddObject)
 
     call(boardPath, "xyz.openbmc_project.AddObject", "AddObject",
          std::map<std::string, std::variant<std::string>>{
-             {"Name", "Zone"}, {"Type", "Pid.Zone"}});
+             {"Name", "Zone"},
+             {"Type", "TMP75"},
+             {"Bus", "24"},
+             {"Address", "0x4a"}});
     EXPECT_EQ(sysConfig[kBoardId].exposesRecords.size(), 1U);
 }
 
@@ -339,7 +349,10 @@ TEST_F(ConfigObjectTest, PlatformHasNoAddObject)
 
     EXPECT_TRUE(tryCall(boardPath, "xyz.openbmc_project.AddObject", "AddObject",
                         std::map<std::string, std::variant<std::string>>{
-                            {"Name", "Zone"}, {"Type", "Pid.Zone"}}));
+                            {"Name", "Zone"},
+                            {"Type", "TMP75"},
+                            {"Bus", "24"},
+                            {"Address", "0x4a"}}));
     EXPECT_TRUE(sysConfig[kBoardId].exposesRecords.empty());
 }
 
