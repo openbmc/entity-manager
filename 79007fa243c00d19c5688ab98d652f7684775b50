@@ -47,6 +47,30 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "eb6ed9f2_f89f0ebb",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 7
+      },
+      "lineNbr": 13,
+      "author": {
+        "id": 1002134
+      },
+      "writtenOn": "2026-12-11T09:48:35Z",
+      "side": 1,
+      "message": "I think the T1, T22 and T2 SCM files on SCM board 2700 describe the same hardware so they could share one config.\n\nI pushed change [98362] as a reference for one way to do that. It keeps the fan config in a Chassis config per sled type, so the SCM config only holds the hardware. It changes where the fan config is defined on every Yosemite5 platform, so the fan behavior needs to be verified on each of them first.\n\nI am not sure if this matches what you had in mind. Would this direction be okay with you?\n\n[98362]: https://gerrit.openbmc.org/c/openbmc/entity-manager/+/98362",
+      "parentUuid": "a32dd666_9beeebda",
+      "range": {
+        "startLine": 9,
+        "startChar": 0,
+        "endLine": 13,
+        "endChar": 65
+      },
+      "revId": "79007fa243c00d19c5688ab98d652f7684775b50",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "0162388f_66f55c86",
