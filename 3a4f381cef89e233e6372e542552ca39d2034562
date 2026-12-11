@@ -1,0 +1,67 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "51f377d2_56787a71",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-11T10:49:22Z",
+      "side": 1,
+      "message": "Testing features with a hardware dependency benefits from testing on hardware or qemu. You can look up which kernel drivers are suitable for setting up a test environment.",
+      "revId": "3a4f381cef89e233e6372e542552ca39d2034562",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f419c071_a34204f8",
+        "filename": "src/gpio-presence/gpio_presence_manager.cpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 127,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-11T10:49:22Z",
+      "side": 1,
+      "message": "what is `boost::scope::scope_exit` ? We do not use this anywhere else. WHy do we need it here?",
+      "range": {
+        "startLine": 127,
+        "startChar": 6,
+        "endLine": 127,
+        "endChar": 32
+      },
+      "revId": "3a4f381cef89e233e6372e542552ca39d2034562",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "febab641_f0b4bc84",
+        "filename": "src/gpio-presence/gpio_presence_manager.cpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 127,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-11T10:49:22Z",
+      "side": 1,
+      "message": "please do not capture everything by reference. capture only what you need.",
+      "range": {
+        "startLine": 127,
+        "startChar": 40,
+        "endLine": 127,
+        "endChar": 44
+      },
+      "revId": "3a4f381cef89e233e6372e542552ca39d2034562",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
