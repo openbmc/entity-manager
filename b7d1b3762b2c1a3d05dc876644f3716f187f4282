@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "70b44a94_3c6452a3",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 10
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-11T17:53:03Z",
+      "side": 1,
+      "message": "Thanks for your ongoing work 👍",
+      "revId": "b7d1b3762b2c1a3d05dc876644f3716f187f4282",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5c996021_1fd3d88e",
+        "filename": "src/entity_manager/perform_scan.cpp",
+        "patchSetId": 10
+      },
+      "lineNbr": 509,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-11T17:53:03Z",
+      "side": 1,
+      "message": "Why do we drop it here and skip it during publishing as well?\n\nWhy do we need to check it in two places.\n\nJust skipping whatever collides on publication sounds less destructive than deleting the object, would that work for you?",
+      "revId": "b7d1b3762b2c1a3d05dc876644f3716f187f4282",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
