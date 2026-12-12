@@ -34,7 +34,7 @@ test(
         '../src/fru_device/fru_utils.cpp',
         '../src/fru_device/fru_reader.cpp',
         '../src/fru_device/gzip_utils.cpp',
-        cpp_args: test_boost_args,
+        cpp_args: test_boost_args + [fru_resize_arg],
         dependencies: [
             boost,
             gmock,
