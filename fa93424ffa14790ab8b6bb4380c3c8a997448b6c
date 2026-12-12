@@ -56,6 +56,30 @@
       },
       "revId": "fa93424ffa14790ab8b6bb4380c3c8a997448b6c",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "64c870aa_fafe0785",
+        "filename": "test/fru_device/test_fru-utils.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 909,
+      "author": {
+        "id": 1003207
+      },
+      "writtenOn": "2026-12-12T03:53:50Z",
+      "side": 1,
+      "message": "Thanks for the suggestion. \n\nI moved the tests to a separate dependent change (https://gerrit.openbmc.org/c/openbmc/entity-manager/+/98394).\n\nWhen tests are enabled, Meson builds and runs the FRU tests twice: once with resizing enabled and once disabled,regardless of the daemon’s resize option. \nI verified both test variants locally with the daemon option set to both values.",
+      "parentUuid": "557a9a2d_c7a8f73c",
+      "range": {
+        "startLine": 909,
+        "startChar": 0,
+        "endLine": 909,
+        "endChar": 2
+      },
+      "revId": "fa93424ffa14790ab8b6bb4380c3c8a997448b6c",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
