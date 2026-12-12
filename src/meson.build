@@ -1,5 +1,8 @@
 cpp_args = boost_args + ['-DPACKAGE_DIR="' + packagedir + '/"']
 cpp_args += ['-DSYSCONF_DIR="' + sysconfdir + '/"']
+fru_resize_arg = '-DENABLE_FRU_AREA_RESIZE=' + (
+    get_option('fru-device-resizefru') ? '1' : '0'
+)
 installdir = join_paths(get_option('libexecdir'), 'entity-manager')
 
 utils_lib = static_library(
