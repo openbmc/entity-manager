@@ -22,6 +22,30 @@
       },
       "revId": "c05f9216422f50b0797c6b85c9e5503311e9c7f2",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5fbad7df_36d0121c",
+        "filename": "configurations/meta/yv5/yosemite5_t2_chassis.json",
+        "patchSetId": 2
+      },
+      "lineNbr": 483,
+      "author": {
+        "id": 1002134
+      },
+      "writtenOn": "2026-12-12T12:07:30Z",
+      "side": 1,
+      "message": "On the T2 systems I checked, `PRODUCT_INFO_AM2` is `N/A` on the SCM FRU and set on the Motherboard FRU. In principle I think a DC-SCM can be shared by more than one sled type, and sharing it should not make a `Probe` load the wrong fan config. For these reasons, the T2 `Probe` now reads the Motherboard FRU and ANDs `PRODUCT_INFO_AM2` in a single statement. Thanks for the suggestion.\n\nI do not have a system with a 2600 SCM. If it should be matched explicitly in the same way, could you tell me its `BOARD_PRODUCT_NAME`? I will update this change if other FRU combinations, hot-plug scenarios or unexpected behavior need to be handled.",
+      "parentUuid": "2a756230_aa598b09",
+      "range": {
+        "startLine": 479,
+        "startChar": 0,
+        "endLine": 483,
+        "endChar": 6
+      },
+      "revId": "c05f9216422f50b0797c6b85c9e5503311e9c7f2",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
