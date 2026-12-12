@@ -1,7 +1,6 @@
 test_boost_args = boost_args + ['-DBOOST_ASIO_DISABLE_THREADS'] + [
     '-DENABLE_FRU_UPDATE_PROPERTY=1',
 ]
-test_boost_args += [fru_resize_arg]
 gtest = dependency('gtest', main: true, disabler: true, required: false)
 gmock = dependency('gmock', disabler: true, required: false)
 
@@ -26,29 +25,33 @@ test(
     timeout: 120,
 )
 
-test(
-    'test_fru_utils',
-    executable(
-        'test_fru_utils',
-        'fru_device/test_fru-utils.cpp',
-        'fru_device/test_gzip-utils.cpp',
-        '../src/fru_device/fru_utils.cpp',
-        '../src/fru_device/fru_reader.cpp',
-        '../src/fru_device/gzip_utils.cpp',
-        cpp_args: test_boost_args,
-        dependencies: [
-            boost,
-            gmock,
-            gtest,
-            libxml2_dep,
-            phosphor_logging_dep,
-            sdbusplus,
-            zlib_dep,
-        ],
-        link_with: utils_lib,
-        include_directories: test_include_dir,
-    ),
-)
+foreach resize : ['0', '1']
+    test_name = 'test_fru_utils_resize_' + resize
+    resize_args = ['-DENABLE_FRU_AREA_RESIZE=' + resize]
+    test(
+        test_name,
+        executable(
+            test_name,
+            'fru_device/test_fru-utils.cpp',
+            'fru_device/test_gzip-utils.cpp',
+            '../src/fru_device/fru_utils.cpp',
+            '../src/fru_device/fru_reader.cpp',
+            '../src/fru_device/gzip_utils.cpp',
+            cpp_args: test_boost_args + resize_args,
+            dependencies: [
+                boost,
+                gmock,
+                gtest,
+                libxml2_dep,
+                phosphor_logging_dep,
+                sdbusplus,
+                zlib_dep,
+            ],
+            link_with: utils_lib,
+            include_directories: test_include_dir,
+        ),
+    )
+endforeach
 
 test(
     'test_topology',
