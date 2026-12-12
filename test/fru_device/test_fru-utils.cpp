@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <iterator>
+#include <numeric>
 #include <vector>
 
 #include "gmock/gmock.h"
@@ -896,6 +897,69 @@ TEST(SetFieldTest, FindsEndMarkerBeforePadding)
         setField(fruAreas::fruAreaChassis, area, "CHASSIS_PART_NUMBER", "CD"));
     EXPECT_EQ(area.size(), 8U);
     EXPECT_EQ(area[6], 0xc1);
+}
+
+TEST(SetFieldTest, ResizingAcrossBlockBoundary)
+{
+    std::vector<uint8_t> area = {0x01, 0x01, 0x17, 0xc2, 'A', 'B', 0xc1, 0xe1};
+    const auto original = area;
+
+    const bool updated = setField(fruAreas::fruAreaChassis, area,
+                                  "CHASSIS_PART_NUMBER", "ABCDE");
+    if constexpr (FRU_RESIZE_TEST_ENABLED)
+    {
+        ASSERT_TRUE(updated);
+        ASSERT_EQ(area.size(), 16U);
+        EXPECT_EQ(area[1], 2);
+        EXPECT_EQ(area[3], 0xc5);
+        EXPECT_TRUE(std::equal(area.begin() + 4, area.begin() + 9, "ABCDE"));
+        EXPECT_EQ(area[9], 0xc1);
+        EXPECT_EQ(std::accumulate(area.begin(), area.end(), 0) & 0xff, 0);
+
+        ASSERT_TRUE(setField(fruAreas::fruAreaChassis, area,
+                             "CHASSIS_PART_NUMBER", "AB"));
+        ASSERT_EQ(area.size(), 8U);
+        EXPECT_EQ(area[1], 1);
+        EXPECT_EQ(area[3], 0xc2);
+        EXPECT_EQ(area[4], 'A');
+        EXPECT_EQ(area[5], 'B');
+        EXPECT_EQ(area[6], 0xc1);
+        EXPECT_EQ(std::accumulate(area.begin(), area.end(), 0) & 0xff, 0);
+    }
+    else
+    {
+        EXPECT_FALSE(updated);
+        EXPECT_EQ(area, original);
+
+        std::vector<uint8_t> largeArea = {0x01, 0x02, 0x17, 0xc5, 'A',  'B',
+                                          'C',  'D',  'E',  0xc1, 0x00, 0x00,
+                                          0x00, 0x00, 0x00, 0x11};
+        const auto originalLargeArea = largeArea;
+        EXPECT_FALSE(setField(fruAreas::fruAreaChassis, largeArea,
+                              "CHASSIS_PART_NUMBER", "AB"));
+        EXPECT_EQ(largeArea, originalLargeArea);
+    }
+}
+
+TEST(UpdateAddPropertyTest, MissingAreaRespectsResizeOption)
+{
+    std::vector<uint8_t> fruData = {0x01, 0, 0, 0, 0, 0, 0, 0xff};
+    const auto original = fruData;
+    const bool updated =
+        updateAddProperty("AB", "CHASSIS_PART_NUMBER", fruData);
+
+    if constexpr (FRU_RESIZE_TEST_ENABLED)
+    {
+        ASSERT_TRUE(updated);
+        std::flat_map<std::string, std::string, std::less<>> fields;
+        EXPECT_NE(formatIPMIFRU(fruData, fields), resCodes::resErr);
+        EXPECT_EQ(fields["CHASSIS_PART_NUMBER"], "AB");
+    }
+    else
+    {
+        EXPECT_FALSE(updated);
+        EXPECT_EQ(fruData, original);
+    }
 }
 
 TEST(ReassembleFruDataTest, UnalignedFails)

@@ -25,29 +25,42 @@ test(
     timeout: 120,
 )
 
-test(
-    'test_fru_utils',
-    executable(
-        'test_fru_utils',
-        'fru_device/test_fru-utils.cpp',
-        'fru_device/test_gzip-utils.cpp',
-        '../src/fru_device/fru_utils.cpp',
-        '../src/fru_device/fru_reader.cpp',
-        '../src/fru_device/gzip_utils.cpp',
-        cpp_args: test_boost_args,
-        dependencies: [
-            boost,
-            gmock,
-            gtest,
-            libxml2_dep,
-            phosphor_logging_dep,
-            sdbusplus,
-            zlib_dep,
-        ],
-        link_with: utils_lib,
-        include_directories: test_include_dir,
-    ),
-)
+foreach resize : ['0', '1']
+    test_name = 'test_fru_utils_resize_' + resize
+    resize_args = ['-DFRU_RESIZE_TEST_ENABLED=' + resize]
+    if is_variable('fru_resize_arg')
+        # The source change uses a numeric value instead of an undefined macro.
+        resize_args += [
+            '-UENABLE_FRU_AREA_RESIZE',
+            '-DENABLE_FRU_AREA_RESIZE=' + resize,
+        ]
+    elif resize == '1'
+        resize_args += ['-DENABLE_FRU_AREA_RESIZE']
+    endif
+    test(
+        test_name,
+        executable(
+            test_name,
+            'fru_device/test_fru-utils.cpp',
+            'fru_device/test_gzip-utils.cpp',
+            '../src/fru_device/fru_utils.cpp',
+            '../src/fru_device/fru_reader.cpp',
+            '../src/fru_device/gzip_utils.cpp',
+            cpp_args: test_boost_args + resize_args,
+            dependencies: [
+                boost,
+                gmock,
+                gtest,
+                libxml2_dep,
+                phosphor_logging_dep,
+                sdbusplus,
+                zlib_dep,
+            ],
+            link_with: utils_lib,
+            include_directories: test_include_dir,
+        ),
+    )
+endforeach
 
 test(
     'test_topology',
