@@ -1332,20 +1332,21 @@ bool setField(const fruAreas& fruAreaToUpdate, std::vector<uint8_t>& areaData,
     }
 
     size_t newSizePadded = getBlockCount(*newSize);
-#ifndef ENABLE_FRU_AREA_RESIZE
-
-    size_t oldSizePadded = getBlockCount(*oldSize);
-
-    if (newSizePadded != oldSizePadded)
+    if constexpr (!ENABLE_FRU_AREA_RESIZE)
     {
-        lg2::error(
-            "FRU area {AREA} resize is disabled, cannot increase size from {OLD_SIZE} to {NEW_SIZE}",
-            "AREA", getFruAreaName(fruAreaToUpdate), "OLD_SIZE",
-            static_cast<int>(oldSizePadded), "NEW_SIZE",
-            static_cast<int>(newSizePadded));
-        return false;
+        size_t oldSizePadded = getBlockCount(*oldSize);
+
+        if (newSizePadded != oldSizePadded)
+        {
+            lg2::error(
+                "FRU area {AREA} resize is disabled, cannot increase size "
+                "from {OLD_SIZE} to {NEW_SIZE}",
+                "AREA", getFruAreaName(fruAreaToUpdate), "OLD_SIZE",
+                static_cast<int>(oldSizePadded), "NEW_SIZE",
+                static_cast<int>(newSizePadded));
+            return false;
+        }
     }
-#endif
     // Resize the buffer as per numOfBlocks & pad with zeros
     tmpBuffer.resize(newSizePadded * fruBlockSize, 0);
 
@@ -1651,14 +1652,14 @@ bool updateAddProperty(const std::string& propertyValue,
         areasData[static_cast<size_t>(fruAreaToUpdate)];
     if (areaData.empty())
     {
-        // If ENABLE_FRU_AREA_RESIZE is not defined then return with failure
-#ifndef ENABLE_FRU_AREA_RESIZE
-        lg2::error(
-            "FRU area {AREA} not present and ENABLE_FRU_AREA_RESIZE is not set. "
-            "Returning failure.",
-            "AREA", areaName);
-        return false;
-#endif
+        if constexpr (!ENABLE_FRU_AREA_RESIZE)
+        {
+            lg2::error(
+                "FRU area {AREA} not present and ENABLE_FRU_AREA_RESIZE is "
+                "not set. Returning failure.",
+                "AREA", areaName);
+            return false;
+        }
         if (!createDummyArea(fruAreaToUpdate, areaData))
         {
             lg2::error("Failed to create dummy area for {AREA}", "AREA",

@@ -1,6 +1,7 @@
 test_boost_args = boost_args + ['-DBOOST_ASIO_DISABLE_THREADS'] + [
     '-DENABLE_FRU_UPDATE_PROPERTY=1',
 ]
+test_boost_args += [fru_resize_arg]
 gtest = dependency('gtest', main: true, disabler: true, required: false)
 gmock = dependency('gmock', disabler: true, required: false)
 
