@@ -1,0 +1,44 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "df5f01ba_fd25ace9",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 13
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-14T11:36:20Z",
+      "side": 1,
+      "message": "i did not find any actual bug, just some ideas to further split and simplify. Thanks for your ongoing work 👍",
+      "revId": "7335bd967a7ffc58b9e1d3163c7a608117bc2319",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2fe6a580_2feb5fa6",
+        "filename": "src/fru_device/fru_device.cpp",
+        "patchSetId": 13
+      },
+      "lineNbr": 1407,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-14T11:36:20Z",
+      "side": 1,
+      "message": "given that all `runRescan` call sites now only pass a lambda that calls `findI2CDevices`, do we need to pass a callback?\n\nIt might make testing easier but the code ends up more complicated.\n\nCould `runRescan` call `findI2CDevices` directly?\n\nFor testing, perhaps the called functions can be replaced via weak symbol or moving it into another translation unit. The functions doing ioctls may need to be broken out in separate patches to be able to do this and test it properly.",
+      "range": {
+        "startLine": 1400,
+        "startChar": 4,
+        "endLine": 1407,
+        "endChar": 37
+      },
+      "revId": "7335bd967a7ffc58b9e1d3163c7a608117bc2319",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}

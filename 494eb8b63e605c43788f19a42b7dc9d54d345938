@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a5472d52_f091889c",
+        "filename": "src/fru_device/fru_device.cpp",
+        "patchSetId": 13
+      },
+      "lineNbr": 878,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-14T11:36:20Z",
+      "side": 0,
+      "message": "Thanks for getting rid of the destructor callback contraption here and making the control flow more readable.\n\nBased on your own estimate, would it simplify the changes to split this patch into a refactoring (removing `FindDevicesWithCallback`) and the behavior change?\n\ne.g.\n\n- patch 1: remove FindDevicesWithCallback\n- patch 2: avoid removing probe interfaces before scan",
+      "range": {
+        "startLine": 849,
+        "startChar": 0,
+        "endLine": 878,
+        "endChar": 2
+      },
+      "revId": "494eb8b63e605c43788f19a42b7dc9d54d345938",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
