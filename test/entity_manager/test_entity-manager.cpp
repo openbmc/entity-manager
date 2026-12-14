@@ -4,6 +4,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include <limits>
 #include <string>
 #include <variant>
 
@@ -159,6 +160,18 @@ TEST(TemplateCharReplace, preservesFailedExpression)
     EXPECT_FALSE(
         em_utils::templateCharReplaceStr(value, data, 3, std::nullopt));
     EXPECT_EQ(value, "$index + 2 / 0");
+}
+
+TEST(TemplateCharReplace, preservesOverflowingExpression)
+{
+    std::string value =
+        "$index + " + std::to_string(std::numeric_limits<int>::max());
+    const std::string original = value;
+    DBusInterface data;
+
+    EXPECT_FALSE(
+        em_utils::templateCharReplaceStr(value, data, 1, std::nullopt));
+    EXPECT_EQ(value, original);
 }
 
 TEST(TemplateCharReplace, preservesFailedExpressionMalformedOperand)
