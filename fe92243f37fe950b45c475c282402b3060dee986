@@ -16,6 +16,24 @@
       "message": "From patchset 1 to patchset 3 you changed it here to split the log message into two separate strings.\n\nRefer to Matt\u0027s comment on your abandoned patch (\"Wrap long C++ source and test lines\")\n\nhttps://gerrit.openbmc.org/c/openbmc/entity-manager/+/97353/comments/e88685ae_a43844a1\n\nAnd your response\n\n\u003e Understood.\nI’ll keep long string literals intact for searchability rather than split them just to meet the column limit.\nWith this project configuration, clang-format 23.1.6 preserves the long literal and wraps the surrounding call instead.",
       "revId": "fe92243f37fe950b45c475c282402b3060dee986",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "937a287a_06c85ec3",
+        "filename": "src/fru_device/fru_utils.cpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 1342,
+      "author": {
+        "id": 1003207
+      },
+      "writtenOn": "2026-12-14T03:13:37Z",
+      "side": 1,
+      "message": "Thanks for the reminder. \nI restored this log message as one intact string literal for searchability. \nWith Entity Manager’s formatting configuration, clang-format 23.1.8 preserves the literal and formats the surrounding call.",
+      "parentUuid": "9f2b5964_fa3520cf",
+      "revId": "fe92243f37fe950b45c475c282402b3060dee986",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
