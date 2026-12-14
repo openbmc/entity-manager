@@ -50,6 +50,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "7982552b_2f110c4e",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 26,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-14T16:35:34Z",
+      "side": 1,
+      "message": "\u003e The temporary fix casts offset to size_t in getDataTempl() so the arguments to std::min have matching types on 32-bit ARM.\n\n\n\u003e and neither workaround is included in this changeset.\n\nTesting should be somewhat reproducible. If you need workarounds please put the relevant steps and diffs in the commit message.\n\nIdeally someone else would be able to reproduce your testing based on the information provided, if they have access to the same hardware.",
+      "parentUuid": "a8ce3be0_18a0869b",
+      "range": {
+        "startLine": 25,
+        "startChar": 2,
+        "endLine": 26,
+        "endChar": 30
+      },
+      "revId": "795ce5aa5d9c7f1af07fb5f1c1716da254304563",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "8fc1cfd7_60a50657",
         "filename": "test/fru_device/test_fru-utils.cpp",
         "patchSetId": 3
