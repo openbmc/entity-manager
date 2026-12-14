@@ -1,0 +1,73 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e9007448_1d7cba62",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 26,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-14T10:21:58Z",
+      "side": 1,
+      "message": "\u003e QEMU used a temporary 32-bit test-helper fix and\n  disabled warnings as errors.\n\nWhat is a \u0027temporary 32-bit test-helper fix\u0027 ?\n\nAnd why disable warnings as errors?\n\nIs there a separate issue?",
+      "range": {
+        "startLine": 25,
+        "startChar": 2,
+        "endLine": 26,
+        "endChar": 30
+      },
+      "revId": "795ce5aa5d9c7f1af07fb5f1c1716da254304563",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8fc1cfd7_60a50657",
+        "filename": "test/fru_device/test_fru-utils.cpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 917,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-14T10:21:58Z",
+      "side": 1,
+      "message": "```suggestion\n        EXPECT_EQ(calculateChecksum(area), 0);\n```\n\nnit: would prefer to spell it out what we are doing here and re-use existing functions instead of re-implementing checksum check inline.",
+      "range": {
+        "startLine": 917,
+        "startChar": 0,
+        "endLine": 917,
+        "endChar": 2
+      },
+      "revId": "795ce5aa5d9c7f1af07fb5f1c1716da254304563",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c36572c9_f20e9d36",
+        "filename": "test/fru_device/test_fru-utils.cpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 927,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-14T10:21:58Z",
+      "side": 1,
+      "message": "```suggestion\n        EXPECT_EQ(calculateChecksum(area), 0);\n```",
+      "range": {
+        "startLine": 927,
+        "startChar": 0,
+        "endLine": 927,
+        "endChar": 2
+      },
+      "revId": "795ce5aa5d9c7f1af07fb5f1c1716da254304563",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
