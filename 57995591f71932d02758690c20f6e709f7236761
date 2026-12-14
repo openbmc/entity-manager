@@ -1,0 +1,119 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "993bbf9a_446972c5",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 5
+      },
+      "lineNbr": 26,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-14T16:19:53Z",
+      "side": 1,
+      "message": "If the busses and addresses are stable, can we find that FRU eeprom via `xyz.openbmc_project.Inventory.Item.I2CDevice` interface and `Bus`/ `Address` property via the mapper?",
+      "range": {
+        "startLine": 20,
+        "startChar": 1,
+        "endLine": 26,
+        "endChar": 68
+      },
+      "revId": "57995591f71932d02758690c20f6e709f7236761",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "dac02a3c_ea2c85a4",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 5
+      },
+      "lineNbr": 45,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-14T16:19:53Z",
+      "side": 1,
+      "message": "An object path leaf is not a stable location identity (from hw perspective) if an eeprom write can change it. Given your use case involves buses and addresses that you know to be stable\n\n\u003e On Clemente, the four cable cartridges are on bus 12/13, 0x54/0x55 \n\ncan we use that information to find it?\n\nCan you share more information about the use-case and which upstream service is having a regression ?",
+      "range": {
+        "startLine": 38,
+        "startChar": 1,
+        "endLine": 45,
+        "endChar": 60
+      },
+      "revId": "57995591f71932d02758690c20f6e709f7236761",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cbd3bab3_e6798b61",
+        "filename": "src/fru_device/fru_device.cpp",
+        "patchSetId": 5
+      },
+      "lineNbr": 908,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-14T16:19:53Z",
+      "side": 1,
+      "message": "```suggestion\n    const sdbusplus::object_path objectPath \u003d\n```",
+      "range": {
+        "startLine": 908,
+        "startChar": 10,
+        "endLine": 908,
+        "endChar": 21
+      },
+      "revId": "57995591f71932d02758690c20f6e709f7236761",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "657f581b_5f77e587",
+        "filename": "src/fru_device/fru_device.hpp",
+        "patchSetId": 5
+      },
+      "lineNbr": 26,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-14T16:19:53Z",
+      "side": 1,
+      "message": "IMO object paths should be stored as `sdbusplus::object_path` to prevent confusion with other paths like filesystem path, json pointer path, URL path, ...",
+      "range": {
+        "startLine": 26,
+        "startChar": 0,
+        "endLine": 26,
+        "endChar": 32
+      },
+      "revId": "57995591f71932d02758690c20f6e709f7236761",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "00432012_2b39a40f",
+        "filename": "src/fru_device/fru_utils.hpp",
+        "patchSetId": 5
+      },
+      "lineNbr": 180,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-14T16:19:53Z",
+      "side": 1,
+      "message": "```suggestion\nsdbusplus::object_path resolveFruObjectPath(const std::string\u0026 basePath,\n```",
+      "range": {
+        "startLine": 180,
+        "startChar": 0,
+        "endLine": 180,
+        "endChar": 11
+      },
+      "revId": "57995591f71932d02758690c20f6e709f7236761",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
