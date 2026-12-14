@@ -26,6 +26,30 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "caa80391_06c3963f",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 19,
+      "author": {
+        "id": 1003207
+      },
+      "writtenOn": "2026-12-14T12:43:29Z",
+      "side": 1,
+      "message": "The Redfish status check was added earlier as a general sanity test to confirm the service stays reachable after the change. It is not specific to this patch. \nNow remove it with a more targeted test if you prefer.",
+      "parentUuid": "3c8263e5_1f8683e2",
+      "range": {
+        "startLine": 18,
+        "startChar": 1,
+        "endLine": 19,
+        "endChar": 39
+      },
+      "revId": "e9cb800130c824a4fb57acbd3fa8a6df70280829",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "8b4d8018_ca651106",
         "filename": "/PATCHSET_LEVEL",
         "patchSetId": 1
