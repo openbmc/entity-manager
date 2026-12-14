@@ -24,6 +24,30 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "a8ce3be0_18a0869b",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 26,
+      "author": {
+        "id": 1003207
+      },
+      "writtenOn": "2026-12-14T16:04:58Z",
+      "side": 1,
+      "message": "The temporary fix casts offset to size_t in getDataTempl() so the arguments to std::min have matching types on 32-bit ARM.\n\nI disabled warnings as errors because existing tests produce signedness warnings. On rerun, I kept warnings as errors enabled except for -Wsign-compare. These are separate test-build issues, and neither workaround is included in this changeset. \nI have not created a separate issue.",
+      "parentUuid": "e9007448_1d7cba62",
+      "range": {
+        "startLine": 25,
+        "startChar": 2,
+        "endLine": 26,
+        "endChar": 30
+      },
+      "revId": "795ce5aa5d9c7f1af07fb5f1c1716da254304563",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "8fc1cfd7_60a50657",
@@ -47,6 +71,30 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "47479ddd_9ef9e0ec",
+        "filename": "test/fru_device/test_fru-utils.cpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 917,
+      "author": {
+        "id": 1003207
+      },
+      "writtenOn": "2026-12-14T16:04:58Z",
+      "side": 1,
+      "message": "Thanks. I’ve updated the proposed patch to use calculateChecksum() in both places.",
+      "parentUuid": "8fc1cfd7_60a50657",
+      "range": {
+        "startLine": 917,
+        "startChar": 0,
+        "endLine": 917,
+        "endChar": 2
+      },
+      "revId": "795ce5aa5d9c7f1af07fb5f1c1716da254304563",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "c36572c9_f20e9d36",
@@ -60,6 +108,30 @@
       "writtenOn": "2026-12-14T10:21:58Z",
       "side": 1,
       "message": "```suggestion\n        EXPECT_EQ(calculateChecksum(area), 0);\n```",
+      "range": {
+        "startLine": 927,
+        "startChar": 0,
+        "endLine": 927,
+        "endChar": 2
+      },
+      "revId": "795ce5aa5d9c7f1af07fb5f1c1716da254304563",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "896b26a9_fc5ba23d",
+        "filename": "test/fru_device/test_fru-utils.cpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 927,
+      "author": {
+        "id": 1003207
+      },
+      "writtenOn": "2026-12-14T16:04:58Z",
+      "side": 1,
+      "message": "Updated in the proposed patch as well.",
+      "parentUuid": "c36572c9_f20e9d36",
       "range": {
         "startLine": 927,
         "startChar": 0,
