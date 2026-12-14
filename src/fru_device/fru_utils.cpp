@@ -1315,12 +1315,13 @@ bool setField(const fruAreas& fruAreaToUpdate, std::vector<uint8_t>& areaData,
         return false;
     }
 
-    auto fieldIt = tmpBuffer.begin() + fieldInfo->index;
+    const auto fieldIndex = fieldInfo->index;
     // Erase the existing field content.
-    tmpBuffer.erase(fieldIt, fieldIt + fieldInfo->length + 1);
+    tmpBuffer.erase(tmpBuffer.begin() + fieldIndex,
+                    tmpBuffer.begin() + fieldIndex + fieldInfo->length + 1);
     // Insert the new field value
-    tmpBuffer.insert(fieldIt, 0xc0 | value.size());
-    tmpBuffer.insert_range(fieldIt + 1, value);
+    tmpBuffer.insert(tmpBuffer.begin() + fieldIndex, 0xc0 | value.size());
+    tmpBuffer.insert_range(tmpBuffer.begin() + fieldIndex + 1, value);
 
     auto newSize = getNonPaddedSizeOfArea(tmpBuffer);
     auto oldSize = getNonPaddedSizeOfArea(areaData);

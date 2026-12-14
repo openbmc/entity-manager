@@ -866,6 +866,23 @@ TEST(SetFieldTest, EndMarkerBeforeChecksum)
     EXPECT_EQ(area[5], 'D');
 }
 
+TEST(SetFieldTest, GrowingFieldWithinSameAreaPreservesFollowingField)
+{
+    // The edit stays within two FRU blocks so the area size remains unchanged.
+    std::vector<uint8_t> area = {0x01, 0x02, 0x17, 0xc2, 'A',  'B',
+                                 0xc2, 'C',  'D',  0xc1, 0x00, 0x00,
+                                 0x00, 0x00, 0x00, 0x00};
+    std::vector<uint8_t> expected = {0x01, 0x02, 0x17, 0xc3, 'E',  'F',
+                                     'G',  0xc2, 'C',  'D',  0xc1, 0x00,
+                                     0x00, 0x00, 0x00, 0x00};
+    ASSERT_TRUE(updateAreaChecksum(expected));
+
+    ASSERT_TRUE(
+        setField(fruAreas::fruAreaChassis, area, "CHASSIS_PART_NUMBER", "EFG"));
+
+    EXPECT_EQ(area, expected);
+}
+
 TEST(SetFieldTest, ChecksumMatchingEndMarkerIsSkipped)
 {
     std::vector<uint8_t> area = {0x01, 0x01, 0x17, 0xc2, 'A', 'B', 0xc1, 0xc1};
