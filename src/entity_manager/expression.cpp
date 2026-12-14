@@ -5,6 +5,7 @@
 
 #include <phosphor-logging/lg2.hpp>
 
+#include <limits>
 #include <stdexcept>
 
 namespace expression
@@ -37,18 +38,35 @@ std::optional<Operation> parseOperation(std::string& op)
 
 std::optional<int> evaluate(int a, Operation op, int b)
 {
+    constexpr int min = std::numeric_limits<int>::min();
+    constexpr int max = std::numeric_limits<int>::max();
     switch (op)
     {
         case Operation::addition:
         {
+            if ((b > 0 && a > max - b) || (b < 0 && a < min - b))
+            {
+                break;
+            }
             return a + b;
         }
         case Operation::subtraction:
         {
+            if ((b > 0 && a < min + b) || (b < 0 && a > max + b))
+            {
+                break;
+            }
             return a - b;
         }
         case Operation::multiplication:
         {
+            if ((a > 0 && b > 0 && a > max / b) ||
+                (a > 0 && b < 0 && b < min / a) ||
+                (a < 0 && b > 0 && a < min / b) ||
+                (a < 0 && b < 0 && a < max / b))
+            {
+                break;
+            }
             return a * b;
         }
         case Operation::division:
@@ -57,6 +75,10 @@ std::optional<int> evaluate(int a, Operation op, int b)
             {
                 lg2::error("Math error: Attempted to divide by zero");
                 return std::nullopt;
+            }
+            if (a == min && b == -1)
+            {
+                break;
             }
             return a / b;
         }
@@ -67,6 +89,10 @@ std::optional<int> evaluate(int a, Operation op, int b)
                 lg2::error("Math error: Attempted to divide by zero");
                 return std::nullopt;
             }
+            if (a == min && b == -1)
+            {
+                break;
+            }
             return a % b;
         }
 
@@ -74,6 +100,8 @@ std::optional<int> evaluate(int a, Operation op, int b)
             lg2::error("Unrecognised template expression operation");
             return std::nullopt;
     }
+    lg2::error("Math error: Template expression arithmetic overflow");
+    return std::nullopt;
 }
 
 static std::optional<int> parseOperand(const std::string& operand)
