@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0cc6490c_49622112",
+        "filename": "src/entity_manager/em_config.cpp",
+        "patchSetId": 12
+      },
+      "lineNbr": 425,
+      "author": {
+        "id": 1003195
+      },
+      "writtenOn": "2026-12-14T16:17:25Z",
+      "side": 1,
+      "message": "Could we ensure the cached configuration remains parseable when two different Name templates resolve to the same value? I tested $PORT_A and $PORT_B both resolving to NIC0: publication skips the collision, but serialization retains both entries. On cache reload, duplicate-name validation rejects the entire cached board. Could we cover this round-trip case?",
+      "revId": "9ca71a8a0e134c8eb9a0e53b3bb3fd1caacb28c1",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ae0fe632_7940c09a",
+        "filename": "src/entity_manager/perform_scan.cpp",
+        "patchSetId": 12
+      },
+      "lineNbr": 505,
+      "author": {
+        "id": 1003195
+      },
+      "writtenOn": "2026-12-14T16:17:25Z",
+      "side": 1,
+      "message": "Could we preserve string-typed interface properties during template processing? With the documented literal MAC address \"020011223301\", I observed MACAddress published as a D-Bus uint64 with value 20011223301, rather than the required string. Could we add a test for a literal digit-only MAC address?",
+      "revId": "9ca71a8a0e134c8eb9a0e53b3bb3fd1caacb28c1",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
