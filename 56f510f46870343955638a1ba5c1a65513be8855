@@ -39,6 +39,29 @@
       },
       "revId": "56f510f46870343955638a1ba5c1a65513be8855",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a57b5a05_ae55cd85",
+        "filename": "schemas/pldm.json",
+        "patchSetId": 2
+      },
+      "lineNbr": 35,
+      "author": {
+        "id": 1000274
+      },
+      "writtenOn": "2026-12-14T09:59:31Z",
+      "side": 1,
+      "message": "Can we re-word this as Transport record (ex:MCTP) ? PLDM can work over other transports like NC-SI too and we don\u0027t need to have the device name restricted only to MCTP records.",
+      "range": {
+        "startLine": 35,
+        "startChar": 52,
+        "endLine": 35,
+        "endChar": 56
+      },
+      "revId": "56f510f46870343955638a1ba5c1a65513be8855",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
