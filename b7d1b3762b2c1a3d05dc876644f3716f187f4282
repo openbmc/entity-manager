@@ -33,6 +33,24 @@
       "message": "Why do we drop it here and skip it during publishing as well?\n\nWhy do we need to check it in two places.\n\nJust skipping whatever collides on publication sounds less destructive than deleting the object, would that work for you?",
       "revId": "b7d1b3762b2c1a3d05dc876644f3716f187f4282",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1b3c2c7c_daf1c32b",
+        "filename": "src/entity_manager/perform_scan.cpp",
+        "patchSetId": 10
+      },
+      "lineNbr": 509,
+      "author": {
+        "id": 1002520
+      },
+      "writtenOn": "2026-12-14T15:35:15Z",
+      "side": 1,
+      "message": "Thanks for the review. Removed the erase from perform_scan.cpp so empty/colliding Extra records are only skipped at publication time. Added a check in EMConfig::toJsonObject() to omit empty resolved names so cached system.json still parses cleanly via EMConfig::fromJson().\n\nAlso trimmed and consolidated redundant test cases to reduce the diff size while keeping coverage of the new Extra paths.",
+      "parentUuid": "5c996021_1fd3d88e",
+      "revId": "b7d1b3762b2c1a3d05dc876644f3716f187f4282",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
