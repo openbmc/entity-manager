@@ -4,6 +4,7 @@ configs = [
     '3y-power/3ypower_vast2112_psu.json',
     'acbel/r1ca2122a_psu.json',
     'acbel/rica_psu.json',
+    'amd/mi450x_mc_amc.json',
     'amd/mi455x_amc.json',
     'amd/vulcano_1O800_800g_ocp.json',
     'ampere/mtjade.json',
