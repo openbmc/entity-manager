@@ -8,6 +8,16 @@
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
 
+namespace
+{
+
+constexpr std::array<uint8_t, 25> helloCompressed{
+    0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x03, 0xcb, 0x48, 0xcd, 0xc9, 0xc9, 0x07, 0x00, 0x86,
+    0xa6, 0x10, 0x36, 0x05, 0x00, 0x00, 0x00};
+
+} // namespace
+
 TEST(GzipUtils, EmptyCompressed)
 {
     std::vector<uint8_t> compressed = {};
@@ -28,6 +38,31 @@ TEST(GzipUtils, GoodCompressed)
     {
         EXPECT_EQ(uncompressed->size(), 0U);
     }
+}
+
+TEST(GzipUtils, TruncatedCompressed)
+{
+    auto compressed = helloCompressed;
+    for (size_t size = 1; size < compressed.size(); ++size)
+    {
+        SCOPED_TRACE(size);
+        EXPECT_EQ(gzipInflate(std::span(compressed).first(size)), std::nullopt);
+    }
+}
+
+TEST(GzipUtils, CompressedWithTrailingBytes)
+{
+    std::vector<uint8_t> compressed(helloCompressed.begin(),
+                                    helloCompressed.end());
+    compressed.insert(compressed.end(), 8, 0);
+    EXPECT_EQ(gzipInflate(compressed), "hello");
+}
+
+TEST(GzipUtils, CorruptChecksum)
+{
+    auto compressed = helloCompressed;
+    compressed[17] ^= 1;
+    EXPECT_EQ(gzipInflate(compressed), std::nullopt);
 }
 
 TEST(GzipUtils, 100kcompressedZeros)
