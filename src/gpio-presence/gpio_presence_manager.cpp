@@ -16,8 +16,11 @@
 #include <xyz/openbmc_project/Configuration/GPIODeviceDetect/common.hpp>
 #include <xyz/openbmc_project/Inventory/Decorator/Compatible/client.hpp>
 
+#include <chrono>
+#include <functional>
 #include <memory>
 #include <ranges>
+#include <set>
 #include <string>
 #include <utility>
 

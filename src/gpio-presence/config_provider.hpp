@@ -7,6 +7,9 @@
 #include <sdbusplus/async/context.hpp>
 #include <sdbusplus/async/task.hpp>
 
+#include <functional>
+#include <string>
+
 namespace gpio_presence
 {
 

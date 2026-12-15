@@ -11,8 +11,10 @@
 #include <sdbusplus/bus/match.hpp>
 #include <xyz/openbmc_project/ObjectMapper/client.hpp>
 
+#include <map>
 #include <ranges>
 #include <string>
+#include <vector>
 
 PHOSPHOR_LOG2_USING;
 
