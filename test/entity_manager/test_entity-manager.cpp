@@ -1,15 +1,77 @@
 #include "entity_manager/configuration.hpp"
+#include "entity_manager/overlay.hpp"
 #include "entity_manager/utils.hpp"
 #include "utils.hpp"
 
+#include <unistd.h>
+
 #include <nlohmann/json.hpp>
 
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <string>
 #include <variant>
+#include <vector>
 
 #include "gtest/gtest.h"
 
 using namespace std::string_literals;
+
+class OverlayDeviceWrite : public testing::Test
+{
+  protected:
+    void SetUp() override
+    {
+        std::string pattern =
+            (std::filesystem::temp_directory_path() / "overlay-device-XXXXXX")
+                .string();
+        std::vector<char> name(pattern.begin(), pattern.end());
+        name.push_back('\0');
+        int fd = mkstemp(name.data());
+        ASSERT_GE(fd, 0);
+        path = name.data();
+        ASSERT_EQ(close(fd), 0);
+    }
+
+    void TearDown() override
+    {
+        if (!path.empty())
+        {
+            std::error_code ec;
+            EXPECT_TRUE(std::filesystem::remove(path, ec));
+            EXPECT_FALSE(ec);
+        }
+    }
+
+    std::string contents() const
+    {
+        std::ifstream input(path);
+        return {std::istreambuf_iterator<char>(input),
+                std::istreambuf_iterator<char>()};
+    }
+
+    std::filesystem::path path;
+};
+
+TEST_F(OverlayDeviceWrite, CreateAndDeleteWriteExpectedPayloads)
+{
+    ASSERT_EQ(createDevice(path.parent_path(), "tmp75 0x48", path.filename()),
+              0);
+    EXPECT_EQ(contents(), "tmp75 0x48");
+
+    ASSERT_EQ(deleteDevice(path.parent_path(), 72, path.filename()), 0);
+    EXPECT_EQ(contents(), "72");
+}
+
+TEST_F(OverlayDeviceWrite, ReportsOpenAndWriteFailures)
+{
+    EXPECT_EQ(createDevice(path, "tmp75 0x48", "missing"), -1);
+    EXPECT_EQ(deleteDevice(path, 72, "missing"), -1);
+    EXPECT_EQ(createDevice("/dev", "tmp75 0x48", "full"), -1);
+    EXPECT_EQ(deleteDevice("/dev", 72, "full"), -1);
+}
 
 TEST(DeriveNewConfiguration, ErasesSharedKeysAndPreservesNewBoards)
 {
