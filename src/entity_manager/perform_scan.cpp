@@ -330,8 +330,9 @@ static void applyConfigExposeActions(
     std::vector<std::string>& matches, nlohmann::json::object_t& expose,
     const std::string& propertyName, EMConfig& config)
 {
-    for (auto& exposedObject : config.exposesRecords)
+    for (ExposesRecord& record : config.exposesRecords)
     {
+        nlohmann::json::object_t& exposedObject = record.json;
         if (exposedObject.empty())
         {
             continue;
@@ -473,12 +474,12 @@ static void replaceTemplateFields(
 {
     // Resolve all exposes before publishing the temporary configuration.
     // Leave unresolved variables for the later per-property pass.
-    for (auto& expose : record.exposesRecords)
+    for (ExposesRecord& expose : record.exposesRecords)
     {
-        nlohmann::json json = expose;
+        nlohmann::json json = expose.json;
         em_utils::templateCharReplace(json, dbusObject, foundDeviceIdx,
                                       replaceStr, false);
-        expose = json.get<nlohmann::json::object_t>();
+        expose.json = json.get<nlohmann::json::object_t>();
     }
 }
 
@@ -487,10 +488,11 @@ static void applyExposes(const std::string& recordName, EMConfig& record,
                          std::optional<std::string>& replaceStr,
                          SystemConfiguration& systemConfiguration)
 {
-    for (auto& value : record.exposesRecords)
+    for (ExposesRecord& value : record.exposesRecords)
     {
         applyTemplateAndExposeActions(recordName, dbusObject, foundDeviceIdx,
-                                      replaceStr, value, systemConfiguration);
+                                      replaceStr, value.json,
+                                      systemConfiguration);
     }
 
     for (const auto& key : record.extraInterfaces.keys())

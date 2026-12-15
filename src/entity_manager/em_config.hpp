@@ -9,7 +9,17 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
+
+struct ExposesRecord
+{
+    explicit ExposesRecord(nlohmann::json::object_t json = {}) :
+        json(std::move(json))
+    {}
+
+    nlohmann::json::object_t json;
+};
 
 class EMConfig
 {
@@ -36,7 +46,7 @@ class EMConfig
 
     // Empty objects mark deleted slots and serialize as null. Keep their
     // indices stable until cached configurations are restored.
-    std::vector<nlohmann::json::object_t> exposesRecords;
+    std::vector<ExposesRecord> exposesRecords;
 
     // map of extra interfaces starting with 'xyz.openbmc_project....'
     std::flat_map<std::string, nlohmann::json::object_t> extraInterfaces;

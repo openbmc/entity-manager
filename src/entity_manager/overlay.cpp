@@ -361,9 +361,9 @@ bool loadOverlays(const SystemConfiguration& systemConfiguration,
     std::filesystem::create_directory(outputDir);
     for (const auto& [name, entity] : systemConfiguration)
     {
-        for (const auto& configuration : entity.exposesRecords)
+        for (const ExposesRecord& configuration : entity.exposesRecords)
         {
-            loadOverlayForConfigRecord(configuration, io);
+            loadOverlayForConfigRecord(configuration.json, io);
         }
     }
 

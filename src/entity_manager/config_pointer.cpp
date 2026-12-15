@@ -116,7 +116,7 @@ bool ConfigPointer::writeExpose(const nlohmann::json& value,
                    *exposesIndex);
         return false;
     }
-    nlohmann::json::object_t& record = board.exposesRecords[*exposesIndex];
+    nlohmann::json::object_t& record = board.exposesRecords[*exposesIndex].json;
     if (!propertyName)
     {
         if (value.is_null())

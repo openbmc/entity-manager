@@ -223,14 +223,14 @@ void EntityManager::postBoardToDBus(
     for (size_t exposesIndex = 0;
          exposesIndex < configValues.exposesRecords.size(); ++exposesIndex)
     {
-        if (configValues.exposesRecords[exposesIndex].empty())
+        const ExposesRecord& record = configValues.exposesRecords[exposesIndex];
+        if (record.json.empty())
         {
             continue;
         }
         std::optional<sdbusplus::object_path> itemPath =
-            postExposesRecordsToDBus(configValues.exposesRecords[exposesIndex],
-                                     exposesIndex, configNameOrig, configId,
-                                     objectPath, configType);
+            postExposesRecordsToDBus(record.json, exposesIndex, configNameOrig,
+                                     configId, objectPath, configType);
         if (itemPath)
         {
             dbus_interface.addConfigObject(*itemPath, configNameOrig);
