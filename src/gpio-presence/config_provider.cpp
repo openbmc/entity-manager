@@ -32,6 +32,7 @@ auto ConfigProvider::initialize(AddedCallback addConfig,
     ctx.spawn(handleInterfacesRemoved(removeConfig));
 
     co_await getConfig(addConfig);
+    co_return;
 }
 
 auto ConfigProvider::getConfig(AddedCallback addConfig)
@@ -77,6 +78,7 @@ auto ConfigProvider::getConfig(AddedCallback addConfig)
             addConfig(path);
         }
     }
+    co_return;
 }
 
 namespace rules_intf = sdbusplus::match_rules;
@@ -114,6 +116,7 @@ auto ConfigProvider::handleInterfacesAdded(AddedCallback addConfig)
             error("Incomplete or invalid config found: {ERR}", "ERR", e);
         }
     }
+    co_return;
 };
 
 auto ConfigProvider::handleInterfacesRemoved(RemovedCallback removeConfig)
@@ -141,6 +144,7 @@ auto ConfigProvider::handleInterfacesRemoved(RemovedCallback removeConfig)
 
         removeConfig(objectPath);
     }
+    co_return;
 };
 
 } // namespace gpio_presence
