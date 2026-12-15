@@ -20,6 +20,47 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "5828400e_c17b9244",
+        "filename": "src/entity_manager/em_config.cpp",
+        "patchSetId": 12
+      },
+      "lineNbr": 425,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-15T17:46:14Z",
+      "side": 1,
+      "message": "if publication skips due to collision and prints an error then it means there is an issue with your configuration and it\u0027s appropriate such configuration is rejected instead of being ingested again.\n\nI really don\u0027t understand what you want to cover here. Can you explain how your proposed solution would get rid of the error?",
+      "parentUuid": "0cc6490c_49622112",
+      "revId": "9ca71a8a0e134c8eb9a0e53b3bb3fd1caacb28c1",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a2dbbe3a_e2c6ad2d",
+        "filename": "src/entity_manager/entity_manager.cpp",
+        "patchSetId": 12
+      },
+      "lineNbr": 233,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-15T17:46:14Z",
+      "side": 1,
+      "message": "We are only now creating configurations which have the nested extra records so any collision would be one we introduce ourselves.\n\nWith that perspective, would it simplify the code to iterate over `configValues.extraObjects` once in the loop above instead of splitting the iteration in two loops?\n\nThen we could collect the `takenChildNames` via that loop and `postExposesRecordsToDBus` can take that as an argument and not publish anything there.",
+      "range": {
+        "startLine": 231,
+        "startChar": 34,
+        "endLine": 233,
+        "endChar": 15
+      },
+      "revId": "9ca71a8a0e134c8eb9a0e53b3bb3fd1caacb28c1",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "ae0fe632_7940c09a",
         "filename": "src/entity_manager/perform_scan.cpp",
         "patchSetId": 12
@@ -49,6 +90,24 @@
       "side": 1,
       "message": "If this problem already existed, which I think it did, then it could be delt with in a separate commit, probably by adding x-dbus-type for that property.",
       "parentUuid": "ae0fe632_7940c09a",
+      "revId": "9ca71a8a0e134c8eb9a0e53b3bb3fd1caacb28c1",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b59759c5_7d4e620b",
+        "filename": "src/entity_manager/perform_scan.cpp",
+        "patchSetId": 12
+      },
+      "lineNbr": 505,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-15T17:46:14Z",
+      "side": 1,
+      "message": "+1\n`x-dbus-type` can be used solve this issue in a separate patch.",
+      "parentUuid": "ed974086_3750f633",
       "revId": "9ca71a8a0e134c8eb9a0e53b3bb3fd1caacb28c1",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
