@@ -412,21 +412,24 @@ void EMDBusInterface::addObject(
 
 // Reuses the first deleted slot or appends; returns its index.
 static size_t insertIntoExposes(
-    std::vector<nlohmann::json::object_t>& exposes, const std::string& name,
+    std::vector<ExposesRecord>& exposes, const std::string& name,
     const std::string& type, const nlohmann::json& newData,
     const std::filesystem::path& schemaDirectory)
 {
     bool foundDeleted = false;
     size_t lastIndex = 0;
-    for (const auto& expose : exposes)
+    for (const ExposesRecord& record : exposes)
     {
-        if (expose.empty())
+        if (record.deleted())
         {
             foundDeleted = true;
             continue;
         }
 
-        if (expose.at("Name") == name && expose.at("Type") == type)
+        const std::string* recordName = record.name();
+        const std::string* recordType = record.type();
+        if (recordName != nullptr && *recordName == name &&
+            recordType != nullptr && *recordType == type)
         {
             throw std::invalid_argument("Field already in JSON, not adding");
         }
@@ -443,11 +446,12 @@ static size_t insertIntoExposes(
 
     if (foundDeleted)
     {
-        exposes.at(lastIndex) = newData.get<nlohmann::json::object_t>();
+        exposes.at(lastIndex) =
+            ExposesRecord(newData.get<nlohmann::json::object_t>());
     }
     else
     {
-        exposes.push_back(newData.get<nlohmann::json::object_t>());
+        exposes.emplace_back(newData.get<nlohmann::json::object_t>());
     }
 
     return lastIndex;

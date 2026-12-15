@@ -79,7 +79,7 @@ class EntityManager
         std::map<sdbusplus::object_path, std::string>& newObjects);
     // @returns the object the entry was published on, if it was
     std::optional<sdbusplus::object_path> postExposesRecordsToDBus(
-        const nlohmann::json::object_t& item, size_t exposesIndex,
+        const ExposesRecord& record, size_t exposesIndex,
         const std::string& configNameOrig, const std::string& boardId,
         const sdbusplus::object_path& objectPath,
         const std::string& configType);
