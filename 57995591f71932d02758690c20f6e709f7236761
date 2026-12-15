@@ -3,6 +3,23 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "ed2b8df6_c28b37c0",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 5
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 1003207
+      },
+      "writtenOn": "2026-12-15T00:52:26Z",
+      "side": 1,
+      "message": "When a FRU drops out of a rescan and returns, fru-device can assign it a new D-Bus path because the suffix is recalculated from currently published FRUs. Bus/address is already the stable key used here.\nMapper lookup cannot recover the previous path while the FRU is absent. On Clemente, bus 12/address 0x55 returned under _3 instead of _0. \nWe have not confirmed a specific upstream-service regression,the issue is the observed path instability.",
+      "revId": "57995591f71932d02758690c20f6e709f7236761",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "993bbf9a_446972c5",
         "filename": "/COMMIT_MSG",
         "patchSetId": 5
