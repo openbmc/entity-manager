@@ -8,7 +8,11 @@
         }
     ],
     "Name": "AMD AMC",
-    "Probe": "xyz.openbmc_project.FruDevice({'BOARD_PRODUCT_NAME': 'AMD Instinct MI455X AMC', 'BOARD_MANUFACTURER': 'AMD'})",
+    "Probe": [
+        "xyz.openbmc_project.FruDevice({'BOARD_PRODUCT_NAME': 'AMD Instinct MI455X AMC', 'BOARD_MANUFACTURER': 'AMD'})",
+        "OR",
+        "xyz.openbmc_project.FruDevice({'BOARD_PRODUCT_NAME': 'AMD Instinct MI450X-MC AMC', 'BOARD_MANUFACTURER': 'AMD'})"
+    ],
     "Type": "Board",
     "xyz.openbmc_project.Inventory.Decorator.Asset": {
         "BuildDate": "$BOARD_MANUFACTURE_DATE",
