@@ -1,6 +1,7 @@
 #include "entity_manager/em_config.hpp"
 #include "entity_manager/perform_scan.hpp"
 #include "entity_manager/probe_lexer.hpp"
+#include "entity_manager/record_probe.hpp"
 #include "entity_manager/system_configuration.hpp"
 #include "utils.hpp"
 
@@ -13,6 +14,14 @@
 #include <vector>
 
 #include <gtest/gtest.h>
+
+using record_probe::Context;
+using record_probe::recordPasses;
+
+static Context found(const std::vector<std::string>& names)
+{
+    return Context{.dbusProbeObjects = {}, .foundNames = names};
+}
 
 static nlohmann::json platform(const nlohmann::json& probe)
 {
@@ -36,12 +45,67 @@ static EMConfig parsedPlatform(const nlohmann::json& probe)
     return *config;
 }
 
+static RecordProbe recordProbe(const nlohmann::json& probe)
+{
+    std::optional<RecordProbe> parsed =
+        parsedPlatform(probe).exposesRecords.at(0).probe;
+    if (!parsed)
+    {
+        ADD_FAILURE() << "record has no Probe";
+        return {};
+    }
+    return *parsed;
+}
+
+TEST(RecordProbe, UnparsedProbeDoesNotPass)
+{
+    EXPECT_FALSE(recordPasses(RecordProbe{}, Context{}));
+}
+
+TEST(RecordProbe, FoundPassesOnlyOnceTheBoardIsFound)
+{
+    const RecordProbe gpu = recordProbe("FOUND('GPU Board 0')");
+
+    EXPECT_FALSE(recordPasses(gpu, found({"Switch Board"})));
+    EXPECT_TRUE(recordPasses(gpu, found({"GPU Board 0"})));
+}
+
+TEST(RecordProbe, ProbeArrayIsJoined)
+{
+    const RecordProbe gpu =
+        recordProbe({"FOUND('Switch Board')", "AND", "FOUND('GPU Board 0')"});
+
+    EXPECT_FALSE(recordPasses(gpu, found({"Switch Board"})));
+    EXPECT_TRUE(recordPasses(gpu, found({"Switch Board", "GPU Board 0"})));
+}
+
+TEST(RecordProbe, FoundMatchesATemplatedName)
+{
+    const RecordProbe gpu = recordProbe("FOUND('GPU Board $index')");
+
+    EXPECT_TRUE(recordPasses(gpu, found({"GPU Board $index", "GPU Board 1"})));
+}
+
+TEST(RecordProbe, DBusProbeMatchesTheScannedObjects)
+{
+    const RecordProbe cpu = recordProbe(
+        "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'CPU0'})");
+    const MapperGetSubTreeResponse present = {
+        {"/xyz/openbmc_project/GPIODeviceDetected/CPU0",
+         {{"xyz.openbmc_project.Inventory.Source.DevicePresence",
+           {{"Name", std::string("CPU0")}}}}}};
+
+    EXPECT_FALSE(recordPasses(cpu, Context{}));
+    EXPECT_TRUE(recordPasses(
+        cpu, Context{.dbusProbeObjects = present, .foundNames = {}}));
+}
+
 TEST(RecordProbe, PlatformRejectsRecordProbeThatDoesNotParse)
 {
     EXPECT_FALSE(EMConfig::fromJson(platform("AND")).has_value());
 }
 
-TEST(RecordProbe, RecordWithoutProbeIsAccepted)
+TEST(RecordProbe, RecordWithoutProbeAlwaysPasses)
 {
     nlohmann::json json = platform("TRUE");
     json["Exposes"][0].erase("Probe");
@@ -57,7 +121,7 @@ TEST(RecordProbe, RecordWithoutProbeIsAccepted)
         GTEST_FAIL() << "record has no Probe";
     }
 
-    EXPECT_TRUE(recordProbe->probeStmt.empty());
+    EXPECT_TRUE(recordPasses(*recordProbe, Context{}));
     EXPECT_EQ(config->toJson(), json);
 }
 
