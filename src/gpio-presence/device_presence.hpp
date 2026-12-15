@@ -6,7 +6,12 @@
 
 #include <xyz/openbmc_project/Inventory/Source/DevicePresence/aserver.hpp>
 
+#include <cstdint>
+#include <map>
+#include <memory>
 #include <string>
+#include <unordered_map>
+#include <vector>
 
 namespace gpio_presence
 {
