@@ -72,8 +72,6 @@ constexpr const char* fruDevice16BitDetectMode = FRU_DEVICE_16BITDETECTMODE;
 
 // TODO Refactor these to not be globals
 // NOLINTBEGIN(cppcoreguidelines-avoid-non-const-global-variables)
-struct FindDevicesWithCallback;
-
 static DBusIntfMap foundDevices;
 
 static std::flat_map<size_t, std::flat_set<size_t>> failedAddresses;
@@ -686,37 +684,6 @@ static void findI2CDevices(const std::vector<fs::path>& i2cBuses,
     }
 }
 
-// this class allows an async response after all i2c devices are discovered
-struct FindDevicesWithCallback :
-    std::enable_shared_from_this<FindDevicesWithCallback>
-{
-    FindDevicesWithCallback(const std::vector<fs::path>& i2cBuses,
-                            BusMap& busmap, const bool& powerIsOn,
-                            sdbusplus::asio::object_server& objServer,
-                            const std::set<size_t>& addressBlocklist,
-                            std::function<void()>&& callback) :
-        _i2cBuses(i2cBuses), _busMap(busmap), _powerIsOn(powerIsOn),
-        _objServer(objServer), _callback(std::move(callback)),
-        _addressBlocklist{addressBlocklist}
-    {}
-    ~FindDevicesWithCallback()
-    {
-        _callback();
-    }
-    void run()
-    {
-        findI2CDevices(_i2cBuses, _busMap, _powerIsOn, _addressBlocklist,
-                       _objServer);
-    }
-
-    const std::vector<fs::path>& _i2cBuses;
-    BusMap& _busMap;
-    const bool& _powerIsOn;
-    sdbusplus::asio::object_server& _objServer;
-    std::function<void()> _callback;
-    std::set<size_t> _addressBlocklist;
-};
-
 void addFruObjectToDbus(std::vector<uint8_t>& device, FruDetails& fruDetails,
                         uint32_t bus, uint32_t address,
                         sdbusplus::asio::object_server& objServer)
@@ -1256,18 +1223,13 @@ void rescanOneBus(BusMap& busmap, uint16_t busNum, FruDetails& fruDetails,
     std::vector<fs::path> i2cBuses;
     i2cBuses.emplace_back(busPath);
 
-    auto scan = std::make_shared<FindDevicesWithCallback>(
-        i2cBuses, busmap, fruDetails.powerIsOn, objServer,
-        fruDetails.addressBlocklist,
-        [busNum, &busmap, &fruDetails, &objServer]() {
-            PendingRemoveList pendingRemove;
-            PendingAddList pendingAdd;
-            publishFrusOnBus(busmap, busNum, fruDetails, pendingRemove,
-                             pendingAdd);
-            applyPendingAddRemoveLists(pendingRemove, pendingAdd, fruDetails,
-                                       objServer);
-        });
-    scan->run();
+    findI2CDevices(i2cBuses, busmap, fruDetails.powerIsOn,
+                   fruDetails.addressBlocklist, objServer);
+    PendingRemoveList pendingRemove;
+    PendingAddList pendingAdd;
+    publishFrusOnBus(busmap, busNum, fruDetails, pendingRemove, pendingAdd);
+    applyPendingAddRemoveLists(pendingRemove, pendingAdd, fruDetails,
+                               objServer);
 }
 
 static void rescanBussesCallback(BusMap& busmap, FruDetails& fruDetails,
@@ -1295,11 +1257,9 @@ static void rescanBussesCallback(BusMap& busmap, FruDetails& fruDetails,
     }
     foundDevices.clear();
 
-    auto scan = std::make_shared<FindDevicesWithCallback>(
-        i2cBuses, busmap, fruDetails.powerIsOn, objServer,
-        fruDetails.addressBlocklist,
-        [&]() { publishAllFrus(busmap, fruDetails, objServer); });
-    scan->run();
+    findI2CDevices(i2cBuses, busmap, fruDetails.powerIsOn,
+                   fruDetails.addressBlocklist, objServer);
+    publishAllFrus(busmap, fruDetails, objServer);
 }
 
 void rescanBusses(BusMap& busmap, FruDetails& fruDetails,
