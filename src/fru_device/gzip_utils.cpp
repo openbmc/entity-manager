@@ -30,7 +30,7 @@ std::optional<std::string> gzipInflate(std::span<uint8_t> compressedBytes)
         return std::nullopt;
     }
 
-    while (strm.avail_in > 0)
+    while (true)
     {
         constexpr size_t chunkSize = 1024;
         uncompressedBytes.resize(uncompressedBytes.size() + chunkSize);
