@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ba0d50de_b334c071",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-15T13:43:05Z",
+      "side": 1,
+      "message": "Can you mention the upstream configuration which is running into this issue?",
+      "range": {
+        "startLine": 8,
+        "startChar": 1,
+        "endLine": 10,
+        "endChar": 19
+      },
+      "revId": "92e4b057632e97bff7bc4b7ff7bf24d3b2d2c534",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "340c6e71_c631c606",
+        "filename": "src/entity_manager/expression.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 42,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-15T13:43:05Z",
+      "side": 1,
+      "message": "can you further explain your choice of limit?\n\nIf we have a target type of `\"x-dbus-type\": \"uint64\"` then the limit would be different, right?\n\nSo the maximum and minimum value would depend on which property we populate on D-Bus. Which is something this function has no clue about.",
+      "range": {
+        "startLine": 42,
+        "startChar": 0,
+        "endLine": 42,
+        "endChar": 2
+      },
+      "revId": "92e4b057632e97bff7bc4b7ff7bf24d3b2d2c534",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
