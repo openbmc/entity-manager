@@ -16,6 +16,24 @@
       "message": "this commit is so sprawling I\u0027m having a hard time ever getting the time to make it through all the files such that I even remembered what I did previously. Any way you can break it up?",
       "revId": "217d83320a3f33c86504032e70324fece3fe7899",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "20f5116d_7f589052",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 17
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1002790
+      },
+      "writtenOn": "2026-12-15T03:23:34Z",
+      "side": 1,
+      "message": "Sorry about that, I split it into three: https://gerrit.openbmc.org/c/openbmc/entity-manager/+/98449 moves each Exposes record into an ExposesRecord with no change in behavior, https://gerrit.openbmc.org/c/openbmc/entity-manager/+/98450 parses the record Probes, and this change now only evaluates them and publishes or withdraws the records. The MGX configuration moved to https://gerrit.openbmc.org/c/openbmc/entity-manager/+/97760.",
+      "parentUuid": "09a5334e_a17fae21",
+      "revId": "217d83320a3f33c86504032e70324fece3fe7899",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
