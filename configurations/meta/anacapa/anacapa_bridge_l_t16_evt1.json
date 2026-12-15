@@ -233,9 +233,9 @@
         {
             "Address": "0x4c",
             "Bus": "$bus",
-            "Name": "BRB_L_OUTLET_BE3_TEMP_C",
+            "Name": "BRB_L_OUTLET_EAM1_BE_NIC0_TEMP_C",
             "Name1": "BRB_L_OUTLET_SW_TEMP_C",
-            "Name2": "BRB_L_OUTLET_BE1_TEMP_C",
+            "Name2": "BRB_L_OUTLET_EAM0_BE_NIC0_TEMP_C",
             "Thresholds": [
                 {
                     "Direction": "less than",
@@ -291,8 +291,8 @@
         {
             "Address": "0x4c",
             "Bus": "$bus + 1",
-            "Name": "BRB_L_INLET_BE3_TEMP_C",
-            "Name1": "BRB_L_INLET_BE1_TEMP_C",
+            "Name": "BRB_L_INLET_EAM1_BE_NIC0_TEMP_C",
+            "Name1": "BRB_L_INLET_EAM0_BE_NIC0_TEMP_C",
             "Name2": "BRB_L_INLET_SW_TEMP_C",
             "Thresholds": [
                 {
