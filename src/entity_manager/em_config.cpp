@@ -105,9 +105,8 @@ static bool parseProbe(std::vector<std::string>& probeStmt,
     return true;
 }
 
-static bool parseExposesRecord(
-    std::vector<nlohmann::json::object_t>& exposesRecords,
-    const nlohmann::json::object_t* obj)
+static bool parseExposesRecord(std::vector<ExposesRecord>& exposesRecords,
+                               const nlohmann::json::object_t* obj)
 {
     std::string value;
 
@@ -129,7 +128,7 @@ static bool parseExposesRecord(
     return true;
 }
 
-static bool parseExposes(std::vector<nlohmann::json::object_t>& exposesRecords,
+static bool parseExposes(std::vector<ExposesRecord>& exposesRecords,
                          const nlohmann::json::object_t& config)
 {
     auto findExposes = config.find("Exposes");
@@ -256,15 +255,15 @@ nlohmann::json::object_t EMConfig::toJsonObject() const
     }
 
     res["Exposes"] = nlohmann::json::array_t();
-    for (const auto& record : exposesRecords)
+    for (const ExposesRecord& record : exposesRecords)
     {
-        if (record.empty())
+        if (record.deleted())
         {
             res["Exposes"].push_back(nullptr);
         }
         else
         {
-            res["Exposes"].push_back(record);
+            res["Exposes"].push_back(record.json);
         }
     }
 

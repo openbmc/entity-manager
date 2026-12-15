@@ -129,7 +129,7 @@ class AddObjectExposesTest : public AddObjectTest
         config.exposesRecords.clear();
         for (const auto& record : exposes)
         {
-            config.exposesRecords.push_back(
+            config.exposesRecords.emplace_back(
                 record.get<nlohmann::json::object_t>());
         }
     }
@@ -146,7 +146,12 @@ class AddObjectExposesTest : public AddObjectTest
 
     nlohmann::json exposes()
     {
-        return sysConfig[kBoardId].exposesRecords;
+        nlohmann::json out = nlohmann::json::array();
+        for (const ExposesRecord& record : sysConfig[kBoardId].exposesRecords)
+        {
+            out.push_back(record.json);
+        }
+        return out;
     }
 };
 
@@ -354,7 +359,7 @@ class PublishRecordTest : public AddObjectTest
         EMConfig config;
         config.name = kBoardId;
         config.type = "Board";
-        config.exposesRecords.push_back(record);
+        config.exposesRecords.emplace_back(record);
 
         sysConfig[kBoardId] = config;
 

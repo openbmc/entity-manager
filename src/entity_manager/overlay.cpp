@@ -320,22 +320,22 @@ void exportDevice(const devices::ExportTemplate& exportTemplate,
                 std::move(channels), io, std::move(idleMode));
 }
 
-static void loadOverlayForConfigRecord(const nlohmann::json& configuration,
+static void loadOverlayForConfigRecord(const ExposesRecord& record,
                                        boost::asio::io_context& io)
 {
+    const nlohmann::json configuration = record.json;
     auto findStatus = configuration.find("Status");
     // status missing is assumed to be 'okay'
     if (findStatus != configuration.end() && *findStatus == "disabled")
     {
         return;
     }
-    auto findType = configuration.find("Type");
-    if (findType == configuration.end() ||
-        findType->type() != nlohmann::json::value_t::string)
+    const std::string* findType = record.type();
+    if (findType == nullptr)
     {
         return;
     }
-    const std::string& type = findType.value().get<std::string>();
+    const std::string& type = *findType;
     const auto* device = std::ranges::find_if(
         devices::exportTemplates,
         [&type](const auto& tmp) { return tmp.type == type; });
@@ -361,7 +361,7 @@ bool loadOverlays(const SystemConfiguration& systemConfiguration,
     std::filesystem::create_directory(outputDir);
     for (const auto& [name, entity] : systemConfiguration)
     {
-        for (const auto& configuration : entity.exposesRecords)
+        for (const ExposesRecord& configuration : entity.exposesRecords)
         {
             loadOverlayForConfigRecord(configuration, io);
         }

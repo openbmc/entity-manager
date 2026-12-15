@@ -1,4 +1,5 @@
 #include "entity_manager/em_config.hpp"
+#include "exposes_records.hpp"
 
 #include <nlohmann/json.hpp>
 
@@ -148,8 +149,8 @@ TEST(EMConfig, ParseExposes)
     auto& config = optConfig.value();
 
     EXPECT_EQ(config.exposesRecords.size(), 1);
-    EXPECT_EQ(config.exposesRecords[0]["Name"], "SCM_TEMP_C");
-    EXPECT_EQ(config.exposesRecords[0]["Type"], "TMP75");
+    EXPECT_EQ(config.exposesRecords[0].json["Name"], "SCM_TEMP_C");
+    EXPECT_EQ(config.exposesRecords[0].json["Type"], "TMP75");
 }
 
 TEST(EMConfig, ParseExtraInterfaces)
@@ -210,24 +211,26 @@ TEST(EMConfig, PreservesExposePowerState)
 
     auto& config = optConfig.value();
 
-    EXPECT_EQ(config.exposesRecords.at(0).at("PowerState"), "BiosPost");
+    EXPECT_EQ(config.exposesRecords.at(0).json.at("PowerState"), "BiosPost");
     EXPECT_EQ(config.toJson(), nlohmann::json(input));
 }
 
 TEST(EMConfig, SerializesDeletedSlotsAsNull)
 {
     EMConfig config;
-    config.exposesRecords = {
-        {},
-        {{"Name", "Disabled"}, {"Type", "TMP75"}, {"Status", "disabled"}},
-        {{"Name", "Active"}, {"Type", "TMP75"}}};
+    config.exposesRecords = toRecords(
+        {{},
+         {{"Name", "Disabled"}, {"Type", "TMP75"}, {"Status", "disabled"}},
+         {{"Name", "Active"}, {"Type", "TMP75"}}});
 
     const auto serialized = config.toJson().at("Exposes");
 
     ASSERT_EQ(serialized.size(), 3U);
     EXPECT_TRUE(serialized.at(0).is_null());
-    EXPECT_EQ(serialized.at(1), nlohmann::json(config.exposesRecords.at(1)));
-    EXPECT_EQ(serialized.at(2), nlohmann::json(config.exposesRecords.at(2)));
+    EXPECT_EQ(serialized.at(1),
+              nlohmann::json(config.exposesRecords.at(1).json));
+    EXPECT_EQ(serialized.at(2),
+              nlohmann::json(config.exposesRecords.at(2).json));
 }
 
 TEST(EMConfig, RejectsEmptySourceExpose)
@@ -236,4 +239,19 @@ TEST(EMConfig, RejectsEmptySourceExpose)
     input["Exposes"].push_back(nlohmann::json::object());
 
     EXPECT_FALSE(EMConfig::fromJson(input).has_value());
+}
+
+TEST(ExposesRecord, NameTypeAndDeleted)
+{
+    const ExposesRecord record({{"Name", "Fan"}, {"Type", "AspeedFan"}});
+    ASSERT_NE(record.name(), nullptr);
+    EXPECT_EQ(*record.name(), "Fan");
+    ASSERT_NE(record.type(), nullptr);
+    EXPECT_EQ(*record.type(), "AspeedFan");
+    EXPECT_FALSE(record.deleted());
+
+    const ExposesRecord deleted;
+    EXPECT_EQ(deleted.name(), nullptr);
+    EXPECT_EQ(deleted.type(), nullptr);
+    EXPECT_TRUE(deleted.deleted());
 }

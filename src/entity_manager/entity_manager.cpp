@@ -223,14 +223,14 @@ void EntityManager::postBoardToDBus(
     for (size_t exposesIndex = 0;
          exposesIndex < configValues.exposesRecords.size(); ++exposesIndex)
     {
-        if (configValues.exposesRecords[exposesIndex].empty())
+        const ExposesRecord& record = configValues.exposesRecords[exposesIndex];
+        if (record.deleted())
         {
             continue;
         }
         std::optional<sdbusplus::object_path> itemPath =
-            postExposesRecordsToDBus(configValues.exposesRecords[exposesIndex],
-                                     exposesIndex, configNameOrig, configId,
-                                     objectPath, configType);
+            postExposesRecordsToDBus(record, exposesIndex, configNameOrig,
+                                     configId, objectPath, configType);
         if (itemPath)
         {
             dbus_interface.addConfigObject(*itemPath, configNameOrig);
@@ -241,14 +241,15 @@ void EntityManager::postBoardToDBus(
 }
 
 std::optional<sdbusplus::object_path> EntityManager::postExposesRecordsToDBus(
-    const nlohmann::json::object_t& item, size_t exposesIndex,
+    const ExposesRecord& record, size_t exposesIndex,
     const std::string& configNameOrig, const std::string& boardId,
     const sdbusplus::object_path& objectPath, const std::string& configType)
 {
     const ConfigPointer configPointerPath(boardId, exposesIndex);
+    const nlohmann::json::object_t& item = record.json;
 
-    auto findName = item.find("Name");
-    if (findName == item.end())
+    const std::string* name = record.name();
+    if (name == nullptr)
     {
         lg2::error("cannot find name in field {ITEM}", "ITEM",
                    nlohmann::json(item));
@@ -263,12 +264,8 @@ std::optional<sdbusplus::object_path> EntityManager::postExposesRecordsToDBus(
             return std::nullopt;
         }
     }
-    auto findType = item.find("Type");
-    std::string itemType = "unknown";
-    if (findType != item.end())
-    {
-        itemType = findType->second.get<std::string>();
-    }
+    const std::string* type = record.type();
+    std::string itemType = type == nullptr ? "unknown" : *type;
 
     if (!dbus_util::validateDBusInterfaceSegments(itemType))
     {
@@ -278,8 +275,7 @@ std::optional<sdbusplus::object_path> EntityManager::postExposesRecordsToDBus(
         return std::nullopt;
     }
 
-    const std::string itemName = dbus_util::sanitizeForDBusPathSegment(
-        findName->second.get<std::string>());
+    const std::string itemName = dbus_util::sanitizeForDBusPathSegment(*name);
 
     sdbusplus::object_path ifacePath = objectPath / itemName;
 

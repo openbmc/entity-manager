@@ -1,5 +1,6 @@
 #pragma once
 
+#include "exposes_record.hpp"
 #include "probe_lexer.hpp"
 #include "probe_parser.hpp"
 
@@ -36,7 +37,7 @@ class EMConfig
 
     // Empty objects mark deleted slots and serialize as null. Keep their
     // indices stable until cached configurations are restored.
-    std::vector<nlohmann::json::object_t> exposesRecords;
+    std::vector<ExposesRecord> exposesRecords;
 
     // map of extra interfaces starting with 'xyz.openbmc_project....'
     std::flat_map<std::string, nlohmann::json::object_t> extraInterfaces;
