@@ -53,6 +53,7 @@ auto GPIOPresenceManager::initialize() -> sdbusplus::async::task<void>
     co_await configProvider.initialize(
         std::bind_front(&GPIOPresenceManager::addConfigHandler, this),
         std::bind_front(&GPIOPresenceManager::removeConfig, this));
+    co_return;
 }
 
 auto GPIOPresenceManager::setupBusName() const -> std::string
@@ -169,6 +170,7 @@ auto GPIOPresenceManager::addConfigFromDbusAsync(
     {
         addConfig(obj, std::move(devicePresence));
     }
+    co_return;
 }
 
 auto GPIOPresenceManager::getParentInventoryCompatible(
@@ -305,6 +307,7 @@ auto GPIOPresenceManager::readGPIOAsyncEvent(std::string gpioLine)
 
         updatePresence(gpioLine, lineValue == gpiod::line_event::RISING_EDGE);
     }
+    co_return;
 }
 
 } // namespace gpio_presence
