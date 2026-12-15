@@ -33,6 +33,24 @@
       "message": "Could we preserve string-typed interface properties during template processing? With the documented literal MAC address \"020011223301\", I observed MACAddress published as a D-Bus uint64 with value 20011223301, rather than the required string. Could we add a test for a literal digit-only MAC address?",
       "revId": "9ca71a8a0e134c8eb9a0e53b3bb3fd1caacb28c1",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ed974086_3750f633",
+        "filename": "src/entity_manager/perform_scan.cpp",
+        "patchSetId": 12
+      },
+      "lineNbr": 505,
+      "author": {
+        "id": 1000008
+      },
+      "writtenOn": "2026-12-15T16:46:07Z",
+      "side": 1,
+      "message": "If this problem already existed, which I think it did, then it could be delt with in a separate commit, probably by adding x-dbus-type for that property.",
+      "parentUuid": "ae0fe632_7940c09a",
+      "revId": "9ca71a8a0e134c8eb9a0e53b3bb3fd1caacb28c1",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
