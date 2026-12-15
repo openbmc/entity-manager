@@ -71,6 +71,19 @@ if get_option('validate-json') or get_option('tests').allowed()
         ],
         link_with: config_validation_native_lib,
     )
+
+    if get_option('validate-json')
+
+        validate_configs_cpp = custom_target(
+            'validate_configs_cpp',
+            command: [config_validator, '--continue'],
+            depend_files: config_files,
+            build_by_default: true,
+            capture: true,
+            output: 'validate_configs_cpp.log',
+        )
+    endif
+
 endif
 
 executable(
