@@ -291,6 +291,8 @@ int reportResults(const Options& options, const std::vector<Result>& results)
             }
         }
     }
+    info("checked " + std::to_string(options.configs.size()) +
+         " configuration files");
     return failed ? 1 : 0;
 }
 
