@@ -16,6 +16,24 @@
       "message": "busBlocklist was previously translation-unit-local but is now an extern mutable global. Could we keep this state encapsulated and expose only the operations needed by the daemon and tests? \nThat would avoid widening access to shared mutable state.",
       "revId": "eb0c8554cdfd2da98c3de871445150388633e477",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "75ddcd2d_55f5fd14",
+        "filename": "src/fru_device/block_list.hpp",
+        "patchSetId": 4
+      },
+      "lineNbr": 13,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-15T12:02:16Z",
+      "side": 1,
+      "message": "It goes back to internal linkage in the next change. The next change in this series also includes the necessary types to be able to pass it through the various functions if we want to do that.",
+      "parentUuid": "0dbc3400_0c46a664",
+      "revId": "eb0c8554cdfd2da98c3de871445150388633e477",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
