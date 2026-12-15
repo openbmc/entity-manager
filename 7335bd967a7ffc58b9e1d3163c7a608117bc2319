@@ -39,6 +39,30 @@
       },
       "revId": "7335bd967a7ffc58b9e1d3163c7a608117bc2319",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "25327881_530ee7b7",
+        "filename": "src/fru_device/fru_device.cpp",
+        "patchSetId": 13
+      },
+      "lineNbr": 1407,
+      "author": {
+        "id": 1002889
+      },
+      "writtenOn": "2026-12-15T10:28:48Z",
+      "side": 1,
+      "message": "Thanks, agreed the callback is only there for testability.\n\nI looked into calling findI2CDevices() directly. Since it is static in\nfru_device.cpp (which also contains main()) and its call chain\n(getBusFRUs, isDevice16Bit, findI2CEeproms) depends on the file-scope\nglobals and the I2C ioctls, replacing it in tests via a weak symbol or\nanother translation unit would first require moving that scan path out\nof fru_device.cpp.\n\nWould you prefer that I do this as a preceding refactoring patch in this\nseries, or keep runRescan() as-is for this fix and do the split as a\nfollow-up, after which runRescan() can call findI2CDevices() directly?",
+      "parentUuid": "2fe6a580_2feb5fa6",
+      "range": {
+        "startLine": 1400,
+        "startChar": 4,
+        "endLine": 1407,
+        "endChar": 37
+      },
+      "revId": "7335bd967a7ffc58b9e1d3163c7a608117bc2319",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }

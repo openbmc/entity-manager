@@ -22,6 +22,30 @@
       },
       "revId": "494eb8b63e605c43788f19a42b7dc9d54d345938",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f269eebe_90e8888c",
+        "filename": "src/fru_device/fru_device.cpp",
+        "patchSetId": 13
+      },
+      "lineNbr": 878,
+      "author": {
+        "id": 1002889
+      },
+      "writtenOn": "2026-12-15T10:28:48Z",
+      "side": 0,
+      "message": "Split the removal of `FindDevicesWithCallback` into a preceding refactoring commit so this patch only contains the deferred probe-interface removal behavior change and tests.",
+      "parentUuid": "a5472d52_f091889c",
+      "range": {
+        "startLine": 849,
+        "startChar": 0,
+        "endLine": 878,
+        "endChar": 2
+      },
+      "revId": "494eb8b63e605c43788f19a42b7dc9d54d345938",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
