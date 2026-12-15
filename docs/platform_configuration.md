@@ -36,8 +36,34 @@ A platform `Exposes` record (for example an `MCTPUSBDevice`) names the board
 inventory object its device is on in `Board`. Consumers use it to find the
 configuration that board exposes for the device, and to associate the resulting
 sensors with the correct board or chassis. Because the board must already exist
-for this to resolve, it is expected as a `FOUND(...)` precondition in the
-platform `Probe`.
+for this to resolve, it is expected as a `FOUND(...)` precondition, either in
+the platform `Probe` or in the record's own `Probe`.
+
+## Probing a platform exposes record
+
+A platform `Exposes` record can have a `Probe` of its own, with the same syntax
+as the platform `Probe`. It is evaluated once the platform `Probe` has passed,
+and the record is published only while it passes, and withdrawn again when it
+stops passing. A record without a `Probe` is published whenever the platform is.
+A configuration whose records do not each have a `Name` of their own is
+rejected, since each record is published on an object of its own.
+
+The `Probe` is not published on D-Bus, and template variables in it are not
+replaced. Entity-manager logs when a record waits for its `Probe`, and when it
+is later published or withdrawn.
+
+This lets the platform `Probe` require only what identifies the platform, while
+a board that is missing, or whose FRU cannot be read, costs only the records
+that depend on it:
+
+```json
+{
+  "Name": "GPU_SMA_0",
+  "Type": "MCTPUSBDevice",
+  "Board": "Nvidia RTX PRO 6000 Blackwell 0",
+  "Probe": "FOUND('Nvidia RTX PRO 6000 Blackwell 0')"
+}
+```
 
 ## Describing the devices behind an MCTP bridge
 

@@ -34,6 +34,7 @@ entity_manager_lib = static_library(
     'object_mapper.cpp',
     'probe_lexer.cpp',
     'probe_parser.cpp',
+    'record_probe.cpp',
     'power_status_monitor.cpp',
     'overlay.cpp',
     'topology.cpp',

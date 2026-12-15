@@ -36,6 +36,10 @@ struct RecordProbe
     std::vector<std::string> probeStmt;
     std::vector<probe::Token> probeTokens;
     std::shared_ptr<const probe::Ast> probeAst;
+    // Whether the Probe passed when last evaluated for the live configuration,
+    // unset before that.
+    std::optional<bool> passed;
+    bool published = false;
 };
 
 struct ExposesRecord
