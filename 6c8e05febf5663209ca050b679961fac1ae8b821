@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cca15bd1_4daafcdb",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1002134
+      },
+      "writtenOn": "2026-12-15T06:58:29Z",
+      "side": 1,
+      "message": "It would help to describe in the commit message how this Reedsemi `RS31390` config differs from the TI one.",
+      "revId": "6c8e05febf5663209ca050b679961fac1ae8b821",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "61d82754_a0691c9b",
+        "filename": "configurations/meta/yv5/yosemite5_3kw_paddle_board_hsc_rds.json",
+        "patchSetId": 2
+      },
+      "lineNbr": 74,
+      "author": {
+        "id": 1002134
+      },
+      "writtenOn": "2026-12-15T06:58:29Z",
+      "side": 1,
+      "message": "The upper critical and lower critical of the ambient sensors were removed in [97784].\n\nPlease confirm whether `PADDLE_INLET_TEMP_C` should keep them here.\n\n[97784]: https://gerrit.openbmc.org/c/openbmc/entity-manager/+/97784",
+      "revId": "6c8e05febf5663209ca050b679961fac1ae8b821",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "da280eaa_eb545c5a",
+        "filename": "configurations/meta/yv5/yosemite5_3kw_paddle_board_hsc_rds.json",
+        "patchSetId": 2
+      },
+      "lineNbr": 218,
+      "author": {
+        "id": 1002134
+      },
+      "writtenOn": "2026-12-15T06:58:29Z",
+      "side": 1,
+      "message": "Please confirm that the `tps25990` driver bound by this type can read the Reedsemi `RS31390`.",
+      "revId": "6c8e05febf5663209ca050b679961fac1ae8b821",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
