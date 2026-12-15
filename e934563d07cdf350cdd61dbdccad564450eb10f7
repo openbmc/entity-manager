@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "34b043e8_8864c0e2",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-15T16:05:05Z",
+      "side": 1,
+      "message": "can we instead change `sdbusplus::object_path` to make the construction from `const char*` explicit?\n\nGiven that the current constructor applies no checks that would at least make it visible and greppable where conversion is happening.\n\nIs this change needed as part of a larger effort or API migration in sdbusplus?\n\nHow did you run into this problem?",
+      "range": {
+        "startLine": 10,
+        "startChar": 0,
+        "endLine": 10,
+        "endChar": 2
+      },
+      "revId": "e934563d07cdf350cdd61dbdccad564450eb10f7",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
