@@ -340,7 +340,7 @@ TEST(TemplateCharReplace, zeroedOutFRUFieldsAreNotNumbers)
     DBusInterface data;
 
     // this represents a zeroed out field in a FRU eeprom
-    data["BOARD_PART_NUMBER"] = "00000000000";
+    data["BOARD_PART_NUMBER"] = std::string{"00000000000"};
 
     em_utils::templateCharReplace(j, data, 0);
 
