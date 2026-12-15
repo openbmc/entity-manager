@@ -72,6 +72,30 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "a902e62b_24b066ff",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 26,
+      "author": {
+        "id": 1003207
+      },
+      "writtenOn": "2026-12-15T00:09:59Z",
+      "side": 1,
+      "message": "You’re right; the test setup should be reproducible. \nThe 32-bit test build needed a temporary cast of offset to size_t in getDataTempl() so the std::min arguments match.\nI also used -Wno-error\u003dsign-compare for existing test warnings. These were test-only workarounds, not changes in this patch. \nI’ll add the exact workaround diff and test invocation to the commit message.",
+      "parentUuid": "7982552b_2f110c4e",
+      "range": {
+        "startLine": 25,
+        "startChar": 2,
+        "endLine": 26,
+        "endChar": 30
+      },
+      "revId": "795ce5aa5d9c7f1af07fb5f1c1716da254304563",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "8fc1cfd7_60a50657",
