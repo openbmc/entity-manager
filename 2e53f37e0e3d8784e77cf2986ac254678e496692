@@ -165,6 +165,30 @@
       },
       "revId": "2e53f37e0e3d8784e77cf2986ac254678e496692",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f610d32c_1bced42c",
+        "filename": "schemas/legacy.json",
+        "patchSetId": 5
+      },
+      "lineNbr": 167,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-15T15:10:05Z",
+      "side": 1,
+      "message": "\u003e If it helps, I can add descriptions to these properties saying which service needs them (Bus/Address for intelcpusensor, the PIROM properties for smbios-mdr). That would make the split explicit in the schema.\n\nSounds good to me. Currently it reads like it\u0027s all for intelcpusensor.\n\n\u003e     \"XeonCPU\": {\n            \"description\": \"implemented in dbus-sensors: IntelCPUSensor\",",
+      "parentUuid": "70b57898_979df02b",
+      "range": {
+        "startLine": 167,
+        "startChar": 0,
+        "endLine": 167,
+        "endChar": 2
+      },
+      "revId": "2e53f37e0e3d8784e77cf2986ac254678e496692",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
