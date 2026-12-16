@@ -16,6 +16,24 @@
       "message": "The resulting name ends up being the same as the `mi455x_amc.json`.  Should we alter the names here or should we combine the probes into a single file?",
       "revId": "1c284045055ae7cc4ca84f99752d16996fc39127",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "22438779_138a1a27",
+        "filename": "configurations/amd/mi450x_mc_amc.json",
+        "patchSetId": 1
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 1002728
+      },
+      "writtenOn": "2026-12-16T03:01:53Z",
+      "side": 1,
+      "message": "Done.\nCombined the probes into a single file with OR, since both boards share\nthe same FRU layout and inventory mapping. Renamed the file to\nmi45x_amc.json to reflect that it now covers both MI450X and MI455X.",
+      "parentUuid": "ff1076ff_83fecefa",
+      "revId": "1c284045055ae7cc4ca84f99752d16996fc39127",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
