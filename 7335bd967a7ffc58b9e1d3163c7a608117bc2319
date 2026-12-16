@@ -63,6 +63,30 @@
       },
       "revId": "7335bd967a7ffc58b9e1d3163c7a608117bc2319",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9432f7fe_02e96eda",
+        "filename": "src/fru_device/fru_device.cpp",
+        "patchSetId": 13
+      },
+      "lineNbr": 1407,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-16T16:26:18Z",
+      "side": 1,
+      "message": "\u003e I looked into calling findI2CDevices() directly. Since it is static infru_device.cpp (which also contains main()) and its call chain\n(getBusFRUs, isDevice16Bit, findI2CEeproms) depends on the file-scope\nglobals and the I2C ioctls, replacing it in tests via a weak symbol or\nanother translation unit would first require moving that scan path out\nof fru_device.cpp.\n\nLet\u0027s get the fru-device main function broken out into it\u0027s own file `main.cpp` so that we have an easier time testing the rest of the code. That layout is in line with what entity-manager and gpio-presence are already doing.\n\nThen we see where we end up and if this patch can already apply without adding the callback or if there is other changes we need to do.",
+      "parentUuid": "25327881_530ee7b7",
+      "range": {
+        "startLine": 1400,
+        "startChar": 4,
+        "endLine": 1407,
+        "endChar": 37
+      },
+      "revId": "7335bd967a7ffc58b9e1d3163c7a608117bc2319",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
