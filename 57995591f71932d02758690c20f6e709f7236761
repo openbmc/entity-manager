@@ -18,6 +18,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "844efafd_5ec5031c",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 5
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 1002479
+      },
+      "writtenOn": "2026-12-16T07:37:51Z",
+      "side": 1,
+      "message": "Thanks. I added the upstream consumers (fb-ipmi-oem FRU IDs and the dbus-sdr path hash) in my reply to Alexander on line 45.",
+      "parentUuid": "ed2b8df6_c28b37c0",
+      "revId": "57995591f71932d02758690c20f6e709f7236761",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "993bbf9a_446972c5",
@@ -31,6 +49,30 @@
       "writtenOn": "2026-12-14T16:19:53Z",
       "side": 1,
       "message": "If the busses and addresses are stable, can we find that FRU eeprom via `xyz.openbmc_project.Inventory.Item.I2CDevice` interface and `Bus`/ `Address` property via the mapper?",
+      "range": {
+        "startLine": 20,
+        "startChar": 1,
+        "endLine": 26,
+        "endChar": 68
+      },
+      "revId": "57995591f71932d02758690c20f6e709f7236761",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ee9386f0_7d191e76",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 5
+      },
+      "lineNbr": 26,
+      "author": {
+        "id": 1002479
+      },
+      "writtenOn": "2026-12-16T07:37:51Z",
+      "side": 1,
+      "message": "Yes, for a consumer that knows the bus/address: the FRU object has BUS and ADDRESS properties, and fru-device also publishes an I2CDevice object at /FruDevice/\u003cbus\u003e_\u003caddr\u003e. Consumers that number or list FRUs by path, like the IPMI FRU IDs, have no bus/address to start from. See my reply on line 45.",
+      "parentUuid": "993bbf9a_446972c5",
       "range": {
         "startLine": 20,
         "startChar": 1,
@@ -64,6 +106,30 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "206b41d4_fd0c2c32",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 5
+      },
+      "lineNbr": 45,
+      "author": {
+        "id": 1002479
+      },
+      "writtenOn": "2026-12-16T07:37:51Z",
+      "side": 1,
+      "message": "The failure was found by an AC-cycle validation test that checks that the FruDevice objects are the same on every boot. There is also an upstream consumer in this image: fb-ipmi-oem numbers IPMI FRU IDs in the order of the FruDevice object paths (replaceCacheFru()), and the BIOS maps a bus/address to that ID with CMD_OEM_GET_FRU_ID (netfn 0x30, cmd 0x84). So when 12/0x55 comes back as _3, its FRU ID, and the IDs of the FRUs sorted between _0 and _3, change until fru-device restarts. phosphor-host-ipmid (dbus-sdr) and intel-ipmi-oem hash the object path into the FRU ID, so they see the same change, although Clemente does not build dbus-sdr.\n\nI agree the leaf is not a location identity, and consumers that have a bus/address should look the FRU up by it. This change does not try to make the leaf an identity. It only gives a FRU its previous path back when it returns at the same bus/address with the same product name. Before b3b2f6e, every full rescan republished all FRUs in scan order, so the names came back once the FRU was read again. Since b3b2f6e and 84d6210, rescans update FRUs one at a time and skip unchanged ones. That keeps unchanged FRUs stable, but a FRU that misses one rescan keeps its new suffix until fru-device restarts.\n\nI added this to the commit message.",
+      "parentUuid": "dac02a3c_ea2c85a4",
+      "range": {
+        "startLine": 38,
+        "startChar": 1,
+        "endLine": 45,
+        "endChar": 60
+      },
+      "revId": "57995591f71932d02758690c20f6e709f7236761",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "cbd3bab3_e6798b61",
@@ -77,6 +143,30 @@
       "writtenOn": "2026-12-14T16:19:53Z",
       "side": 1,
       "message": "```suggestion\n    const sdbusplus::object_path objectPath \u003d\n```",
+      "range": {
+        "startLine": 908,
+        "startChar": 10,
+        "endLine": 908,
+        "endChar": 21
+      },
+      "revId": "57995591f71932d02758690c20f6e709f7236761",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4a46b067_4858f998",
+        "filename": "src/fru_device/fru_device.cpp",
+        "patchSetId": 5
+      },
+      "lineNbr": 908,
+      "author": {
+        "id": 1002479
+      },
+      "writtenOn": "2026-12-16T07:37:51Z",
+      "side": 1,
+      "message": "Done.",
+      "parentUuid": "cbd3bab3_e6798b61",
       "range": {
         "startLine": 908,
         "startChar": 10,
@@ -110,6 +200,30 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "5316cac4_1e6c870c",
+        "filename": "src/fru_device/fru_device.hpp",
+        "patchSetId": 5
+      },
+      "lineNbr": 26,
+      "author": {
+        "id": 1002479
+      },
+      "writtenOn": "2026-12-16T07:37:51Z",
+      "side": 1,
+      "message": "Done. All FRU object paths in this change are now sdbusplus::object_path: the base path and the path in AssignedFruPathMap, and the parameters and return value of resolveFruObjectPath().",
+      "parentUuid": "657f581b_5f77e587",
+      "range": {
+        "startLine": 26,
+        "startChar": 0,
+        "endLine": 26,
+        "endChar": 32
+      },
+      "revId": "57995591f71932d02758690c20f6e709f7236761",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "00432012_2b39a40f",
@@ -123,6 +237,30 @@
       "writtenOn": "2026-12-14T16:19:53Z",
       "side": 1,
       "message": "```suggestion\nsdbusplus::object_path resolveFruObjectPath(const std::string\u0026 basePath,\n```",
+      "range": {
+        "startLine": 180,
+        "startChar": 0,
+        "endLine": 180,
+        "endChar": 11
+      },
+      "revId": "57995591f71932d02758690c20f6e709f7236761",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7cd5687b_768c6ad3",
+        "filename": "src/fru_device/fru_utils.hpp",
+        "patchSetId": 5
+      },
+      "lineNbr": 180,
+      "author": {
+        "id": 1002479
+      },
+      "writtenOn": "2026-12-16T07:37:51Z",
+      "side": 1,
+      "message": "Done.",
+      "parentUuid": "00432012_2b39a40f",
       "range": {
         "startLine": 180,
         "startChar": 0,
