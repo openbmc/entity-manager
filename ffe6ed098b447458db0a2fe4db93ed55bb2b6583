@@ -16,6 +16,115 @@
       "message": "Thanks for breaking them up.",
       "revId": "ffe6ed098b447458db0a2fe4db93ed55bb2b6583",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "36861c2e_5914c26b",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-16T10:02:49Z",
+      "side": 1,
+      "message": "Tested this on catalina qemu and looks like it\u0027s working.\n\nleft some comments inline for possible followup changes.\n\nSome of these ideas would increase the diff size and Matt already reviewed this so i do not want to block the patch on it.",
+      "revId": "ffe6ed098b447458db0a2fe4db93ed55bb2b6583",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "47d95165_7cada10e",
+        "filename": "src/entity_manager/em_config.hpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 22,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-16T10:02:49Z",
+      "side": 1,
+      "message": "could go into it\u0027s own header to find it more easily `exposes_record.hpp`\n\nAlso concepts like empty meaning deleted slot and convenience functions for `Name` and `Type` could be useful as enhancements over a simple wrapper object.",
+      "range": {
+        "startLine": 15,
+        "startChar": 0,
+        "endLine": 22,
+        "endChar": 2
+      },
+      "revId": "ffe6ed098b447458db0a2fe4db93ed55bb2b6583",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ebc2b50d_6b13afa7",
+        "filename": "src/entity_manager/entity_manager.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 232,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-16T10:02:49Z",
+      "side": 1,
+      "message": "wondering if we could have passed `const ExposesRecord\u0026` here directly",
+      "range": {
+        "startLine": 232,
+        "startChar": 37,
+        "endLine": 232,
+        "endChar": 48
+      },
+      "revId": "ffe6ed098b447458db0a2fe4db93ed55bb2b6583",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "545cefc8_0e274431",
+        "filename": "src/entity_manager/overlay.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 366,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-16T10:02:49Z",
+      "side": 1,
+      "message": "This one could probably also take `const ExposesRecord\u0026`",
+      "range": {
+        "startLine": 366,
+        "startChar": 0,
+        "endLine": 366,
+        "endChar": 2
+      },
+      "revId": "ffe6ed098b447458db0a2fe4db93ed55bb2b6583",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "bf43ca36_d965bd02",
+        "filename": "test/entity_manager/test_config_pointer.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 18,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-16T10:02:49Z",
+      "side": 1,
+      "message": "looks like this helper was duplicated 3 times",
+      "range": {
+        "startLine": 7,
+        "startChar": 1,
+        "endLine": 18,
+        "endChar": 1
+      },
+      "revId": "ffe6ed098b447458db0a2fe4db93ed55bb2b6583",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
