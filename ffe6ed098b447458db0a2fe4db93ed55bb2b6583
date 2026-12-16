@@ -37,6 +37,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "f24ca8f9_ad59ea0b",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1002790
+      },
+      "writtenOn": "2026-12-16T14:04:36Z",
+      "side": 1,
+      "message": "Thanks for testing it. I took all four suggestions in this change: `ExposesRecord` is now in `exposes_record.hpp` with `deleted()`, `name()` and `type()`, `postExposesRecordsToDBus` and `loadOverlayForConfigRecord` take it directly, and the tests share one toRecords helper.",
+      "parentUuid": "36861c2e_5914c26b",
+      "revId": "ffe6ed098b447458db0a2fe4db93ed55bb2b6583",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "47d95165_7cada10e",
         "filename": "src/entity_manager/em_config.hpp",
         "patchSetId": 1
