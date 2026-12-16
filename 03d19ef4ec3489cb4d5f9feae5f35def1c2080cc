@@ -16,6 +16,24 @@
       "message": "How long does all of this validation take?  \n\nNow that we (will soon) have validation running during the bitbake build and CI, do we really need it at runtime?",
       "revId": "03d19ef4ec3489cb4d5f9feae5f35def1c2080cc",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3e1829ba_98f55585",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 7
+      },
+      "lineNbr": 25,
+      "author": {
+        "id": 1002134
+      },
+      "writtenOn": "2026-12-16T05:30:44Z",
+      "side": 1,
+      "message": "I tried this change on a Yosemite4 BMC (AST2600) with the option off and on. With all 404 configuration files from master, entity-manager takes about 2 seconds to start with it off and 26 seconds with it on. An `AddObject` call goes from about 30 ms to 190 ms.\n\nOnce the build validates the configuration files, I don\u0027t think we need to validate them again at startup. `AddObject` records are only added at runtime though. The build and CI can\u0027t check them, so I think that part is still worth validating.\n\nThis change just makes the existing option work. In a later change we could skip the startup validation and only validate records that are added or modified at runtime.",
+      "parentUuid": "7befefcb_a9fb13e8",
+      "revId": "03d19ef4ec3489cb4d5f9feae5f35def1c2080cc",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
