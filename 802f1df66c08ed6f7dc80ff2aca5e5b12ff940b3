@@ -16,6 +16,24 @@
       "message": "Since it\u0027s a refresh, I assume if they are already on dbus and the probe passes nothing will be changed?",
       "revId": "802f1df66c08ed6f7dc80ff2aca5e5b12ff940b3",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "40951900_d2a3bf17",
+        "filename": "src/entity_manager/entity_manager.cpp",
+        "patchSetId": 18
+      },
+      "lineNbr": 577,
+      "author": {
+        "id": 1002790
+      },
+      "writtenOn": "2026-12-16T02:29:07Z",
+      "side": 1,
+      "message": "Yes, a record whose Probe gives the same result as on the last scan is returned early, so one already on D-Bus is left untouched.",
+      "parentUuid": "e11f5c18_5f1aa08d",
+      "revId": "802f1df66c08ed6f7dc80ff2aca5e5b12ff940b3",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
