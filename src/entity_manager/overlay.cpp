@@ -143,15 +143,14 @@ void linkMux(std::string_view muxName, uint64_t busIndex, uint64_t address,
     }
 }
 
-static int deleteDevice(std::string_view busPath, uint64_t address,
+static int deleteDevice(const std::filesystem::path& busPath, uint64_t address,
                         std::string_view destructor)
 {
-    std::filesystem::path deviceDestructor(busPath);
-    deviceDestructor /= destructor;
+    const std::filesystem::path deviceDestructor = busPath / destructor;
     std::ofstream deviceFile(deviceDestructor);
     if (!deviceFile.good())
     {
-        lg2::error("Error writing {PATH}", "PATH", deviceDestructor.string());
+        lg2::error("Error opening {PATH}", "PATH", deviceDestructor);
         return -1;
     }
     deviceFile << std::to_string(address);
@@ -159,11 +158,11 @@ static int deleteDevice(std::string_view busPath, uint64_t address,
     return 0;
 }
 
-static int createDevice(std::string_view busPath, std::string_view parameters,
+static int createDevice(const std::filesystem::path& busPath,
+                        std::string_view parameters,
                         std::string_view constructor)
 {
-    std::filesystem::path deviceConstructor(busPath);
-    deviceConstructor /= constructor;
+    const std::filesystem::path deviceConstructor = busPath / constructor;
     std::ofstream deviceFile(deviceConstructor);
     if (!deviceFile.good())
     {
@@ -176,12 +175,11 @@ static int createDevice(std::string_view busPath, std::string_view parameters,
     return 0;
 }
 
-static bool deviceIsCreated(std::string_view busPath, uint64_t bus,
+static bool deviceIsCreated(const std::filesystem::path& busPath, uint64_t bus,
                             uint64_t address,
                             const devices::createsHWMon hasHWMonDir)
 {
-    std::filesystem::path dirPath = busPath;
-    dirPath /= deviceDirName(bus, address);
+    std::filesystem::path dirPath = busPath / deviceDirName(bus, address);
     if (hasHWMonDir == devices::createsHWMon::hasHWMonDir)
     {
         dirPath /= "hwmon";
@@ -193,9 +191,9 @@ static bool deviceIsCreated(std::string_view busPath, uint64_t bus,
 }
 
 static int buildDevice(
-    std::string name, std::string busPath, std::string parameters, uint64_t bus,
-    uint64_t address, std::string constructor, std::string destructor,
-    const devices::createsHWMon hasHWMonDir,
+    std::string name, std::filesystem::path busPath, std::string parameters,
+    uint64_t bus, uint64_t address, std::string constructor,
+    std::string destructor, const devices::createsHWMon hasHWMonDir,
     std::vector<std::string> channelNames, boost::asio::io_context& io,
     std::string idleMode, const size_t retries = 5)
 {
