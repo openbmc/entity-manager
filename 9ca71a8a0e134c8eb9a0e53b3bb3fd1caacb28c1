@@ -59,6 +59,30 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "9e4569bd_15272a09",
+        "filename": "src/entity_manager/entity_manager.cpp",
+        "patchSetId": 12
+      },
+      "lineNbr": 233,
+      "author": {
+        "id": 1002520
+      },
+      "writtenOn": "2026-12-16T15:26:25Z",
+      "side": 1,
+      "message": "Good point! I was overthinking it. Since Extra records are newly introduced, there\u0027s no need to split the loop just to publish Exposes records first.\n\nI\u0027ve merged the `extraObjects` loops into a single pass, where Extra records are published and `takenChildNames` is collected. `postExposesRecordsToDBus()` now takes `takenChildNames` as a const reference and uses it to skip colliding Exposes records.\n\nI\u0027ve also updated the related comments and unit test assertions.\n\nCould you take another look when you have a chance? Thanks!",
+      "parentUuid": "a2dbbe3a_e2c6ad2d",
+      "range": {
+        "startLine": 231,
+        "startChar": 34,
+        "endLine": 233,
+        "endChar": 15
+      },
+      "revId": "9ca71a8a0e134c8eb9a0e53b3bb3fd1caacb28c1",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "ae0fe632_7940c09a",
