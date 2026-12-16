@@ -132,6 +132,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "b2d4577a_511496fb",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 5
+      },
+      "lineNbr": 45,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-16T15:59:17Z",
+      "side": 1,
+      "message": "\u003e The failure was found by an AC-cycle validation test that checks that the FruDevice objects are the same on every boot\n\nThis sounds like a reasonable requirement. Thanks a lot also for expanding on the requirements of existing consumers.\n\nFrom my perspective the object path should probably not depend on scan order.\n\ni have talked to my team about this issue and we have discuss some points about index based solution.\n\n- bus numbers may not be stable if muxes are added dynamically\n- initial scan order could be different due to this\n- initial scan order could be seen as implementation detail\n- scan order also depends on `ReScan` feature if services use that\n- not even the eeprom content itself is stable\n- numbering based on scan order exposes the implementation detail to consumer services\n- book-keeping overhead of this approach\n\nWhat probably remains more stable in all of this is the product name, manufacturer name, and serial number. There is not much reason for anyone to change a serial number or manufacturer name.\n\nIdea: form an object path like\n\n`/xyz/openbmc_project/FruDevice/${NAME}_${STABLE_UNIQUE}` \n\nperhaps\n\n`/xyz/openbmc_project/FruDevice/${NAME}_${SERIAL_NUMBER}` \n\nwhich could manifest as \n\n`/xyz/openbmc_project/FruDevice/${PRODUCT_PRODUCT_NAME}_${PRODUCT_SERIAL_NUMBER}` \n\ne.g.\n\n`/xyz/openbmc_project/FruDevice/Nvidia_ConnectX_7_OCP3_0_100000000001`\n\nIf we want to go even further we could do \n\n`/xyz/openbmc_project/FruDevice/${NAME}_${MANUFACTURER}_${SERIAL_NUMBER}`\n\nas well.\n\nIf all of this fails to result in a unique object path we could still resort to suffixing an unstable index but it would be fair to say that failing to include any stable unique identifier means a stable and unique object path cannot be derived.\n\nWe should probably print an error too in such cases.\n\nWhat is your take on this approach?\n\nWould it work to derive the object path like that or is there\nother issues we have not considered.",
+      "parentUuid": "206b41d4_fd0c2c32",
+      "range": {
+        "startLine": 38,
+        "startChar": 1,
+        "endLine": 45,
+        "endChar": 60
+      },
+      "revId": "57995591f71932d02758690c20f6e709f7236761",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "cbd3bab3_e6798b61",
         "filename": "src/fru_device/fru_device.cpp",
         "patchSetId": 5
