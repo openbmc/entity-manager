@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "85a86867_227eae00",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 26,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-16T12:40:46Z",
+      "side": 1,
+      "message": "This is not a normal workflow to compile this software. Please use a normal workflow either with meson/ninja or yocto.\n\nOtherwise we cannot be sure the correct flags and options are applied as intended.",
+      "range": {
+        "startLine": 18,
+        "startChar": 52,
+        "endLine": 26,
+        "endChar": 62
+      },
+      "revId": "8c28a2877899b290736f6ebe20b7337c7177b97b",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a57ec76e_7599e635",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 38,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-16T12:40:46Z",
+      "side": 1,
+      "message": "why \u0027standalone test\u0027 ? This is a FruDevice feature, can we test it through FruDevice?\n\nCan you test this on a (qemu) board that actually has this section as per the original implementation 10c57656f31ed1c20778425b6090cfae7d788ab6",
+      "range": {
+        "startLine": 35,
+        "startChar": 60,
+        "endLine": 38,
+        "endChar": 63
+      },
+      "revId": "8c28a2877899b290736f6ebe20b7337c7177b97b",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
