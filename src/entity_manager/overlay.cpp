@@ -143,8 +143,8 @@ void linkMux(std::string_view muxName, uint64_t busIndex, uint64_t address,
     }
 }
 
-static int deleteDevice(const std::filesystem::path& busPath, uint64_t address,
-                        std::string_view destructor)
+int deleteDevice(const std::filesystem::path& busPath, uint64_t address,
+                 std::string_view destructor)
 {
     const std::filesystem::path deviceDestructor = busPath / destructor;
     std::ofstream deviceFile(deviceDestructor);
@@ -155,12 +155,16 @@ static int deleteDevice(const std::filesystem::path& busPath, uint64_t address,
     }
     deviceFile << std::to_string(address);
     deviceFile.close();
+    if (deviceFile.fail())
+    {
+        lg2::error("Error writing or closing {PATH}", "PATH", deviceDestructor);
+        return -1;
+    }
     return 0;
 }
 
-static int createDevice(const std::filesystem::path& busPath,
-                        std::string_view parameters,
-                        std::string_view constructor)
+int createDevice(const std::filesystem::path& busPath,
+                 std::string_view parameters, std::string_view constructor)
 {
     const std::filesystem::path deviceConstructor = busPath / constructor;
     std::ofstream deviceFile(deviceConstructor);
@@ -171,6 +175,12 @@ static int createDevice(const std::filesystem::path& busPath,
     }
     deviceFile << parameters;
     deviceFile.close();
+    if (deviceFile.fail())
+    {
+        lg2::error("Error writing or closing {PATH}", "PATH",
+                   deviceConstructor);
+        return -1;
+    }
 
     return 0;
 }
