@@ -22,6 +22,30 @@
       },
       "revId": "ef3fb7d1b97557c0c2c6d56914513df5d7a811ba",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "cbadc1c7_4d0578c8",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 1003207
+      },
+      "writtenOn": "2026-12-16T04:22:22Z",
+      "side": 1,
+      "message": "This was found through code inspection and reproduced on an x86-64 host using truncated gzip test data. \nI did not encounter it on physical hardware. I also tested the fixed code with simulated input on AST2600 QEMU.",
+      "parentUuid": "beb2cdd4_d2168e51",
+      "range": {
+        "startLine": 8,
+        "startChar": 1,
+        "endLine": 10,
+        "endChar": 41
+      },
+      "revId": "ef3fb7d1b97557c0c2c6d56914513df5d7a811ba",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
