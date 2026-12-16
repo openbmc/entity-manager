@@ -34,6 +34,24 @@
       "parentUuid": "7befefcb_a9fb13e8",
       "revId": "03d19ef4ec3489cb4d5f9feae5f35def1c2080cc",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "441ea95e_a10855ed",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 7
+      },
+      "lineNbr": 25,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-16T14:09:49Z",
+      "side": 1,
+      "message": "\u003e Once the build validates the configuration files, I don\u0027t think we need to validate them again at startup.\n\nThe `validate-json` option should work at build time, right?\n\nIf it does not then that\u0027s a separate issue i guess.\n\nLet\u0027s skip the startup validation since all these files can be validated during the build on a machine that has sufficient resources to complete the validation once in \u003c 1 second, for all BMCs running that image.\n\nI have never heard from anyone that they would like 24 seconds additional delay in their BMC boot. Rather the sentiment seems to be the opposite where people are complaining that EM is taking too long.\n\n\u003e AddObject records are only added at runtime though. The build and CI can\u0027t check them, so I think that part is still worth validating.\n\nAgree with this one.\n\nMaybe we could get this structured in 2 or 3 patches\n\n- remove the runtime config validation at startup\n- fix runtime config validation for AddObject\n- additional tests\n\nwould it work for you?",
+      "parentUuid": "3e1829ba_98f55585",
+      "revId": "03d19ef4ec3489cb4d5f9feae5f35def1c2080cc",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
