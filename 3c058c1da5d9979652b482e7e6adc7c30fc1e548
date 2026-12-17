@@ -22,6 +22,47 @@
       },
       "revId": "3c058c1da5d9979652b482e7e6adc7c30fc1e548",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "530af722_1191d7d8",
+        "filename": "configurations/meta/yv4/yosemite4_wailuafalls.json",
+        "patchSetId": 1
+      },
+      "lineNbr": 298,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-17T16:36:54Z",
+      "side": 1,
+      "message": "@vijaykumars@ami.com this could be a separate follow up patch at the end of your series to make it more readable with alias like `maxint`.",
+      "parentUuid": "19afbdcc_4efc0041",
+      "range": {
+        "startLine": 298,
+        "startChar": 26,
+        "endLine": 298,
+        "endChar": 46
+      },
+      "revId": "3c058c1da5d9979652b482e7e6adc7c30fc1e548",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b3cf46a7_f70a2649",
+        "filename": "schemas/openbmc-dbus.json",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-17T16:36:54Z",
+      "side": 1,
+      "message": "please split this by schema, so that we have one patch for Chassis and one for Accelerator.\n\nIf you make `x-dbus-type` changes these can go into separate patches as well and manual qemu test to check that they come out right would be good as well since it\u0027s quite a new feature.\n\ne.g.\n\n- patch 1: required Chassis `Type`\n- patch 2: required Accelerator properties\n- patch 3: x-dbus-type changes for Accelerator\n\npatch 2 and 3 could be one patch depending on preference,\nbut splitting by schema should be done",
+      "revId": "3c058c1da5d9979652b482e7e6adc7c30fc1e548",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
