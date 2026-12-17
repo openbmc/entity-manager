@@ -6,11 +6,17 @@
 #include "fru_utils.hpp"
 #include "nfc.hpp"
 
+#include <boost/asio/io_context.hpp>
 #include <sdbusplus/asio/object_server.hpp>
 
+#include <cstddef>
 #include <cstdint>
 #include <set>
+#include <string_view>
 #include <vector>
+
+// NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables)
+extern boost::asio::io_context io;
 
 // Cache of the FRU contents currently published on dbus.
 // Key: pair(bus number, address). Value: the FRU bytes last published for it.
@@ -33,3 +39,11 @@ struct FruDetails
 void addFruObjectToDbus(std::vector<uint8_t>& device, FruDetails& fruDetails,
                         uint32_t bus, uint32_t address,
                         sdbusplus::asio::object_server& objServer);
+
+int busStrToInt(std::string_view busName);
+int getRootBus(size_t bus);
+bool writeFRU(uint8_t bus, uint8_t address, const std::vector<uint8_t>& fru);
+void rescanOneBus(BusMap& busmap, uint16_t busNum, FruDetails& fruDetails,
+                  bool dbusCall, sdbusplus::asio::object_server& objServer);
+void rescanBusses(BusMap& busmap, FruDetails& fruDetails,
+                  sdbusplus::asio::object_server& objServer);
