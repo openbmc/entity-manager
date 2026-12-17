@@ -1,0 +1,43 @@
+{
+    "Exposes": [
+        {
+            "Address": "0x4c",
+            "Bus": 59,
+            "Labels": [
+                "temp1",
+                "temp2"
+            ],
+            "Name": "PDB_EXT_AMBIENT_TEMP_0_C",
+            "Name1": "PDB_EXT_AMBIENT_TEMP_1_C",
+            "Type": "TMP411"
+        },
+        {
+            "Address": "0x4a",
+            "Bus": 59,
+            "Name": "PDB_TEMP_C",
+            "Type": "TMP75"
+        }
+    ],
+    "Name": "Baliisland PDB",
+    "Probe": "xyz.openbmc_project.FruDevice({'BOARD_PRODUCT_NAME': 'S8Q-PDB|Bali Island PDB ', 'BOARD_MANUFACTURER': 'Quanta'})",
+    "Type": "Board",
+    "xyz.openbmc_project.Inventory.Decorator.Asset": {
+        "BuildDate": "$BOARD_MANUFACTURE_DATE",
+        "Manufacturer": "$BOARD_MANUFACTURER",
+        "Model": "$BOARD_PRODUCT_NAME",
+        "PartNumber": "$BOARD_PART_NUMBER",
+        "SerialNumber": "$BOARD_SERIAL_NUMBER",
+        "SparePartNumber": "$BOARD_INFO_AM1"
+    },
+    "xyz.openbmc_project.Inventory.Decorator.AssetTag": {
+        "AssetTag": "$PRODUCT_ASSET_TAG"
+    },
+    "xyz.openbmc_project.Inventory.Decorator.Compatible": {
+        "Names": [
+            "com.meta.Hardware.BaliIsland.Boards.PDB"
+        ]
+    },
+    "xyz.openbmc_project.Inventory.Decorator.Revision": {
+        "Version": "$PRODUCT_VERSION"
+    }
+}
