@@ -158,6 +158,7 @@ configs = [
     'meta/anacapa/anacapa_pdb_r_tmp8_ti_tmp29_ti_fsc_max_adc_ti_hsc_adi_mbvr_dlta_stbyvr_dlta.json',
     'meta/anacapa/anacapa_scm.json',
     'meta/baliisland/baliisland_host_tpm.json',
+    'meta/baliisland/baliisland_pdb.json',
     'meta/baliisland/baliisland_scm.json',
     'meta/baliisland/baliisland_smm.json',
     'meta/bletchley/bletchley_baseboard.json',
