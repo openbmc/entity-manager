@@ -12,10 +12,6 @@
 
 #include <gtest/gtest.h>
 
-#ifndef SCHEMA_DIR
-#define SCHEMA_DIR "."
-#endif
-
 class ConfigurationTest : public ::testing::Test
 {
   protected:
@@ -76,7 +72,7 @@ TEST_F(ConfigurationTest, DropsConfigurationsWithInvalidProbe)
         makeRecord("Yosemite 4 Sentinel Dome T2 with Retimer Slot $bus % 15",
                    {}));
 
-    Configuration config({tmpDir}, std::filesystem::path{SCHEMA_DIR});
+    Configuration config({tmpDir});
 
     ASSERT_EQ(config.configurations.size(), 1);
     EXPECT_EQ(config.configurations.at(0).name, "Yosemite 4 Management Board");

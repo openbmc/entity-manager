@@ -57,7 +57,7 @@ EntityManager::EntityManager(
     std::filesystem::path configCacheDir) :
     systemBus(systemBus),
     objServer(sdbusplus::asio::object_server(systemBus, /*skipManager=*/true)),
-    configuration(configurationDirectories, schemaDirectory), lastConfig(),
+    configuration(configurationDirectories), lastConfig(),
     systemConfiguration(), io(io), configCache(std::move(configCacheDir)),
     dbus_interface(io, objServer, schemaDirectory, configCache),
     powerStatus(*systemBus), propertiesChangedTimer(io)
