@@ -14,20 +14,16 @@ class Configuration
 {
   public:
     explicit Configuration(
-        const std::vector<std::filesystem::path>& configurationDirectories,
-        const std::filesystem::path& schemaDirectory);
+        const std::vector<std::filesystem::path>& configurationDirectories);
     std::unordered_set<std::string> probeInterfaces;
     std::vector<EMConfig> configurations;
-
-    const std::filesystem::path schemaDirectory;
 
   protected:
     void loadConfigurations();
     void filterProbeInterfaces();
 
   private:
-    void loadSingleConfigFile(const std::filesystem::path& jsonPath,
-                              const nlohmann::json& schema);
+    void loadSingleConfigFile(const std::filesystem::path& jsonPath);
     std::vector<std::filesystem::path> configurationDirectories;
 };
 

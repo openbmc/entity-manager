@@ -4,6 +4,8 @@
 #include "exposes_records.hpp"
 #include "utils.hpp"
 
+#include <unistd.h>
+
 #include <boost/asio/io_context.hpp>
 #include <nlohmann/json.hpp>
 #include <sdbusplus/asio/connection.hpp>
@@ -12,6 +14,8 @@
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
+#include <filesystem>
+#include <fstream>
 #include <functional>
 #include <limits>
 #include <list>
@@ -221,6 +225,35 @@ static void drainPendingBusCalls(sdbusplus::asio::connection& bus)
         ASSERT_NE(bus.get_io_context().run_one(), 0);
         ASSERT_GE(bus.get_timeout(&timeout), 0);
     }
+}
+
+// Configuration is built from the directories EntityManager is given, so a
+// board file placed in one is loaded.
+TEST(PerformScan, LoadsSingleBoardFromDirectory)
+{
+    boost::asio::io_context io;
+    auto bus = std::make_shared<sdbusplus::asio::connection>(
+        io, sdbusplus::bus::new_default_user());
+
+    const auto dir = std::filesystem::temp_directory_path() /
+                     ("em_scan_" + std::to_string(getpid()));
+    ASSERT_TRUE(std::filesystem::create_directory(dir));
+    std::ofstream file(dir / "board.json");
+    file << R"({
+        "Name": "Yosemite 4 Management Board",
+        "Type": "Board",
+        "Probe": "TRUE",
+        "Exposes": []
+    })";
+    file.close();
+    EXPECT_FALSE(file.fail());
+
+    EntityManager em(bus, io, {dir}, {});
+    std::filesystem::remove_all(dir);
+    ASSERT_NO_FATAL_FAILURE(drainPendingBusCalls(*bus));
+    ASSERT_EQ(em.configuration.configurations.size(), 1U);
+    EXPECT_EQ(em.configuration.configurations.at(0).name,
+              "Yosemite 4 Management Board");
 }
 
 TEST(PerformScan, ProcessesConfigurationWithTrueProbe)
