@@ -71,6 +71,23 @@ TEST(ToDBusValue, ConvertsWidenedUnsignedTemplateResults)
     EXPECT_EQ(toDBusValue("byte", tooLargeForByte), std::nullopt);
 }
 
+TEST(ToDBusValue, ConvertsNegativeTemplateResults)
+{
+    const DBusInterface data = {{"ONE", uint64_t{1}},
+                                {"MIN", std::numeric_limits<int64_t>::min()}};
+
+    nlohmann::json negative = "$ONE - 5";
+    em_utils::templateCharReplace(negative, data, 0);
+    EXPECT_EQ(toDBusValue("int64", negative), DBusValue{int64_t{-4}});
+    EXPECT_EQ(toDBusValue("uint64", negative), std::nullopt);
+
+    nlohmann::json signedMinimum = "$MIN + 0";
+    em_utils::templateCharReplace(signedMinimum, data, 0);
+    EXPECT_EQ(toDBusValue("int64", signedMinimum),
+              DBusValue{std::numeric_limits<int64_t>::min()});
+    EXPECT_EQ(toDBusValue("int64", "-0012"), std::nullopt);
+}
+
 TEST(ToDBusValue, RejectsFractionForInteger)
 {
     EXPECT_EQ(toDBusValue("uint64", 1.5), std::nullopt);
