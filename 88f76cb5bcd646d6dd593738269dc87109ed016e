@@ -1,0 +1,159 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "38edc7aa_233dd190",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-17T23:32:15Z",
+      "side": 1,
+      "message": "Could possibly be split into probe refactor and feature work.\n\nLeft some comments inline, and thanks for your efforts here 👍",
+      "revId": "88f76cb5bcd646d6dd593738269dc87109ed016e",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1e940d86_06212a20",
+        "filename": "src/entity_manager/em_config.cpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 211,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-17T23:32:15Z",
+      "side": 1,
+      "message": "Since this is called in parsing code before template expansion, and sanitization of template variable expression is not bijective so different templates can be mapped to the same value.\n\nWhy do we sanitize the names before checking for uniqueness,\nor is it not intended to use template var feature for `Name` in platform configuration?\n\n\nSince there is currently a low amount of platform config\n\n```\n[alexander@alexanderarchlinux 3-37c7ff4ef15e]$ ls configurations/platform/nvidia/\nmgx_connectx8_supernic_switch_server.json  vr_c2_platform.json\n```\n\nand you have a good overview of it maybe we could also drop this extra validation function here for now since it seems like it\u0027s not directly required for the feature to work. What do you think?",
+      "range": {
+        "startLine": 211,
+        "startChar": 0,
+        "endLine": 211,
+        "endChar": 2
+      },
+      "revId": "88f76cb5bcd646d6dd593738269dc87109ed016e",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f09857cf_6dd0ae2d",
+        "filename": "src/entity_manager/em_config.cpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 246,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-17T23:32:15Z",
+      "side": 1,
+      "message": "Could we change it so that `parseExposesRecord` handles it and gets some parameter that it knows if it\u0027s in platform context or not ? (in case you insist to make this feature limited to platform for now)\n\nFrom my perspective i would like to avoid a parser calling `erase`. I do not have a proper reasoning for this preference though.\n\nWould it work for you to simply iterate over the properties and avoid inserting `Probe` into the json that the record holds?",
+      "range": {
+        "startLine": 246,
+        "startChar": 0,
+        "endLine": 246,
+        "endChar": 2
+      },
+      "revId": "88f76cb5bcd646d6dd593738269dc87109ed016e",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "04c20fde_6084e7a0",
+        "filename": "src/entity_manager/em_config.cpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 302,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-17T23:32:15Z",
+      "side": 1,
+      "message": "could this be a member function on `struct ConfigProbe` ?\n\nCould also got into it\u0027s own patch if you wanted since probe serialization has 3 cases now, probably sufficient to get it\u0027s own function.",
+      "range": {
+        "startLine": 302,
+        "startChar": 0,
+        "endLine": 302,
+        "endChar": 2
+      },
+      "revId": "88f76cb5bcd646d6dd593738269dc87109ed016e",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3f5b8ea4_8613d998",
+        "filename": "src/entity_manager/em_config.cpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 339,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-17T23:32:15Z",
+      "side": 1,
+      "message": "would it be possible to have `nlohmann::json ExposesRecord::toJson()` so each class can handle its own serialization?\n\nThat way we could have two simple functions instead of one more complicated one.\nAnd we gain another function that can be tested separately.",
+      "range": {
+        "startLine": 328,
+        "startChar": 5,
+        "endLine": 339,
+        "endChar": 9
+      },
+      "revId": "88f76cb5bcd646d6dd593738269dc87109ed016e",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "07cf05d0_792f4ba0",
+        "filename": "src/entity_manager/em_config.hpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 36,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-17T23:32:15Z",
+      "side": 1,
+      "message": "```\n// The Probe of a platform configuration\u0027s record, which fromJson takes out of\n// the record so that it is neither templated nor published with it.\nstruct RecordProbe\n{\n    bool isArrayProbeStmt \u003d true;\n    // Empty for a record without a Probe, which always passes.\n    std::vector\u003cstd::string\u003e probeStmt;\n    std::vector\u003cprobe::Token\u003e probeTokens;\n    std::shared_ptr\u003cconst probe::Ast\u003e probeAst;\n};\n```\n\nWhy do we not use this new type here?",
+      "range": {
+        "startLine": 27,
+        "startChar": 1,
+        "endLine": 36,
+        "endChar": 47
+      },
+      "revId": "88f76cb5bcd646d6dd593738269dc87109ed016e",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "47f75604_b68ce55e",
+        "filename": "src/entity_manager/exposes_record.hpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 32,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-17T23:32:15Z",
+      "side": 1,
+      "message": "```suggestion\nstruct ConfigProbe\n```\n\nif we rename it like this (or similar) would it be reusable for the toplevel probe?\n\nAdditionally could we put it into a separate header like e.g. `config_probe.hpp` ?",
+      "range": {
+        "startLine": 32,
+        "startChar": 0,
+        "endLine": 32,
+        "endChar": 2
+      },
+      "revId": "88f76cb5bcd646d6dd593738269dc87109ed016e",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
