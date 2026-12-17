@@ -11,7 +11,19 @@ cpp_args_fd += [
     ),
 ]
 
-executable(
+fru_device_deps = [
+    boost,
+    i2c,
+    libxml2_dep,
+    nlohmann_json_dep,
+    phosphor_logging_dep,
+    sdbusplus,
+    threads,
+    valijson,
+    zlib_dep,
+]
+
+fru_device_lib = static_library(
     'fru-device',
     'block_list.cpp',
     'fru_device.cpp',
@@ -21,18 +33,16 @@ executable(
     'neard_dbus.cpp',
     'nfc.cpp',
     cpp_args: cpp_args_fd,
-    dependencies: [
-        boost,
-        i2c,
-        libxml2_dep,
-        nlohmann_json_dep,
-        phosphor_logging_dep,
-        sdbusplus,
-        threads,
-        valijson,
-        zlib_dep,
-    ],
+    dependencies: fru_device_deps,
     link_with: utils_lib,
+)
+
+executable(
+    'fru-device',
+    'main.cpp',
+    cpp_args: cpp_args_fd,
+    dependencies: fru_device_deps,
+    link_with: fru_device_lib,
     install: true,
     install_dir: installdir,
 )
