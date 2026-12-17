@@ -5,7 +5,7 @@
 
 #include <phosphor-logging/lg2.hpp>
 
-#include <stdexcept>
+#include <string_view>
 
 namespace expression
 {
@@ -35,77 +35,64 @@ std::optional<Operation> parseOperation(std::string& op)
     return std::nullopt;
 }
 
-std::optional<int> evaluate(int a, Operation op, int b)
+std::optional<Integer> evaluate(const Integer& a, Operation op,
+                                const Integer& b)
 {
+    if ((op == Operation::division || op == Operation::modulo) && b == 0)
+    {
+        lg2::error("Math error: Attempted to divide by zero");
+        return std::nullopt;
+    }
     switch (op)
     {
         case Operation::addition:
-        {
-            return a + b;
-        }
+            return Integer(a + b);
         case Operation::subtraction:
-        {
-            return a - b;
-        }
+            return Integer(a - b);
         case Operation::multiplication:
-        {
-            return a * b;
-        }
+            return Integer(a * b);
         case Operation::division:
-        {
-            if (b == 0)
-            {
-                lg2::error("Math error: Attempted to divide by zero");
-                return std::nullopt;
-            }
-            return a / b;
-        }
+            return Integer(a / b);
         case Operation::modulo:
-        {
-            if (b == 0)
-            {
-                lg2::error("Math error: Attempted to divide by zero");
-                return std::nullopt;
-            }
-            return a % b;
-        }
-
+            return Integer(a % b);
         default:
             lg2::error("Unrecognised template expression operation");
             return std::nullopt;
     }
 }
 
-static std::optional<int> parseOperand(const std::string& operand)
+static std::optional<Integer> parseOperand(const std::string& operand)
 {
-    size_t parsed = 0;
-    int constant = 0;
-    try
+    std::string_view digits = operand;
+    bool negative = false;
+    if (!digits.empty() && (digits.front() == '-' || digits.front() == '+'))
     {
-        constant = std::stoi(operand, &parsed);
+        negative = digits.front() == '-';
+        digits.remove_prefix(1);
     }
-    catch (const std::invalid_argument&)
-    {
-        lg2::error("Invalid template expression operand {STR}", "STR", operand);
-        return std::nullopt;
-    }
-    catch (const std::out_of_range&)
-    {
-        lg2::error("Template expression operand out of range {STR}", "STR",
-                   operand);
-        return std::nullopt;
-    }
-    if (parsed != operand.size())
+    if (digits.empty())
     {
         lg2::error("Invalid template expression operand {STR}", "STR", operand);
         return std::nullopt;
     }
-    return constant;
+    Integer result = 0;
+    for (char digit : digits)
+    {
+        if (digit < '0' || digit > '9')
+        {
+            lg2::error("Invalid template expression operand {STR}", "STR",
+                       operand);
+            return std::nullopt;
+        }
+        result *= 10;
+        result += digit - '0';
+    }
+    return negative ? -result : result;
 }
 
-std::optional<int> evaluate(int substitute,
-                            std::vector<std::string>::iterator curr,
-                            std::vector<std::string>::iterator& end)
+std::optional<Integer> evaluate(Integer substitute,
+                                std::vector<std::string>::iterator curr,
+                                std::vector<std::string>::iterator& end)
 {
     bool isOperator = true;
     std::optional<Operation> next = Operation::addition;
