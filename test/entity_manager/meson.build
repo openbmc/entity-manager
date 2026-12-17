@@ -199,9 +199,7 @@ test(
     executable(
         'test_configuration',
         'test_configuration.cpp',
-        cpp_args: test_boost_args + [
-            '-DSCHEMA_DIR="' + meson.project_source_root() / 'schemas' + '"',
-        ],
+        cpp_args: test_boost_args,
         dependencies: [
             boost,
             gtest,
