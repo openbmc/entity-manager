@@ -60,7 +60,9 @@
             "PartNumber": "$PRODUCT_PART_NUMBER",
             "SerialNumber": "$PRODUCT_SERIAL_NUMBER"
         },
-        "xyz.openbmc_project.Inventory.Item.Chassis": {}
+        "xyz.openbmc_project.Inventory.Item.Chassis": {
+            "Type": "xyz.openbmc_project.Inventory.Item.Chassis.ChassisType.Unknown"
+        }
     },
     {
         "Exposes": [
@@ -123,7 +125,9 @@
             "PartNumber": "$PRODUCT_PART_NUMBER",
             "SerialNumber": "$PRODUCT_SERIAL_NUMBER"
         },
-        "xyz.openbmc_project.Inventory.Item.Chassis": {}
+        "xyz.openbmc_project.Inventory.Item.Chassis": {
+            "Type": "xyz.openbmc_project.Inventory.Item.Chassis.ChassisType.Unknown"
+        }
     },
     {
         "Exposes": [
@@ -176,6 +180,8 @@
             "PartNumber": "$PRODUCT_PART_NUMBER",
             "SerialNumber": "$PRODUCT_SERIAL_NUMBER"
         },
-        "xyz.openbmc_project.Inventory.Item.Chassis": {}
+        "xyz.openbmc_project.Inventory.Item.Chassis": {
+            "Type": "xyz.openbmc_project.Inventory.Item.Chassis.ChassisType.Unknown"
+        }
     }
 ]

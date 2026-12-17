@@ -52,5 +52,7 @@
     "Name": "Catalina HDD NVMe",
     "Probe": "FOUND('Catalina HDD Carrier')",
     "Type": "Board",
-    "xyz.openbmc_project.Inventory.Item.Chassis": {}
+    "xyz.openbmc_project.Inventory.Item.Chassis": {
+        "Type": "xyz.openbmc_project.Inventory.Item.Chassis.ChassisType.Unknown"
+    }
 }
