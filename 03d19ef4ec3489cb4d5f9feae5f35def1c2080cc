@@ -52,6 +52,24 @@
       "parentUuid": "3e1829ba_98f55585",
       "revId": "03d19ef4ec3489cb4d5f9feae5f35def1c2080cc",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c3ac58c0_5a679047",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 7
+      },
+      "lineNbr": 25,
+      "author": {
+        "id": 1002134
+      },
+      "writtenOn": "2026-12-17T08:25:09Z",
+      "side": 1,
+      "message": "Yes, that works for me. I only kept the startup check because I wanted to get the existing option working first. Just keeping the runtime part is cleaner, so I\u0027ll split it into three patches like you suggested. Property writes on existing records aren\u0027t checked today, so I can add that in a later change.\n\nI don\u0027t think the runtime check should depend on a build option, since bad data gets saved when it\u0027s off. It won\u0027t slow down startup either. Would it be better to drop the option and always validate at runtime?",
+      "parentUuid": "441ea95e_a10855ed",
+      "revId": "03d19ef4ec3489cb4d5f9feae5f35def1c2080cc",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
