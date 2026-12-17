@@ -166,18 +166,3 @@ std::set<size_t> loadBlocklist(const fs::path& path)
 
     return addressBlocklist;
 }
-
-// Load the block-list, preferring the modern "block-list.json" by default.
-// The legacy "blacklist.json" is only used as a fallback when the modern
-// file is absent, preserving backward compatibility with existing
-// deployments and downstream overlays.
-std::set<size_t> loadBlocklists(const fs::path& modernPath,
-                                const fs::path& legacyPath)
-{
-    std::error_code ec;
-    if (fs::exists(modernPath, ec) && !ec)
-    {
-        return loadBlocklist(modernPath);
-    }
-    return loadBlocklist(legacyPath);
-}
