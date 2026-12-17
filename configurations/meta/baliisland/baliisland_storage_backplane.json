@@ -1,0 +1,148 @@
+[
+    {
+        "Exposes": [
+            {
+                "Name": "BPNPort0",
+                "PortType": "containing",
+                "Type": "Port"
+            }
+        ],
+        "Name": "StorageBackplane_0",
+        "Probe": "xyz.openbmc_project.FruDevice({'BOARD_PRODUCT_NAME': 'S8Q-HDD|Bali Island HDD ', 'BOARD_MANUFACTURER': 'Quanta'})",
+        "Type": "Board",
+        "xyz.openbmc_project.Inventory.Decorator.Asset": {
+            "BuildDate": "$BOARD_MANUFACTURE_DATE",
+            "Manufacturer": "$BOARD_MANUFACTURER",
+            "Model": "$BOARD_PRODUCT_NAME",
+            "PartNumber": "$BOARD_PART_NUMBER",
+            "SerialNumber": "$BOARD_SERIAL_NUMBER",
+            "SparePartNumber": "$BOARD_INFO_AM1"
+        },
+        "xyz.openbmc_project.Inventory.Decorator.AssetTag": {
+            "AssetTag": "$PRODUCT_ASSET_TAG"
+        },
+        "xyz.openbmc_project.Inventory.Decorator.Revision": {
+            "Version": "$PRODUCT_VERSION"
+        }
+    },
+    {
+        "Exposes": [
+            {
+                "Name": "BPNPort0",
+                "PortType": "contained_by",
+                "Type": "Port"
+            }
+        ],
+        "Name": "NVMe_E1S_SSD0",
+        "Probe": "FOUND('StorageBackplane_0')",
+        "Type": "NVMe",
+        "xyz.openbmc_project.Inventory.Decorator.LocationCode": {
+            "LocationCode": "NVMe E1.S Slot 0"
+        }
+    },
+    {
+        "Exposes": [
+            {
+                "Name": "BPNPort0",
+                "PortType": "contained_by",
+                "Type": "Port"
+            }
+        ],
+        "Name": "NVMe_E1S_SSD1",
+        "Probe": "FOUND('StorageBackplane_0')",
+        "Type": "NVMe",
+        "xyz.openbmc_project.Inventory.Decorator.LocationCode": {
+            "LocationCode": "NVMe E1.S Slot 1"
+        }
+    },
+    {
+        "Exposes": [
+            {
+                "Name": "BPNPort0",
+                "PortType": "contained_by",
+                "Type": "Port"
+            }
+        ],
+        "Name": "NVMe_E1S_SSD2",
+        "Probe": "FOUND('StorageBackplane_0')",
+        "Type": "NVMe",
+        "xyz.openbmc_project.Inventory.Decorator.LocationCode": {
+            "LocationCode": "NVMe E1.S Slot 2"
+        }
+    },
+    {
+        "Exposes": [
+            {
+                "Name": "BPNPort0",
+                "PortType": "contained_by",
+                "Type": "Port"
+            }
+        ],
+        "Name": "NVMe_E1S_SSD3",
+        "Probe": "FOUND('StorageBackplane_0')",
+        "Type": "NVMe",
+        "xyz.openbmc_project.Inventory.Decorator.LocationCode": {
+            "LocationCode": "NVMe E1.S Slot 3"
+        }
+    },
+    {
+        "Exposes": [
+            {
+                "Name": "BPNPort0",
+                "PortType": "contained_by",
+                "Type": "Port"
+            }
+        ],
+        "Name": "NVMe_E1S_SSD4",
+        "Probe": "FOUND('StorageBackplane_0')",
+        "Type": "NVMe",
+        "xyz.openbmc_project.Inventory.Decorator.LocationCode": {
+            "LocationCode": "NVMe E1.S Slot 4"
+        }
+    },
+    {
+        "Exposes": [
+            {
+                "Name": "BPNPort0",
+                "PortType": "contained_by",
+                "Type": "Port"
+            }
+        ],
+        "Name": "NVMe_E1S_SSD5",
+        "Probe": "FOUND('StorageBackplane_0')",
+        "Type": "NVMe",
+        "xyz.openbmc_project.Inventory.Decorator.LocationCode": {
+            "LocationCode": "NVMe E1.S Slot 5"
+        }
+    },
+    {
+        "Exposes": [
+            {
+                "Name": "BPNPort0",
+                "PortType": "contained_by",
+                "Type": "Port"
+            }
+        ],
+        "Name": "NVMe_E1S_SSD6",
+        "Probe": "FOUND('StorageBackplane_0')",
+        "Type": "NVMe",
+        "xyz.openbmc_project.Inventory.Decorator.LocationCode": {
+            "LocationCode": "NVMe E1.S Slot 6"
+        }
+    },
+    {
+        "Exposes": [
+            {
+                "Name": "BPNPort0",
+                "PortType": "contained_by",
+                "Type": "Port"
+            }
+        ],
+        "Name": "NVMe_E1S_SSD7",
+        "Probe": "FOUND('StorageBackplane_0')",
+        "Type": "NVMe",
+        "xyz.openbmc_project.Inventory.Decorator.LocationCode": {
+            "LocationCode": "NVMe E1.S Slot 7"
+        }
+    }
+]

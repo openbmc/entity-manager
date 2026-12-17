@@ -163,6 +163,7 @@ configs = [
     'meta/baliisland/baliisland_pdb.json',
     'meta/baliisland/baliisland_scm.json',
     'meta/baliisland/baliisland_smm.json',
+    'meta/baliisland/baliisland_storage_backplane.json',
     'meta/bletchley/bletchley_baseboard.json',
     'meta/bletchley/bletchley_chassis.json',
     'meta/bletchley/bletchley_frontpanel.json',
