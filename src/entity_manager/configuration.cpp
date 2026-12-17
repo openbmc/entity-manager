@@ -19,17 +19,14 @@
 #include <vector>
 
 Configuration::Configuration(
-    const std::vector<std::filesystem::path>& configurationDirectories,
-    const std::filesystem::path& schemaDirectory) :
-    schemaDirectory(schemaDirectory),
+    const std::vector<std::filesystem::path>& configurationDirectories) :
     configurationDirectories(configurationDirectories)
 {
     loadConfigurations();
     filterProbeInterfaces();
 }
 
-void Configuration::loadSingleConfigFile(const std::filesystem::path& jsonPath,
-                                         const nlohmann::json& schema)
+void Configuration::loadSingleConfigFile(const std::filesystem::path& jsonPath)
 {
     std::ifstream jsonStream(jsonPath.c_str());
     if (!jsonStream.good())
@@ -41,12 +38,6 @@ void Configuration::loadSingleConfigFile(const std::filesystem::path& jsonPath,
     if (data.is_discarded())
     {
         lg2::error("syntax error in {PATH}", "PATH", jsonPath.string());
-        return;
-    }
-
-    if (ENABLE_RUNTIME_VALIDATE_JSON && !validateJson(schema, data))
-    {
-        lg2::error("Error validating {PATH}", "PATH", jsonPath.string());
         return;
     }
 
@@ -87,31 +78,9 @@ void Configuration::loadConfigurations()
         return;
     }
 
-    nlohmann::json schema;
-
-    if constexpr (ENABLE_RUNTIME_VALIDATE_JSON)
-    {
-        std::ifstream schemaStream(schemaDirectory / "global.json");
-        if (!schemaStream.good())
-        {
-            lg2::error(
-                "Cannot open schema file,  cannot validate JSON, exiting");
-            std::exit(EXIT_FAILURE);
-            return;
-        }
-        schema = nlohmann::json::parse(schemaStream, nullptr, false, true);
-        if (schema.is_discarded())
-        {
-            lg2::error(
-                "Illegal schema file detected, cannot validate JSON, exiting");
-            std::exit(EXIT_FAILURE);
-            return;
-        }
-    }
-
     for (auto& jsonPath : jsonPaths)
     {
-        loadSingleConfigFile(jsonPath, schema);
+        loadSingleConfigFile(jsonPath);
     }
 
     const auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(
