@@ -1,5 +1,7 @@
 #include "entity_manager/expression.hpp"
 
+#include <cstdint>
+#include <limits>
 #include <optional>
 #include <string>
 #include <vector>
@@ -63,6 +65,29 @@ TEST(Expression, EvaluatesArithmeticOperations)
               6);
     EXPECT_EQ(expression::evaluate(6, expression::Operation::division, 2), 3);
     EXPECT_EQ(expression::evaluate(7, expression::Operation::modulo, 2), 1);
+}
+
+TEST(Expression, ChecksArithmeticBoundaries)
+{
+    using expression::Integer;
+    using expression::Operation;
+    const Integer u64max = std::numeric_limits<uint64_t>::max();
+    EXPECT_EQ(expression::evaluate(u64max, Operation::addition, 0), u64max);
+    EXPECT_EQ(expression::evaluate(u64max, Operation::addition, 1), u64max + 1);
+    EXPECT_EQ(expression::evaluate(-5, Operation::division, 2), -2);
+    EXPECT_EQ(expression::evaluate(-5, Operation::modulo, 2), -1);
+}
+
+TEST(Expression, EvaluatesIntermediateBeyond128Bits)
+{
+    std::vector<std::string> tokens = {
+        "*", "18446744073709551616", "*", "18446744073709551616",
+        "/", "18446744073709551616", "-", "1"};
+    auto end = tokens.end();
+
+    EXPECT_EQ(expression::evaluate(1, tokens.begin(), end),
+              expression::Integer(std::numeric_limits<uint64_t>::max()));
+    EXPECT_EQ(end, tokens.end());
 }
 
 TEST(Expression, PropagatesFailureAfterValidOperation)
