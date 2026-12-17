@@ -31,7 +31,6 @@
 namespace fs = std::filesystem;
 
 constexpr const char* blockListPath = PACKAGE_DIR "block-list.json";
-constexpr const char* legacyBlocklistPath = PACKAGE_DIR "blacklist.json";
 const static constexpr char* i2CDevLocation = "/dev";
 
 int main()
@@ -53,12 +52,9 @@ int main()
     }
 
     // check for and load blocklist with initial buses.
-    // The modern "block-list.json" is used by default, falling back to
-    // the legacy "blacklist.json" only when the modern file is absent.
     // once busBlocklist is moved to be non global,
     // add it here
-    fruDetails.addressBlocklist =
-        loadBlocklists(blockListPath, legacyBlocklistPath);
+    fruDetails.addressBlocklist = loadBlocklist(blockListPath);
 
     systemBus->request_name("xyz.openbmc_project.FruDevice");
 

@@ -5,10 +5,6 @@ that should not be scanned by FruDevice. An integer blocks an entire bus from
 being scanned. A bus/addresses object can block specific addresses on the bus
 while allowing scanning others addresses on the same bus.
 
-For backward compatibility, the legacy `blacklist.json` file is still supported
-as a fallback when `block-list.json` is absent. New platforms should provide
-`block-list.json`.
-
 ## For buses
 
 Put in numbers of buses. For example:
