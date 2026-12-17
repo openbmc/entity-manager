@@ -1,0 +1,557 @@
+{
+    "Exposes": [
+        {
+            "Address": "0x2c",
+            "Bus": 20,
+            "Connector": {
+                "Name": "FAN1_TACH_IL",
+                "Pwm": 0,
+                "PwmName": "FAN1_PWM_PCT",
+                "Tachs": [
+                    0
+                ]
+            },
+            "Index": 0,
+            "MaxReading": 32000,
+            "Name": "FAN1_TACH_IL_SPEED_RPM",
+            "PowerState": "Always",
+            "Presence": {
+                "MonitorType": "Polling",
+                "PinName": "FAN_FAN1_PRSNT_BUF-I",
+                "Polarity": "Low"
+            },
+            "Thresholds": [
+                {
+                    "Direction": "greater than",
+                    "Name": "upper critical",
+                    "Severity": 1,
+                    "Value": 30000
+                },
+                {
+                    "Direction": "less than",
+                    "Hysteresis": 100,
+                    "Name": "lower critical",
+                    "Severity": 1,
+                    "Value": 500
+                }
+            ],
+            "Type": "I2CFan"
+        },
+        {
+            "Address": "0x2c",
+            "Bus": 20,
+            "Connector": {
+                "Name": "FAN1_TACH_OL",
+                "Pwm": 0,
+                "PwmName": "FAN1_PWM_PCT",
+                "Tachs": [
+                    1
+                ]
+            },
+            "Index": 1,
+            "MaxReading": 32000,
+            "Name": "FAN1_TACH_OL_SPEED_RPM",
+            "PowerState": "Always",
+            "Presence": {
+                "MonitorType": "Polling",
+                "PinName": "FAN_FAN1_PRSNT_BUF-I",
+                "Polarity": "Low"
+            },
+            "Thresholds": [
+                {
+                    "Direction": "greater than",
+                    "Name": "upper critical",
+                    "Severity": 1,
+                    "Value": 30000
+                },
+                {
+                    "Direction": "less than",
+                    "Hysteresis": 100,
+                    "Name": "lower critical",
+                    "Severity": 1,
+                    "Value": 500
+                }
+            ],
+            "Type": "I2CFan"
+        },
+        {
+            "Address": "0x2c",
+            "Bus": 20,
+            "Connector": {
+                "Name": "FAN2_TACH_IL",
+                "Pwm": 1,
+                "PwmName": "FAN2_PWM_PCT",
+                "Tachs": [
+                    2
+                ]
+            },
+            "Index": 2,
+            "MaxReading": 32000,
+            "Name": "FAN2_TACH_IL_SPEED_RPM",
+            "PowerState": "Always",
+            "Presence": {
+                "MonitorType": "Polling",
+                "PinName": "FAN_FAN2_PRSNT_BUF-I",
+                "Polarity": "Low"
+            },
+            "Thresholds": [
+                {
+                    "Direction": "greater than",
+                    "Name": "upper critical",
+                    "Severity": 1,
+                    "Value": 30000
+                },
+                {
+                    "Direction": "less than",
+                    "Hysteresis": 100,
+                    "Name": "lower critical",
+                    "Severity": 1,
+                    "Value": 500
+                }
+            ],
+            "Type": "I2CFan"
+        },
+        {
+            "Address": "0x2c",
+            "Bus": 20,
+            "Connector": {
+                "Name": "FAN2_TACH_OL",
+                "Pwm": 1,
+                "PwmName": "FAN2_PWM_PCT",
+                "Tachs": [
+                    3
+                ]
+            },
+            "Index": 3,
+            "MaxReading": 32000,
+            "Name": "FAN2_TACH_OL_SPEED_RPM",
+            "PowerState": "Always",
+            "Presence": {
+                "MonitorType": "Polling",
+                "PinName": "FAN_FAN2_PRSNT_BUF-I",
+                "Polarity": "Low"
+            },
+            "Thresholds": [
+                {
+                    "Direction": "greater than",
+                    "Name": "upper critical",
+                    "Severity": 1,
+                    "Value": 30000
+                },
+                {
+                    "Direction": "less than",
+                    "Hysteresis": 100,
+                    "Name": "lower critical",
+                    "Severity": 1,
+                    "Value": 500
+                }
+            ],
+            "Type": "I2CFan"
+        },
+        {
+            "Address": "0x2c",
+            "Bus": 20,
+            "Connector": {
+                "Name": "FAN3_TACH_IL",
+                "Pwm": 2,
+                "PwmName": "FAN3_PWM_PCT",
+                "Tachs": [
+                    4
+                ]
+            },
+            "Index": 4,
+            "MaxReading": 32000,
+            "Name": "FAN3_TACH_IL_SPEED_RPM",
+            "PowerState": "Always",
+            "Presence": {
+                "MonitorType": "Polling",
+                "PinName": "FAN_FAN3_PRSNT_BUF-I",
+                "Polarity": "Low"
+            },
+            "Thresholds": [
+                {
+                    "Direction": "greater than",
+                    "Name": "upper critical",
+                    "Severity": 1,
+                    "Value": 30000
+                },
+                {
+                    "Direction": "less than",
+                    "Hysteresis": 100,
+                    "Name": "lower critical",
+                    "Severity": 1,
+                    "Value": 500
+                }
+            ],
+            "Type": "I2CFan"
+        },
+        {
+            "Address": "0x2c",
+            "Bus": 20,
+            "Connector": {
+                "Name": "FAN3_TACH_OL",
+                "Pwm": 2,
+                "PwmName": "FAN3_PWM_PCT",
+                "Tachs": [
+                    5
+                ]
+            },
+            "Index": 5,
+            "MaxReading": 32000,
+            "Name": "FAN3_TACH_OL_SPEED_RPM",
+            "PowerState": "Always",
+            "Presence": {
+                "MonitorType": "Polling",
+                "PinName": "FAN_FAN3_PRSNT_BUF-I",
+                "Polarity": "Low"
+            },
+            "Thresholds": [
+                {
+                    "Direction": "greater than",
+                    "Name": "upper critical",
+                    "Severity": 1,
+                    "Value": 30000
+                },
+                {
+                    "Direction": "less than",
+                    "Hysteresis": 100,
+                    "Name": "lower critical",
+                    "Severity": 1,
+                    "Value": 500
+                }
+            ],
+            "Type": "I2CFan"
+        },
+        {
+            "Address": "0x2f",
+            "Bus": 21,
+            "Connector": {
+                "Name": "FAN4_TACH_IL",
+                "Pwm": 0,
+                "PwmName": "FAN4_PWM_PCT",
+                "Tachs": [
+                    0
+                ]
+            },
+            "Index": 0,
+            "MaxReading": 32000,
+            "Name": "FAN4_TACH_IL_SPEED_RPM",
+            "PowerState": "Always",
+            "Presence": {
+                "MonitorType": "Polling",
+                "PinName": "FAN_FAN4_PRSNT_BUF-I",
+                "Polarity": "Low"
+            },
+            "Thresholds": [
+                {
+                    "Direction": "greater than",
+                    "Name": "upper critical",
+                    "Severity": 1,
+                    "Value": 30000
+                },
+                {
+                    "Direction": "less than",
+                    "Hysteresis": 100,
+                    "Name": "lower critical",
+                    "Severity": 1,
+                    "Value": 500
+                }
+            ],
+            "Type": "I2CFan"
+        },
+        {
+            "Address": "0x2f",
+            "Bus": 21,
+            "Connector": {
+                "Name": "FAN4_TACH_OL",
+                "Pwm": 0,
+                "PwmName": "FAN4_PWM_PCT",
+                "Tachs": [
+                    1
+                ]
+            },
+            "Index": 1,
+            "MaxReading": 32000,
+            "Name": "FAN4_TACH_OL_SPEED_RPM",
+            "PowerState": "Always",
+            "Presence": {
+                "MonitorType": "Polling",
+                "PinName": "FAN_FAN4_PRSNT_BUF-I",
+                "Polarity": "Low"
+            },
+            "Thresholds": [
+                {
+                    "Direction": "greater than",
+                    "Name": "upper critical",
+                    "Severity": 1,
+                    "Value": 30000
+                },
+                {
+                    "Direction": "less than",
+                    "Hysteresis": 100,
+                    "Name": "lower critical",
+                    "Severity": 1,
+                    "Value": 500
+                }
+            ],
+            "Type": "I2CFan"
+        },
+        {
+            "Address": "0x2f",
+            "Bus": 21,
+            "Connector": {
+                "Name": "FAN5_TACH_IL",
+                "Pwm": 1,
+                "PwmName": "FAN5_PWM_PCT",
+                "Tachs": [
+                    2
+                ]
+            },
+            "Index": 2,
+            "MaxReading": 32000,
+            "Name": "FAN5_TACH_IL_SPEED_RPM",
+            "PowerState": "Always",
+            "Presence": {
+                "MonitorType": "Polling",
+                "PinName": "FAN_FAN5_PRSNT_BUF-I",
+                "Polarity": "Low"
+            },
+            "Thresholds": [
+                {
+                    "Direction": "greater than",
+                    "Name": "upper critical",
+                    "Severity": 1,
+                    "Value": 30000
+                },
+                {
+                    "Direction": "less than",
+                    "Hysteresis": 100,
+                    "Name": "lower critical",
+                    "Severity": 1,
+                    "Value": 500
+                }
+            ],
+            "Type": "I2CFan"
+        },
+        {
+            "Address": "0x2f",
+            "Bus": 21,
+            "Connector": {
+                "Name": "FAN5_TACH_OL",
+                "Pwm": 1,
+                "PwmName": "FAN5_PWM_PCT",
+                "Tachs": [
+                    3
+                ]
+            },
+            "Index": 3,
+            "MaxReading": 32000,
+            "Name": "FAN5_TACH_OL_SPEED_RPM",
+            "PowerState": "Always",
+            "Presence": {
+                "MonitorType": "Polling",
+                "PinName": "FAN_FAN5_PRSNT_BUF-I",
+                "Polarity": "Low"
+            },
+            "Thresholds": [
+                {
+                    "Direction": "greater than",
+                    "Name": "upper critical",
+                    "Severity": 1,
+                    "Value": 30000
+                },
+                {
+                    "Direction": "less than",
+                    "Hysteresis": 100,
+                    "Name": "lower critical",
+                    "Severity": 1,
+                    "Value": 500
+                }
+            ],
+            "Type": "I2CFan"
+        },
+        {
+            "Address": "0x2f",
+            "Bus": 21,
+            "Connector": {
+                "Name": "FAN6_TACH_IL",
+                "Pwm": 2,
+                "PwmName": "FAN6_PWM_PCT",
+                "Tachs": [
+                    4
+                ]
+            },
+            "Index": 4,
+            "MaxReading": 32000,
+            "Name": "FAN6_TACH_IL_SPEED_RPM",
+            "PowerState": "Always",
+            "Presence": {
+                "MonitorType": "Polling",
+                "PinName": "FAN_FAN6_PRSNT_BUF-I",
+                "Polarity": "Low"
+            },
+            "Thresholds": [
+                {
+                    "Direction": "greater than",
+                    "Name": "upper critical",
+                    "Severity": 1,
+                    "Value": 30000
+                },
+                {
+                    "Direction": "less than",
+                    "Hysteresis": 100,
+                    "Name": "lower critical",
+                    "Severity": 1,
+                    "Value": 500
+                }
+            ],
+            "Type": "I2CFan"
+        },
+        {
+            "Address": "0x2f",
+            "Bus": 21,
+            "Connector": {
+                "Name": "FAN6_TACH_OL",
+                "Pwm": 2,
+                "PwmName": "FAN6_PWM_PCT",
+                "Tachs": [
+                    5
+                ]
+            },
+            "Index": 5,
+            "MaxReading": 32000,
+            "Name": "FAN6_TACH_OL_SPEED_RPM",
+            "PowerState": "Always",
+            "Presence": {
+                "MonitorType": "Polling",
+                "PinName": "FAN_FAN6_PRSNT_BUF-I",
+                "Polarity": "Low"
+            },
+            "Thresholds": [
+                {
+                    "Direction": "greater than",
+                    "Name": "upper critical",
+                    "Severity": 1,
+                    "Value": 30000
+                },
+                {
+                    "Direction": "less than",
+                    "Hysteresis": 100,
+                    "Name": "lower critical",
+                    "Severity": 1,
+                    "Value": 500
+                }
+            ],
+            "Type": "I2CFan"
+        },
+        {
+            "Address": "0x71",
+            "Bus": 23,
+            "Labels": [
+                "iout1",
+                "vin",
+                "vout1",
+                "pin",
+                "temp1"
+            ],
+            "Name": "FANBOARD_HSC_FAN12",
+            "PowerState": "On",
+            "Type": "MP5990",
+            "iout1_Max": 40,
+            "iout1_Min": 0,
+            "iout1_Name": "FANBOARD_HSC_FAN12_CURR_A",
+            "pin_Max": 500,
+            "pin_Min": 0,
+            "pin_Name": "FANBOARD_HSC_FAN12_PWR_W",
+            "temp1_Max": 127,
+            "temp1_Min": -128,
+            "temp1_Name": "FANBOARD_HSC_FAN12_TEMP_C",
+            "vin_Max": 16,
+            "vin_Min": 0,
+            "vin_Name": "FANBOARD_HSC_FAN12_VIN_VOLT_V",
+            "vout1_Max": 16,
+            "vout1_Min": 0,
+            "vout1_Name": "FANBOARD_HSC_FAN12_VOUT_VOLT_V"
+        },
+        {
+            "Address": "0x72",
+            "Bus": 23,
+            "Labels": [
+                "iout1",
+                "vin",
+                "vout1",
+                "pin",
+                "temp1"
+            ],
+            "Name": "FANBOARD_HSC_FAN34",
+            "PowerState": "On",
+            "Type": "MP5990",
+            "iout1_Max": 40,
+            "iout1_Min": 0,
+            "iout1_Name": "FANBOARD_HSC_FAN34_CURR_A",
+            "pin_Max": 500,
+            "pin_Min": 0,
+            "pin_Name": "FANBOARD_HSC_FAN34_PWR_W",
+            "temp1_Max": 127,
+            "temp1_Min": -128,
+            "temp1_Name": "FANBOARD_HSC_FAN34_TEMP_C",
+            "vin_Max": 16,
+            "vin_Min": 0,
+            "vin_Name": "FANBOARD_HSC_FAN34_VIN_VOLT_V",
+            "vout1_Max": 16,
+            "vout1_Min": 0,
+            "vout1_Name": "FANBOARD_HSC_FAN34_VOUT_VOLT_V"
+        },
+        {
+            "Address": "0x73",
+            "Bus": 23,
+            "Labels": [
+                "iout1",
+                "vin",
+                "vout1",
+                "pin",
+                "temp1"
+            ],
+            "Name": "FANBOARD_HSC_FAN56",
+            "PowerState": "On",
+            "Type": "MP5990",
+            "iout1_Max": 40,
+            "iout1_Min": 0,
+            "iout1_Name": "FANBOARD_HSC_FAN56_CURR_A",
+            "pin_Max": 500,
+            "pin_Min": 0,
+            "pin_Name": "FANBOARD_HSC_FAN56_PWR_W",
+            "temp1_Max": 127,
+            "temp1_Min": -128,
+            "temp1_Name": "FANBOARD_HSC_FAN56_TEMP_C",
+            "vin_Max": 16,
+            "vin_Min": 0,
+            "vin_Name": "FANBOARD_HSC_FAN56_VIN_VOLT_V",
+            "vout1_Max": 16,
+            "vout1_Min": 0,
+            "vout1_Name": "FANBOARD_HSC_FAN56_VOUT_VOLT_V"
+        }
+    ],
+    "Name": "Baliisland Fan Board",
+    "Probe": "xyz.openbmc_project.FruDevice({'BOARD_PRODUCT_NAME': 'S8Q-FAN|Bali Island FAN ', 'BOARD_MANUFACTURER': 'Quanta'})",
+    "Type": "Board",
+    "xyz.openbmc_project.Inventory.Decorator.Asset": {
+        "BuildDate": "$BOARD_MANUFACTURE_DATE",
+        "Manufacturer": "$BOARD_MANUFACTURER",
+        "Model": "$BOARD_PRODUCT_NAME",
+        "PartNumber": "$BOARD_PART_NUMBER",
+        "SerialNumber": "$BOARD_SERIAL_NUMBER",
+        "SparePartNumber": "$BOARD_INFO_AM1"
+    },
+    "xyz.openbmc_project.Inventory.Decorator.AssetTag": {
+        "AssetTag": "$PRODUCT_ASSET_TAG"
+    },
+    "xyz.openbmc_project.Inventory.Decorator.Compatible": {
+        "Names": [
+            "com.meta.Hardware.BaliIsland.Boards.Fan"
+        ]
+    },
+    "xyz.openbmc_project.Inventory.Decorator.Revision": {
+        "Version": "$PRODUCT_VERSION"
+    }
+}
