@@ -140,6 +140,17 @@ test(
 )
 
 test(
+    'test_config_validation',
+    executable(
+        'test_config_validation',
+        'test_config_validation.cpp',
+        dependencies: [gtest, nlohmann_json_dep],
+        link_with: entity_manager_lib,
+        include_directories: test_include_dir,
+    ),
+)
+
+test(
     'test_em_config',
     executable(
         'test_em_config',
