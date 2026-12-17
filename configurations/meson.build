@@ -159,6 +159,7 @@ configs = [
     'meta/anacapa/anacapa_scm.json',
     'meta/baliisland/baliisland_fanboard.json',
     'meta/baliisland/baliisland_host_tpm.json',
+    'meta/baliisland/baliisland_linking_board.json',
     'meta/baliisland/baliisland_pdb.json',
     'meta/baliisland/baliisland_scm.json',
     'meta/baliisland/baliisland_smm.json',
