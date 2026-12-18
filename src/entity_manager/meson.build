@@ -22,6 +22,7 @@ entity_manager_lib = static_library(
     'entity-manager',
     'entity_manager.cpp',
     'config_cache.cpp',
+    'config_probe.cpp',
     'configuration.cpp',
     'config_pointer.cpp',
     'em_config.cpp',

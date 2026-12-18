@@ -167,7 +167,7 @@ PerformProbe::PerformProbe(EMConfig& recordRef, std::string probeName,
 PerformProbe::~PerformProbe()
 {
     scan::FoundDevices foundDevs;
-    if (detail::doProbe(*recordRef.probeAst, scan->dbusProbeObjects,
+    if (detail::doProbe(*recordRef.probe.probeAst, scan->dbusProbeObjects,
                         scan->passedProbes, foundDevs))
     {
         scan->updateSystemConfiguration(recordRef, probeName, foundDevs);

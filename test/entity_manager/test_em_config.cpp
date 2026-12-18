@@ -88,11 +88,11 @@ TEST(EMConfig, ParseProbeSingle)
 
     auto& config = optConfig.value();
 
-    EXPECT_EQ(config.probeStmt.size(), 1);
-    EXPECT_FALSE(config.isArrayProbeStmt);
+    EXPECT_EQ(config.probe.probeStmt.size(), 1);
+    EXPECT_FALSE(config.probe.isArrayProbeStmt);
     EXPECT_EQ(config.toJson().at("Probe"), input.at("Probe"));
     EXPECT_TRUE(
-        config.probeStmt[0].starts_with("xyz.openbmc_project.FruDevice"));
+        config.probe.probeStmt[0].starts_with("xyz.openbmc_project.FruDevice"));
 }
 
 TEST(EMConfig, ParseProbeArray)
@@ -115,9 +115,9 @@ TEST(EMConfig, ParseProbeArray)
     }
     auto& config = optConfig.value();
 
-    EXPECT_EQ(config.probeStmt.size(), 4);
-    EXPECT_EQ(config.probeStmt[1], "AND");
-    EXPECT_EQ(config.probeTokens.size(), 4);
+    EXPECT_EQ(config.probe.probeStmt.size(), 4);
+    EXPECT_EQ(config.probe.probeStmt[1], "AND");
+    EXPECT_EQ(config.probe.probeTokens.size(), 4);
 }
 
 TEST(EMConfig, RejectsEmptyProbe)

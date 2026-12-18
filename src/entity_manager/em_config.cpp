@@ -1,12 +1,13 @@
 
 #include "em_config.hpp"
 
-#include "probe_parser.hpp"
+#include "config_probe.hpp"
 
 #include <nlohmann/json.hpp>
 #include <phosphor-logging/lg2.hpp>
 
 #include <expected>
+#include <utility>
 
 // @returns error message on failure
 template <typename T>
@@ -55,54 +56,6 @@ std::optional<EMConfig> EMConfig::fromJson(const nlohmann::json& config)
     }
 
     return std::nullopt;
-}
-
-static bool parseProbe(std::vector<std::string>& probeStmt,
-                       bool& isArrayProbeStmt,
-                       const nlohmann::json::object_t& config)
-{
-    auto findProbe = config.find("Probe");
-
-    if (findProbe == config.end())
-    {
-        lg2::error("No 'Probe' statement");
-        return false;
-    }
-
-    if (findProbe->second.type() == nlohmann::json::value_t::array)
-    {
-        isArrayProbeStmt = true;
-        const auto* probeArray =
-            findProbe->second.get_ptr<const nlohmann::json::array_t*>();
-
-        for (auto p : *probeArray)
-        {
-            const std::string* probeStrPtr = p.get_ptr<const std::string*>();
-
-            if (probeStrPtr == nullptr)
-            {
-                lg2::error("'Probe' statement array member was not a string");
-                return false;
-            }
-
-            probeStmt.push_back(*probeStrPtr);
-        }
-    }
-    else
-    {
-        isArrayProbeStmt = false;
-        const std::string* probeStrPtr =
-            findProbe->second.get_ptr<const std::string*>();
-
-        if (probeStrPtr == nullptr)
-        {
-            lg2::error("'Probe' statement was not a string");
-            return false;
-        }
-
-        probeStmt.push_back(*probeStrPtr);
-    }
-    return true;
 }
 
 static bool parseExposesRecord(std::vector<ExposesRecord>& exposesRecords,
@@ -204,19 +157,18 @@ EMConfig::EMConfig(const nlohmann::json::object_t& config)
         throw std::invalid_argument(result.error());
     }
 
-    if (!parseProbe(probeStmt, isArrayProbeStmt, config))
+    auto it = config.find("Probe");
+    if (it == config.end())
     {
-        throw std::invalid_argument("could not parse Probe stmt");
+        throw std::invalid_argument("No 'Probe' statement");
     }
-    std::optional<probe::ParsedProbe> parsed =
-        probe::parseProbeCommand(probeStmt);
+    auto parsed = ConfigProbe::fromJson(it->second);
     if (!parsed)
     {
         throw std::invalid_argument(
             std::format("invalid Probe statement in configuration '{}'", name));
     }
-    probeTokens = std::move(parsed->tokens);
-    probeAst = std::make_shared<const probe::Ast>(std::move(parsed->ast));
+    probe = std::move(*parsed);
     if (!parseExposes(exposesRecords, config))
     {
         throw std::invalid_argument("could not parse Exposes array");
@@ -240,19 +192,7 @@ nlohmann::json::object_t EMConfig::toJsonObject() const
     res["Name"] = name;
     res["Type"] = type;
 
-    // probe statement should round-trip unchanged
-    if (!isArrayProbeStmt && probeStmt.size() == 1)
-    {
-        res["Probe"] = probeStmt.at(0);
-    }
-    else
-    {
-        res["Probe"] = nlohmann::json::array_t();
-        for (const auto& probe : probeStmt)
-        {
-            res["Probe"].push_back(probe);
-        }
-    }
+    res["Probe"] = probe.toJson();
 
     res["Exposes"] = nlohmann::json::array_t();
     for (const ExposesRecord& record : exposesRecords)

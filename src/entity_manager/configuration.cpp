@@ -161,7 +161,7 @@ void Configuration::filterProbeInterfaces()
 {
     for (auto it = configurations.begin(); it != configurations.end();)
     {
-        for (const probe::Token& token : it->probeTokens)
+        for (const probe::Token& token : it->probe.probeTokens)
         {
             // Only D-Bus probes name an interface to collect.
             if (token.dbus.has_value())

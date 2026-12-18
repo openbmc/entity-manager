@@ -653,7 +653,7 @@ void scan::PerformScan::processConfigurations(
 
         // parse out dbus probes by discarding other probe types, store in a
         // map
-        collectDbusProbes(recordRef.probeTokens, probePointer,
+        collectDbusProbes(recordRef.probe.probeTokens, probePointer,
                           dbusProbeInterfaces, dbusProbePointers);
         it++;
     }

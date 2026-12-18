@@ -72,7 +72,7 @@ static EMConfig getSampleConfig()
     EMConfig input;
     input.name = "Santa Barbara SCM";
     input.type = "Board";
-    input.probeStmt = {"TRUE"};
+    input.probe.probeStmt = {"TRUE"};
 
     return input;
 }

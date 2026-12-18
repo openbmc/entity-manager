@@ -184,7 +184,7 @@ void EntityManager::postBoardToDBus(
                                         : std::string{};
 
     postProbeConfig(objectPath, configNameOrig, configType,
-                    configValues.probeStmt);
+                    configValues.probe.probeStmt);
 
     // iterate through configuration properties
     for (const auto& [propName, propValue] : configValues.extraInterfaces)

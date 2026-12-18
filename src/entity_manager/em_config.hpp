@@ -1,13 +1,11 @@
 #pragma once
 
+#include "config_probe.hpp"
 #include "exposes_record.hpp"
-#include "probe_lexer.hpp"
-#include "probe_parser.hpp"
 
 #include <nlohmann/json.hpp>
 
 #include <flat_map>
-#include <memory>
 #include <optional>
 #include <string>
 #include <vector>
@@ -25,15 +23,7 @@ class EMConfig
     std::string name;
     std::string type;
 
-    bool isArrayProbeStmt = true;
-    std::vector<std::string> probeStmt;
-    // The tokens of probeStmt, set by fromJson, which rejects a configuration
-    // whose Probe does not parse. The D-Bus interfaces to probe are read from
-    // them.
-    std::vector<probe::Token> probeTokens;
-    // The tree of probeStmt, set by fromJson with the tokens and evaluated by
-    // doProbe. The copies of this record that the scan makes share it.
-    std::shared_ptr<const probe::Ast> probeAst;
+    ConfigProbe probe;
 
     // Empty objects mark deleted slots and serialize as null. Keep their
     // indices stable until cached configurations are restored.

@@ -40,7 +40,7 @@ static EMConfig bindingConfig()
     EMConfig record;
     record.name = "Test Board";
     record.type = "Board";
-    record.probeStmt = {"TRUE"};
+    record.probe.probeStmt = {"TRUE"};
     record.exposesRecords = toRecords(
         {{{"Name", "Fan $index"},
           {"Type", "AspeedFan"},
@@ -94,7 +94,7 @@ TEST(TemplateFields, PreservesTopLevelType)
         EMConfig record;
         record.name = "Test Board";
         record.type = type;
-        record.probeStmt = {"TRUE"};
+        record.probe.probeStmt = {"TRUE"};
         record.exposesRecords = toRecords(
             {{{"Name", "Sensor $index"}, {"Type", "TMP75"}, {"Bus", "$bus"}}});
         SystemConfiguration configuration;
@@ -139,7 +139,7 @@ TEST(TemplateFields, PreservesProbeStatements)
             {
                 throw std::invalid_argument("could not parse config");
             }
-            const auto originalStatements = record->probeStmt;
+            const auto originalStatements = record->probe.probeStmt;
             const auto originalProbe =
                 probe::parseProbeCommand(originalStatements);
             if (!originalProbe.has_value())
@@ -153,10 +153,10 @@ TEST(TemplateFields, PreservesProbeStatements)
                 configuration);
 
             const json resolved = record->toJson();
-            EXPECT_EQ(record->probeStmt, originalStatements);
+            EXPECT_EQ(record->probe.probeStmt, originalStatements);
             EXPECT_EQ(resolved.at("Probe"), probe);
             const auto resolvedProbe =
-                probe::parseProbeCommand(record->probeStmt);
+                probe::parseProbeCommand(record->probe.probeStmt);
             if (!resolvedProbe.has_value())
             {
                 throw std::invalid_argument("did not parse");
