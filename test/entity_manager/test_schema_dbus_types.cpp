@@ -28,6 +28,24 @@ TEST(ToDBusValue, ParsesNumericStringsLikeTemplateSubstitution)
     EXPECT_EQ(toDBusValue("uint64", 15), DBusValue{uint64_t{15}});
 }
 
+TEST(ToDBusValue, ConvertsMaxintForIntegerTypes)
+{
+    const uint64_t maxUint64 = std::numeric_limits<uint64_t>::max();
+    const int64_t maxInt64 = std::numeric_limits<int64_t>::max();
+
+    EXPECT_EQ(toDBusValue("byte", "maxint"), DBusValue{uint8_t{255}});
+    EXPECT_EQ(toDBusValue("int64", "maxint"), DBusValue{maxInt64});
+    EXPECT_EQ(toDBusValue("uint64", "maxint"), DBusValue{maxUint64});
+
+    const nlohmann::json values = {"maxint"};
+    const DBusValue expected = std::vector<uint64_t>{maxUint64};
+    EXPECT_EQ(toDBusValue("array[uint64]", values), expected);
+
+    EXPECT_EQ(toDBusValue("double", "maxint"), std::nullopt);
+    EXPECT_EQ(toDBusValue("string", "maxint"),
+              DBusValue{std::string("maxint")});
+}
+
 TEST(ToDBusValue, RejectsStringThatIsNotANumber)
 {
     // A template missing its "$" is still a string once probed.

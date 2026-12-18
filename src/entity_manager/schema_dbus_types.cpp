@@ -373,6 +373,14 @@ static std::optional<T> toScalar(const nlohmann::json& value)
     }
     else
     {
+        if constexpr (std::is_integral_v<T>)
+        {
+            if (value.is_string() &&
+                value.get_ref<const std::string&>() == "maxint")
+            {
+                return std::numeric_limits<T>::max();
+            }
+        }
         std::optional<Number> number = toNumber(value);
         if (!number)
         {
