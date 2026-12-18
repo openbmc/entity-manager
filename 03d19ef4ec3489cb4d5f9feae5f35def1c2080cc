@@ -70,6 +70,24 @@
       "parentUuid": "441ea95e_a10855ed",
       "revId": "03d19ef4ec3489cb4d5f9feae5f35def1c2080cc",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "79c9a5dc_d44e56ee",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 7
+      },
+      "lineNbr": 25,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-18T13:22:39Z",
+      "side": 1,
+      "message": "\u003e An AddObject call goes from about 30 ms to 190 ms.\n\n\u003e I don\u0027t think the runtime check should depend on a build option, since bad data gets saved when it\u0027s off. It won\u0027t slow down startup either. Would it be better to drop the option and always validate at runtime?\n\nFrom my side i am ok with it. Anything that goes through `AddObject` should follow the schema as well and not be used to work around it.\n\nThe additional 160 ms delay seems acceptable for a deprecated legacy API with limited use-case and i do not think the existing callers will fail because of it.\n\nThe platform-init use-case for `AddObject` is already on it\u0027s way out the door\nhttps://gerrit.openbmc.org/c/openbmc/platform-init/+/85992\n\nWe might want to test the bmcweb use-case for runtime fan configuration changes and see that we do not run into any validation failures or timeouts there depending on how many calls it makes.\n\nhttps://github.com/search?q\u003dorg%3Aopenbmc+%22%5C%22AddObject%5C%22%22\u0026type\u003dcode",
+      "parentUuid": "c3ac58c0_5a679047",
+      "revId": "03d19ef4ec3489cb4d5f9feae5f35def1c2080cc",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
