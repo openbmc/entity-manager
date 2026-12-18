@@ -156,6 +156,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "1d6f4f95_8b668509",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 5
+      },
+      "lineNbr": 45,
+      "author": {
+        "id": 1002479
+      },
+      "writtenOn": "2026-12-18T09:30:31Z",
+      "side": 1,
+      "message": "Thanks, and thanks to your team for looking at it.\n\nI agree that the object path should not depend on scan order. A path built from a stable identifier such as the serial number would also handle a FRU that is read once with a different product name, without any book-keeping. Some things to consider:\n\n- It changes every FruDevice path on every platform, also for FRUs that are stable today. Anything that uses the paths sees a one-time change: platform scripts and validation tests that compare paths (our AC-cycle test is one), and the dbus-sdr and intel-ipmi-oem FRU IDs, which are hashed from the path. I think that needs its own change, and maybe an option, so platforms can move when they are ready.\n- Which serial number to use needs care. I checked the 20 FRUs on a Clemente system. Each one has a unique serial number, but not always in the same area. The boards from the system vendor keep the system serial number in the product area: six boards share one product serial number, and the two E1.S backplanes, which also have the same name, share another, so their paths would collide. Their board serial numbers are unique. The NVMe drives have only a product area. So the name would need the board serial number first and the product serial number otherwise, the same order fru-device uses for the name. FRUs without a unique serial number still fall back to the index, and the index fallback has the problem this change fixes.\n- The serial number is also EEPROM content. If it is programmed with WriteFru, for example in manufacturing, the path changes at runtime.\n\nOn the points about the index-based approach: this change does not change how the first path is assigned, so the initial scan order is exposed exactly as before. It only remembers paths for one fru-device run. If a bus number changes because a mux was added, the bus/address key does not match and the FRU gets the next suffix, as it does today. The book-keeping is one map entry per bus, address and product name seen since fru-device started.\n\nSo my suggestion is to keep this change as the fix for the stability that was lost with b3b2f6e and 84d6210, and to do the serial-number based naming as a separate change. Its index fallback could still use what this change adds. I\u0027m happy to help with that change. Would that work for you?",
+      "parentUuid": "b2d4577a_511496fb",
+      "range": {
+        "startLine": 38,
+        "startChar": 1,
+        "endLine": 45,
+        "endChar": 60
+      },
+      "revId": "57995591f71932d02758690c20f6e709f7236761",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "cbd3bab3_e6798b61",
         "filename": "src/fru_device/fru_device.cpp",
         "patchSetId": 5
