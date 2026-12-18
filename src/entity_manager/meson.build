@@ -56,6 +56,7 @@ if get_option('validate-json') or get_option('tests').allowed()
         'config-validation-native',
         'config_validation.cpp',
         native: true,
+        override_options: ['cpp_std=c++23'],
         dependencies: [native_json_dep, valijson],
     )
 
@@ -63,6 +64,7 @@ if get_option('validate-json') or get_option('tests').allowed()
         'validate-configs',
         'validate_configs.cpp',
         native: true,
+        override_options: ['cpp_std=c++23'],
         cpp_args: ['-DEM_SOURCE_ROOT="' + meson.project_source_root() + '"'],
         dependencies: [
             native_json_dep,
