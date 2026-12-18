@@ -125,6 +125,9 @@ test(
         'test_add_object.cpp',
         cpp_args: test_boost_args + [
             '-DSCHEMA_DIR="' + meson.project_source_root() / 'schemas' + '"',
+            '-DEM_CACHE_CONFIGURATION=' + get_option(
+                'new-device-detection',
+            ).to_string(),
         ],
         dependencies: [
             boost,
