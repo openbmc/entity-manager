@@ -29,6 +29,9 @@ using JsonVariantType =
                  int64_t, uint64_t, double, int32_t, uint32_t, int16_t,
                  uint16_t, uint8_t, bool>;
 
+using PropertyWrite =
+    std::function<bool(const ConfigPointer&, const nlohmann::json&)>;
+
 bool writeProperty(const ConfigPointer& target, const nlohmann::json& value,
                    SystemConfiguration& configuration, ConfigCache& cache);
 
@@ -132,10 +135,9 @@ void tryIfaceInitialize(
 template <typename PropertyType>
 void addProperty(const std::string& name, const PropertyType& value,
                  sdbusplus::asio::dbus_interface* iface,
-                 SystemConfiguration& systemConfiguration,
                  const ConfigPointer& configPtr,
                  sdbusplus::asio::PropertyPermission permission,
-                 ConfigCache& configCache)
+                 const PropertyWrite& write)
 {
     if (permission == sdbusplus::asio::PropertyPermission::readOnly)
     {
@@ -144,10 +146,9 @@ void addProperty(const std::string& name, const PropertyType& value,
     }
     iface->register_property(
         name, value,
-        [&systemConfiguration, &configCache, configPtr,
-         name](const PropertyType& newVal, PropertyType& val) {
-            if (!writeProperty(configPtr.withName(name), newVal,
-                               systemConfiguration, configCache))
+        [configPtr, name,
+         write](const PropertyType& newVal, PropertyType& val) {
+            if (!write(configPtr.withName(name), newVal))
             {
                 return false;
             }
@@ -160,8 +161,7 @@ template <typename PropertyType>
 void addValueToDBus(const std::string& key, const nlohmann::json& value,
                     sdbusplus::asio::dbus_interface& iface,
                     sdbusplus::asio::PropertyPermission permission,
-                    SystemConfiguration& systemConfiguration,
-                    const ConfigPointer& configPtr, ConfigCache& configCache)
+                    const ConfigPointer& configPtr, const PropertyWrite& write)
 {
     if (value.is_array())
     {
@@ -174,13 +174,12 @@ void addValueToDBus(const std::string& key, const nlohmann::json& value,
                 values.emplace_back(*ptr);
             }
         }
-        addProperty(key, values, &iface, systemConfiguration, configPtr,
-                    permission, configCache);
+        addProperty(key, values, &iface, configPtr, permission, write);
     }
     else
     {
-        addProperty(key, value.get<PropertyType>(), &iface, systemConfiguration,
-                    configPtr, permission, configCache);
+        addProperty(key, value.get<PropertyType>(), &iface, configPtr,
+                    permission, write);
     }
 }
 
