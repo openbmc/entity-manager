@@ -16,6 +16,57 @@
       "message": "Let\u0027s add jagpal as reviewer here since this schema would be used on fw-update side.",
       "revId": "70ec03a2e335294e1dcce6878b226e03144058f3",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c4f6d9cb_d7c8685d",
+        "filename": "schemas/firmware.json",
+        "patchSetId": 4
+      },
+      "lineNbr": 175,
+      "author": {
+        "id": 1001758
+      },
+      "writtenOn": "2026-12-18T22:15:29Z",
+      "side": 1,
+      "message": "Since this is an I2c protocol its better to call this I2CRecoveryFirmware, the OCP is the spec implementation for that, isn\u0027t it ?\n\nSame goes for top level definition.",
+      "revId": "70ec03a2e335294e1dcce6878b226e03144058f3",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c3954a30_81bc3311",
+        "filename": "schemas/firmware.json",
+        "patchSetId": 4
+      },
+      "lineNbr": 184,
+      "author": {
+        "id": 1001758
+      },
+      "writtenOn": "2026-12-18T22:15:29Z",
+      "side": 1,
+      "message": "Can this be rephrased better to mention what this represents rather than related var names ?",
+      "revId": "70ec03a2e335294e1dcce6878b226e03144058f3",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "87ca8cc8_c025b612",
+        "filename": "schemas/firmware.json",
+        "patchSetId": 4
+      },
+      "lineNbr": 195,
+      "author": {
+        "id": 1001758
+      },
+      "writtenOn": "2026-12-18T22:15:29Z",
+      "side": 1,
+      "message": "Is this per device ?",
+      "revId": "70ec03a2e335294e1dcce6878b226e03144058f3",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
