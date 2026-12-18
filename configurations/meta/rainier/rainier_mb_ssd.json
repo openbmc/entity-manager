@@ -14,6 +14,7 @@
                 "Thresholds": [
                     {
                         "Direction": "less than",
+                        "Hysteresis": 0,
                         "Label": "in1",
                         "Name": "lower critical",
                         "Severity": 1,
@@ -21,6 +22,7 @@
                     },
                     {
                         "Direction": "greater than",
+                        "Hysteresis": 0,
                         "Label": "in1",
                         "Name": "upper critical",
                         "Severity": 1,
@@ -28,6 +30,7 @@
                     },
                     {
                         "Direction": "greater than",
+                        "Hysteresis": 0,
                         "Label": "curr1",
                         "Name": "upper critical",
                         "Severity": 1,
@@ -35,6 +38,7 @@
                     },
                     {
                         "Direction": "greater than",
+                        "Hysteresis": 0,
                         "Label": "curr1",
                         "Name": "upper non recoverable",
                         "Severity": 4,
@@ -42,6 +46,7 @@
                     },
                     {
                         "Direction": "greater than",
+                        "Hysteresis": 0,
                         "Label": "power1",
                         "Name": "upper critical",
                         "Severity": 1,
@@ -49,6 +54,7 @@
                     },
                     {
                         "Direction": "greater than",
+                        "Hysteresis": 0,
                         "Label": "power1",
                         "Name": "upper non recoverable",
                         "Severity": 4,
@@ -70,12 +76,14 @@
                 "Thresholds": [
                     {
                         "Direction": "less than",
+                        "Hysteresis": 0.1,
                         "Name": "lower critical",
                         "Severity": 1,
                         "Value": 5
                     },
                     {
                         "Direction": "greater than",
+                        "Hysteresis": 1.4,
                         "Name": "upper critical",
                         "Severity": 1,
                         "Value": 70
@@ -115,6 +123,7 @@
                 "Thresholds": [
                     {
                         "Direction": "less than",
+                        "Hysteresis": 0,
                         "Label": "in1",
                         "Name": "lower critical",
                         "Severity": 1,
@@ -122,6 +131,7 @@
                     },
                     {
                         "Direction": "greater than",
+                        "Hysteresis": 0,
                         "Label": "in1",
                         "Name": "upper critical",
                         "Severity": 1,
@@ -129,6 +139,7 @@
                     },
                     {
                         "Direction": "greater than",
+                        "Hysteresis": 0,
                         "Label": "curr1",
                         "Name": "upper critical",
                         "Severity": 1,
@@ -136,6 +147,7 @@
                     },
                     {
                         "Direction": "greater than",
+                        "Hysteresis": 0,
                         "Label": "curr1",
                         "Name": "upper non recoverable",
                         "Severity": 4,
@@ -143,6 +155,7 @@
                     },
                     {
                         "Direction": "greater than",
+                        "Hysteresis": 0,
                         "Label": "power1",
                         "Name": "upper critical",
                         "Severity": 1,
@@ -150,6 +163,7 @@
                     },
                     {
                         "Direction": "greater than",
+                        "Hysteresis": 0,
                         "Label": "power1",
                         "Name": "upper non recoverable",
                         "Severity": 4,
@@ -171,12 +185,14 @@
                 "Thresholds": [
                     {
                         "Direction": "less than",
+                        "Hysteresis": 0.1,
                         "Name": "lower critical",
                         "Severity": 1,
                         "Value": 5
                     },
                     {
                         "Direction": "greater than",
+                        "Hysteresis": 1.4,
                         "Name": "upper critical",
                         "Severity": 1,
                         "Value": 70
