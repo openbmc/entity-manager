@@ -111,6 +111,30 @@
       },
       "revId": "7335bd967a7ffc58b9e1d3163c7a608117bc2319",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0943b057_e7a29064",
+        "filename": "src/fru_device/fru_device.cpp",
+        "patchSetId": 13
+      },
+      "lineNbr": 1407,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-18T12:13:16Z",
+      "side": 1,
+      "message": "\u003e Please take a look and let me know how you\u0027d like to proceed with runRescan() on this patch.\n\nLet\u0027s find a good boundary along which we can separate out the hardware dependent code (e.g. i2c transactions to FRU eeproms) and then provide our own implementations in the testcase.\n\n\nThat way we avoid stubbing out and skipping over significant parts of the code like blocklist handling and IPMI fru format handling.\n\nWe could these hardware and sysfs dependent parts into their own file like `sysfs.cpp` and `i2c.cpp` alongside perhaps the function that calls them if that makes testing easier.\n\nFor example some section we currently have\n\n```\n          // Set target address\n          if (ioctl(file, I2C_SLAVE, ii) \u003c 0) \n          {    \n              lg2::error(\"device at bus {BUS} address {ADDR} busy\", \"BUS\", bus, \n                         \"ADDR\", ii); \n              continue;\n          }    \n          // probe\n          if (i2c_smbus_read_byte(file) \u003c 0) \n          {    \n              continue;\n          }    \n  \n          lg2::debug(\"something at bus {BUS}, addr {ADDR}\", \"BUS\", bus, \"ADDR\",\n                     ii); \n  \n```\n\ncould be it\u0027s own function (e.g. `i2c_open_device`) and provided through a separate header and cpp file, and a test only needs to swap out the implementation.\n\nThe rest of the caller control flow is preserved and only the parts that can only run on a BMC are stubbed, providing maximum coverage of production code without making the production code more complicated with callbacks.\n\nThen `runRescan` can call `findI2CDevices` directly.",
+      "parentUuid": "35107c50_8f533ee2",
+      "range": {
+        "startLine": 1400,
+        "startChar": 4,
+        "endLine": 1407,
+        "endChar": 37
+      },
+      "revId": "7335bd967a7ffc58b9e1d3163c7a608117bc2319",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
