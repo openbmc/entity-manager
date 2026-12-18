@@ -3,6 +3,7 @@
 #include "../dbus_util.hpp"
 #include "config_pointer.hpp"
 #include "config_validation.hpp"
+#include "configuration.hpp"
 #include "perform_probe.hpp"
 #include "schema_dbus_types.hpp"
 #include "utils.hpp"
@@ -36,6 +37,34 @@ EMDBusInterface::EMDBusInterface(
     io(io), objServer(objServer), configCache(configCache),
     schemaDirectory(schemaDirectory), schemaDBusTypes(schemaDirectory)
 {}
+
+bool writeProperty(const ConfigPointer& target, const nlohmann::json& value,
+                   SystemConfiguration& configuration, ConfigCache& cache)
+{
+    if constexpr (!EM_CACHE_CONFIGURATION)
+    {
+        return setJsonFromPointer(target, value, configuration);
+    }
+    auto board = configuration.find(target.boardId);
+    if (board == configuration.end())
+    {
+        return false;
+    }
+    // Save the board because the D-Bus value can differ from the stored JSON.
+    EMConfig previous = board->second;
+    if (!setJsonFromPointer(target, value, configuration))
+    {
+        lg2::error("error setting json field");
+        return false;
+    }
+    if (!cache.writeJsonFiles(configuration))
+    {
+        board->second = std::move(previous);
+        lg2::error("error setting json file");
+        return false;
+    }
+    return true;
+}
 
 void tryIfaceInitialize(std::shared_ptr<sdbusplus::asio::dbus_interface>& iface)
 {
