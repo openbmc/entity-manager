@@ -12,6 +12,7 @@
 #include "log_device_inventory.hpp"
 #include "overlay.hpp"
 #include "perform_scan.hpp"
+#include "record_probe.hpp"
 #include "topology.hpp"
 #include "utils.hpp"
 
@@ -25,9 +26,11 @@
 #include <sdbusplus/asio/connection.hpp>
 #include <sdbusplus/asio/object_server.hpp>
 #include <xyz/openbmc_project/Association/Definitions/common.hpp>
+#include <xyz/openbmc_project/Configuration/Object/common.hpp>
 #include <xyz/openbmc_project/Inventory/Item/Bmc/common.hpp>
 #include <xyz/openbmc_project/Inventory/Item/common.hpp>
 
+#include <cstddef>
 #include <filesystem>
 #include <flat_map>
 #include <fstream>
@@ -35,6 +38,9 @@
 #include <map>
 #include <optional>
 #include <regex>
+#include <string>
+#include <utility>
+#include <vector>
 constexpr const char* tempConfigDir = "/tmp/configuration/";
 constexpr const char* lastConfiguration = "/tmp/configuration/last.json";
 
@@ -224,7 +230,8 @@ void EntityManager::postBoardToDBus(
          exposesIndex < configValues.exposesRecords.size(); ++exposesIndex)
     {
         const ExposesRecord& record = configValues.exposesRecords[exposesIndex];
-        if (record.deleted())
+        // Records with a Probe are published by refreshPlatformRecords.
+        if (record.deleted() || record.probe)
         {
             continue;
         }
@@ -238,6 +245,19 @@ void EntityManager::postBoardToDBus(
     }
 
     newObjects.emplace(objectPath, configNameOrig);
+}
+
+// if status is not found it is assumed to be status = 'okay'
+static bool recordDisabled(const nlohmann::json::object_t& item)
+{
+    auto findStatus = item.find("Status");
+    return findStatus != item.end() && findStatus->second == "disabled";
+}
+
+static sdbusplus::object_path recordPath(
+    const sdbusplus::object_path& objectPath, const std::string& recordName)
+{
+    return objectPath / dbus_util::sanitizeForDBusPathSegment(recordName);
 }
 
 std::optional<sdbusplus::object_path> EntityManager::postExposesRecordsToDBus(
@@ -255,14 +275,9 @@ std::optional<sdbusplus::object_path> EntityManager::postExposesRecordsToDBus(
                    nlohmann::json(item));
         return std::nullopt;
     }
-    auto findStatus = item.find("Status");
-    // if status is not found it is assumed to be status = 'okay'
-    if (findStatus != item.end())
+    if (recordDisabled(item))
     {
-        if (findStatus->second == "disabled")
-        {
-            return std::nullopt;
-        }
+        return std::nullopt;
     }
     const std::string* type = record.type();
     std::string itemType = type == nullptr ? "unknown" : *type;
@@ -275,9 +290,7 @@ std::optional<sdbusplus::object_path> EntityManager::postExposesRecordsToDBus(
         return std::nullopt;
     }
 
-    const std::string itemName = dbus_util::sanitizeForDBusPathSegment(*name);
-
-    sdbusplus::object_path ifacePath = objectPath / itemName;
+    sdbusplus::object_path ifacePath = recordPath(objectPath, *name);
 
     // The interfaces of the record's nested objects are published before the
     // record's own, so check the record first and leave out all of them if it
@@ -286,7 +299,7 @@ std::optional<sdbusplus::object_path> EntityManager::postExposesRecordsToDBus(
         schema_dbus_types::recordInterface(itemType);
     if (!dbus_interface.convertSchemaTypes(recordIface, item))
     {
-        lg2::error("Leaving out {NAME} of {BOARD}", "NAME", itemName, "BOARD",
+        lg2::error("Leaving out {NAME} of {BOARD}", "NAME", *name, "BOARD",
                    configNameOrig);
         return std::nullopt;
     }
@@ -469,6 +482,137 @@ void EntityManager::pruneConfiguration(const std::string& name,
     logDeviceRemoved(name, device, cachedBaseline);
 }
 
+bool EntityManager::removeInterfaces(
+    const EMConfig& config,
+    const std::function<bool(sdbusplus::asio::dbus_interface&)>& match)
+{
+    bool removed = false;
+    auto& ifaces = dbus_interface.getDeviceInterfaces(config);
+    std::erase_if(ifaces, [&](const auto& weakIface) {
+        auto iface = weakIface.lock();
+        if (!iface)
+        {
+            return true;
+        }
+        if (!match(*iface))
+        {
+            return false;
+        }
+        objServer.remove_interface(iface);
+        removed = true;
+        return true;
+    });
+    return removed;
+}
+
+void EntityManager::refreshPlatformRecords(
+    const record_probe::Context& probeContext)
+{
+    for (auto&& [configId, config] : systemConfiguration)
+    {
+        if (config.type != "Platform")
+        {
+            continue;
+        }
+        // Withdrawal removes interfaces by path, so two records must never
+        // share one, even when only one of their Probes currently passes.
+        if (!record_probe::validRecordNames(config))
+        {
+            lg2::error("Invalid or duplicate record path in platform {NAME}",
+                       "NAME", config.name);
+            continue;
+        }
+        for (size_t exposesIndex = 0;
+             exposesIndex < config.exposesRecords.size(); ++exposesIndex)
+        {
+            const ExposesRecord& record = config.exposesRecords[exposesIndex];
+            if (record.probe && !record.deleted())
+            {
+                refreshPlatformRecord(configId, config, exposesIndex,
+                                      probeContext);
+            }
+        }
+    }
+}
+
+void EntityManager::refreshPlatformRecord(
+    const std::string& configId, EMConfig& config, size_t exposesIndex,
+    const record_probe::Context& probeContext)
+{
+    ExposesRecord& record = config.exposesRecords[exposesIndex];
+    if (!record.probe)
+    {
+        return;
+    }
+    const nlohmann::json::object_t& item = record.json;
+    const std::string& recordName =
+        item.at("Name").get_ref<const std::string&>();
+
+    // A disabled record is withdrawn like one whose Probe fails.
+    const bool disabled = recordDisabled(item);
+    const bool passes = !disabled &&
+                        record_probe::recordPasses(*record.probe, probeContext);
+    const std::optional<bool> passed = std::exchange(record.passed, passes);
+    if (passed == passes)
+    {
+        return;
+    }
+
+    std::string pathName = config.name;
+    const sdbusplus::object_path objectPath =
+        em_utils::buildInventorySystemPath(pathName, "Platform");
+    const sdbusplus::object_path ifacePath = recordPath(objectPath, recordName);
+
+    if (!passes)
+    {
+        if (record.published)
+        {
+            withdrawPlatformRecord(config, ifacePath);
+            record.published = false;
+            lg2::info("{CONFIG} record {NAME} is withdrawn", "CONFIG",
+                      config.name, "NAME", recordName);
+        }
+        else if (!passed.has_value() && !disabled)
+        {
+            lg2::info("{CONFIG} record {NAME} waits for its Probe", "CONFIG",
+                      config.name, "NAME", recordName);
+        }
+        return;
+    }
+
+    std::optional<sdbusplus::object_path> itemPath = postExposesRecordsToDBus(
+        record, exposesIndex, config.name, configId, objectPath, "Platform");
+    if (!itemPath)
+    {
+        // Leave nothing of a record that could not be published, and try
+        // again on the next scan.
+        removeInterfaces(config, [&](auto& iface) {
+            return iface.get_object_path() == ifacePath;
+        });
+        record.passed.reset();
+        return;
+    }
+    dbus_interface.addConfigObject(*itemPath, config.name);
+    record.published = true;
+    if (passed.has_value())
+    {
+        lg2::info("{CONFIG} record {NAME} is published", "CONFIG", config.name,
+                  "NAME", recordName);
+    }
+}
+
+void EntityManager::withdrawPlatformRecord(
+    const EMConfig& config, const sdbusplus::object_path& ifacePath)
+{
+    removeInterfaces(config, [&](auto& iface) {
+        return iface.get_object_path() == ifacePath &&
+               iface.get_interface_name() !=
+                   sdbusplus::common::xyz::openbmc_project::configuration::
+                       Object::interface;
+    });
+    dbus_interface.removeConfigObject(ifacePath);
+}
+
 void EntityManager::publishNewConfiguration(
     const size_t& instance, const size_t count,
     boost::asio::steady_timer& timer, // Gerrit discussion:
@@ -528,15 +672,20 @@ void EntityManager::propertiesChangedCallbackDebounced(
 
     auto perfScan = std::make_shared<scan::PerformScan>(
         *this, *missingConfigurations, configuration.configurations,
-        [this, count, oldConfiguration, missingConfigurations]() {
-            onScanComplete(count, oldConfiguration, *missingConfigurations);
+        [this, count, oldConfiguration, missingConfigurations](
+            const MapperGetSubTreeResponse& dbusProbeObjects,
+            const std::vector<std::string>& passedProbes) {
+            onScanComplete(count, oldConfiguration, *missingConfigurations,
+                           dbusProbeObjects, passedProbes);
         });
     perfScan->run();
 }
 
 void EntityManager::onScanComplete(
     size_t count, const SystemConfiguration& oldConfiguration,
-    const SystemConfiguration& missingConfigurations)
+    const SystemConfiguration& missingConfigurations,
+    const MapperGetSubTreeResponse& dbusProbeObjects,
+    const std::vector<std::string>& passedProbes)
 {
     // this is something that since ac has been applied to the
     // bmc we saw, and we no longer see it
@@ -556,12 +705,20 @@ void EntityManager::onScanComplete(
         }
     }
 
+    record_probe::Context probeContext{.dbusProbeObjects = dbusProbeObjects,
+                                       .foundNames = passedProbes};
+
     propertiesChangedInProgress = false;
 
-    boost::asio::post(io, [this, newConfiguration, count] {
+    boost::asio::post(io, [this, newConfiguration, count,
+                           probeContext{std::move(probeContext)}]() mutable {
         publishNewConfiguration(std::ref(propertiesChangedInstance), count,
                                 std::ref(propertiesChangedTimer),
                                 newConfiguration);
+        // After the platforms themselves are published.
+        boost::asio::post(io, [this, probeContext{std::move(probeContext)}] {
+            refreshPlatformRecords(probeContext);
+        });
     });
 }
 

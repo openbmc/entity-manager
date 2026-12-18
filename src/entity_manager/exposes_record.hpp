@@ -64,4 +64,9 @@ struct ExposesRecord
     // Only platform records have a Probe. Keep it out of the properties
     // that undergo template substitution and are published on D-Bus.
     std::optional<ConfigProbe> probe;
+
+    // State of the live record, never serialized. An unset result means
+    // the record still needs its first evaluation.
+    std::optional<bool> passed;
+    bool published = false;
 };

@@ -159,17 +159,25 @@ bool validateJson(const nlohmann::json& schemaFile, const nlohmann::json& input)
 // Extract the D-Bus interfaces to probe from the JSON config files.
 void Configuration::filterProbeInterfaces()
 {
-    for (auto it = configurations.begin(); it != configurations.end();)
-    {
-        for (const probe::Token& token : it->probe.probeTokens)
+    auto collect = [this](const ConfigProbe& configProbe) {
+        for (const probe::Token& token : configProbe.probeTokens)
         {
-            // Only D-Bus probes name an interface to collect.
-            if (token.dbus.has_value())
+            if (token.dbus)
             {
                 probeInterfaces.emplace(token.dbus->interface);
             }
         }
-        it++;
+    };
+    for (const EMConfig& config : configurations)
+    {
+        collect(config.probe);
+        for (const ExposesRecord& record : config.exposesRecords)
+        {
+            if (record.probe)
+            {
+                collect(*record.probe);
+            }
+        }
     }
 
     lg2::debug("Done filtering {N} probe interfaces from configurations", "N",
