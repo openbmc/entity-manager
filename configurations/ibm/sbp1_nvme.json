@@ -46,5 +46,7 @@
     "Name": "SBP1 NVMe",
     "Probe": "xyz.openbmc_project.FruDevice({'BOARD_PRODUCT_NAME': '.*SBP1'})",
     "Type": "NVMe",
-    "xyz.openbmc_project.Inventory.Item.Chassis": {}
+    "xyz.openbmc_project.Inventory.Item.Chassis": {
+        "Type": "xyz.openbmc_project.Inventory.Item.Chassis.ChassisType.Unknown"
+    }
 }
