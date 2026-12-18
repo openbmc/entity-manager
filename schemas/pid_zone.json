@@ -12,7 +12,9 @@
                     "type": "number"
                 },
                 "FailSafePercent": {
-                    "type": "number"
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
                 },
                 "MinThermalOutput": {
                     "type": "number"
