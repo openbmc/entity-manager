@@ -38,6 +38,77 @@ EMDBusInterface::EMDBusInterface(
     schemaDirectory(schemaDirectory), schemaDBusTypes(schemaDirectory)
 {}
 
+static constexpr const char* exposesSchema =
+    "exposes_record.json#/$defs/EMExposesElement";
+
+static bool validateProperty(const ConfigPointer& target,
+                             const nlohmann::json& value,
+                             const SystemConfiguration& configuration,
+                             const std::filesystem::path& schemaDirectory)
+{
+    auto board = configuration.find(target.boardId);
+    if (board == configuration.end() || !target.exposesIndex ||
+        *target.exposesIndex >= board->second.exposesRecords.size() ||
+        !target.propertyName)
+    {
+        return false;
+    }
+    const auto& record =
+        board->second.exposesRecords[*target.exposesIndex].json;
+    auto field = record.find(*target.propertyName);
+    if (field == record.end())
+    {
+        return false;
+    }
+
+    // A resolved Address may no longer be a string, so checking the entire
+    // sensor record could reject an unrelated threshold or polling change.
+    const char* schema = exposesSchema;
+    nlohmann::json candidate;
+    if (target.memberName)
+    {
+        if (field->first == "Thresholds" && target.arrayIndex &&
+            field->second.is_array() &&
+            *target.arrayIndex < field->second.size())
+        {
+            candidate = field->second.at(*target.arrayIndex);
+            schema = "legacy.json#/$defs/Types/Thresholds/items";
+        }
+        else if (field->first == "Polling" && !target.arrayIndex)
+        {
+            candidate = field->second;
+            schema = "legacy.json#/$defs/Types/Polling";
+        }
+        else
+        {
+            return false;
+        }
+        if (!candidate.contains(*target.memberName))
+        {
+            return false;
+        }
+        candidate.at(*target.memberName) = value;
+    }
+    else
+    {
+        candidate = record;
+        candidate.at(field->first) = value;
+    }
+
+    try
+    {
+        const config_validation::Validator validator(schemaDirectory, schema);
+        return validator.validate(candidate);
+    }
+    catch (const std::exception& e)
+    {
+        lg2::error("Cannot validate {PROPERTY} for Set: {ERR}", "PROPERTY",
+                   target.memberName.value_or(field->first), "ERR", e);
+        throw Failed("METHOD", "Set", "DETAILS",
+                     "Schema cannot be used to validate");
+    }
+}
+
 bool writeProperty(const ConfigPointer& target, const nlohmann::json& value,
                    SystemConfiguration& configuration, ConfigCache& cache)
 {
@@ -239,11 +310,10 @@ static nlohmann::json::value_t getDBusType(
 }
 
 static void populateInterfacePropertyFromJson(
-    SystemConfiguration& systemConfiguration, const ConfigPointer& path,
-    const std::string& key, const nlohmann::json& value,
-    nlohmann::json::value_t type,
+    const ConfigPointer& path, const std::string& key,
+    const nlohmann::json& value, nlohmann::json::value_t type,
     std::shared_ptr<sdbusplus::asio::dbus_interface>& iface,
-    sdbusplus::asio::PropertyPermission permission, ConfigCache& configCache)
+    sdbusplus::asio::PropertyPermission permission, const PropertyWrite& write)
 {
     const auto modifiedType = getDBusType(value, type, permission);
 
@@ -251,32 +321,30 @@ static void populateInterfacePropertyFromJson(
     {
         case (nlohmann::json::value_t::boolean):
         {
-            addValueToDBus<bool>(key, value, *iface, permission,
-                                 systemConfiguration, path, configCache);
+            addValueToDBus<bool>(key, value, *iface, permission, path, write);
             break;
         }
         case (nlohmann::json::value_t::number_integer):
         {
-            addValueToDBus<int64_t>(key, value, *iface, permission,
-                                    systemConfiguration, path, configCache);
+            addValueToDBus<int64_t>(key, value, *iface, permission, path,
+                                    write);
             break;
         }
         case (nlohmann::json::value_t::number_unsigned):
         {
-            addValueToDBus<uint64_t>(key, value, *iface, permission,
-                                     systemConfiguration, path, configCache);
+            addValueToDBus<uint64_t>(key, value, *iface, permission, path,
+                                     write);
             break;
         }
         case (nlohmann::json::value_t::number_float):
         {
-            addValueToDBus<double>(key, value, *iface, permission,
-                                   systemConfiguration, path, configCache);
+            addValueToDBus<double>(key, value, *iface, permission, path, write);
             break;
         }
         case (nlohmann::json::value_t::string):
         {
-            addValueToDBus<std::string>(key, value, *iface, permission,
-                                        systemConfiguration, path, configCache);
+            addValueToDBus<std::string>(key, value, *iface, permission, path,
+                                        write);
             break;
         }
         default:
@@ -341,6 +409,18 @@ void EMDBusInterface::populateInterfaceFromJson(
         return;
     }
 
+    const PropertyWrite write =
+        [this, &systemConfiguration](const ConfigPointer& target,
+                                     const nlohmann::json& proposed) {
+            if (!validateProperty(target, proposed, systemConfiguration,
+                                  schemaDirectory))
+            {
+                return false;
+            }
+            return writeProperty(target, proposed, systemConfiguration,
+                                 configCache);
+        };
+
     for (const auto& [key, value] : dict)
     {
         auto dbusValue = dbusValues->find(key);
@@ -348,9 +428,8 @@ void EMDBusInterface::populateInterfaceFromJson(
         {
             std::visit(
                 [&](const auto& publishedValue) {
-                    addProperty(key, publishedValue, iface.get(),
-                                systemConfiguration, configPtr, permission,
-                                configCache);
+                    addProperty(key, publishedValue, iface.get(), configPtr,
+                                permission, write);
                 },
                 dbusValue->second);
             continue;
@@ -375,9 +454,8 @@ void EMDBusInterface::populateInterfaceFromJson(
             continue; // handled elsewhere
         }
 
-        populateInterfacePropertyFromJson(systemConfiguration, configPtr, key,
-                                          value, type, iface, permission,
-                                          configCache);
+        populateInterfacePropertyFromJson(configPtr, key, value, type, iface,
+                                          permission, write);
     }
     if (permission == sdbusplus::asio::PropertyPermission::readWrite)
     {
@@ -394,8 +472,8 @@ static void addObjectRuntimeValidateJson(
     bool valid = false;
     try
     {
-        const config_validation::Validator validator(
-            schemaDirectory, "exposes_record.json#/$defs/EMExposesElement");
+        const config_validation::Validator validator(schemaDirectory,
+                                                     exposesSchema);
         valid = validator.validate(newData);
     }
     catch (const std::exception& e)
