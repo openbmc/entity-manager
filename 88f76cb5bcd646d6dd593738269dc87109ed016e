@@ -41,6 +41,30 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "f1b9438b_dfa995c9",
+        "filename": "src/entity_manager/em_config.cpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 211,
+      "author": {
+        "id": 1002790
+      },
+      "writtenOn": "2026-12-18T08:57:34Z",
+      "side": 1,
+      "message": "Good point. I\u0027ve removed the check from this change and moved it to [96932](https://gerrit.openbmc.org/c/openbmc/entity-manager/+/96932), where it runs after template expansion. We still need to guard against duplicate D-Bus object paths, since withdrawing one record could otherwise remove another record\u0027s interfaces.",
+      "parentUuid": "1e940d86_06212a20",
+      "range": {
+        "startLine": 211,
+        "startChar": 0,
+        "endLine": 211,
+        "endChar": 2
+      },
+      "revId": "88f76cb5bcd646d6dd593738269dc87109ed016e",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "f09857cf_6dd0ae2d",
@@ -54,6 +78,30 @@
       "writtenOn": "2026-12-17T23:32:15Z",
       "side": 1,
       "message": "Could we change it so that `parseExposesRecord` handles it and gets some parameter that it knows if it\u0027s in platform context or not ? (in case you insist to make this feature limited to platform for now)\n\nFrom my perspective i would like to avoid a parser calling `erase`. I do not have a proper reasoning for this preference though.\n\nWould it work for you to simply iterate over the properties and avoid inserting `Probe` into the json that the record holds?",
+      "range": {
+        "startLine": 246,
+        "startChar": 0,
+        "endLine": 246,
+        "endChar": 2
+      },
+      "revId": "88f76cb5bcd646d6dd593738269dc87109ed016e",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "50dca50e_eee44963",
+        "filename": "src/entity_manager/em_config.cpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 246,
+      "author": {
+        "id": 1002790
+      },
+      "writtenOn": "2026-12-18T08:57:34Z",
+      "side": 1,
+      "message": "Done. `parseExposesRecord` now takes an `isPlatform` parameter and parses the `Probe` separately while copying the remaining properties into the record. Board records keep their existing behavior.",
+      "parentUuid": "f09857cf_6dd0ae2d",
       "range": {
         "startLine": 246,
         "startChar": 0,
@@ -87,6 +135,30 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "913b87cd_f045de7c",
+        "filename": "src/entity_manager/em_config.cpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 302,
+      "author": {
+        "id": 1002790
+      },
+      "writtenOn": "2026-12-18T08:57:34Z",
+      "side": 1,
+      "message": "Done. I\u0027ve moved the serialization into `ConfigProbe::toJson()` as part of the refactoring in [98637](https://gerrit.openbmc.org/c/openbmc/entity-manager/+/98637).",
+      "parentUuid": "04c20fde_6084e7a0",
+      "range": {
+        "startLine": 302,
+        "startChar": 0,
+        "endLine": 302,
+        "endChar": 2
+      },
+      "revId": "88f76cb5bcd646d6dd593738269dc87109ed016e",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "3f5b8ea4_8613d998",
@@ -100,6 +172,30 @@
       "writtenOn": "2026-12-17T23:32:15Z",
       "side": 1,
       "message": "would it be possible to have `nlohmann::json ExposesRecord::toJson()` so each class can handle its own serialization?\n\nThat way we could have two simple functions instead of one more complicated one.\nAnd we gain another function that can be tested separately.",
+      "range": {
+        "startLine": 328,
+        "startChar": 5,
+        "endLine": 339,
+        "endChar": 9
+      },
+      "revId": "88f76cb5bcd646d6dd593738269dc87109ed016e",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "833b84e5_e34d1502",
+        "filename": "src/entity_manager/em_config.cpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 339,
+      "author": {
+        "id": 1002790
+      },
+      "writtenOn": "2026-12-18T08:57:34Z",
+      "side": 1,
+      "message": "Done. `ExposesRecord::toJson()` now handles its own serialization, including deleted slots and record Probes. I\u0027ve also added unit tests for it.",
+      "parentUuid": "3f5b8ea4_8613d998",
       "range": {
         "startLine": 328,
         "startChar": 5,
@@ -133,6 +229,30 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "959e6fc9_2a82e73e",
+        "filename": "src/entity_manager/em_config.hpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 36,
+      "author": {
+        "id": 1002790
+      },
+      "writtenOn": "2026-12-18T08:57:34Z",
+      "side": 1,
+      "message": "Good point. Both top-level and platform record `Probes` now share the same `ConfigProbe` type introduced in [98637](https://gerrit.openbmc.org/c/openbmc/entity-manager/+/98637).",
+      "parentUuid": "07cf05d0_792f4ba0",
+      "range": {
+        "startLine": 27,
+        "startChar": 1,
+        "endLine": 36,
+        "endChar": 47
+      },
+      "revId": "88f76cb5bcd646d6dd593738269dc87109ed016e",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "47f75604_b68ce55e",
@@ -146,6 +266,30 @@
       "writtenOn": "2026-12-17T23:32:15Z",
       "side": 1,
       "message": "```suggestion\nstruct ConfigProbe\n```\n\nif we rename it like this (or similar) would it be reusable for the toplevel probe?\n\nAdditionally could we put it into a separate header like e.g. `config_probe.hpp` ?",
+      "range": {
+        "startLine": 32,
+        "startChar": 0,
+        "endLine": 32,
+        "endChar": 2
+      },
+      "revId": "88f76cb5bcd646d6dd593738269dc87109ed016e",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1a8a9809_e8918269",
+        "filename": "src/entity_manager/exposes_record.hpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 32,
+      "author": {
+        "id": 1002790
+      },
+      "writtenOn": "2026-12-18T08:57:34Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "47f75604_b68ce55e",
       "range": {
         "startLine": 32,
         "startChar": 0,
