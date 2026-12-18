@@ -304,10 +304,23 @@ class SetPropertyTest : public ConfigObjectTest
     void SetUp() override
     {
         ConfigObjectTest::SetUp();
-        setExposes({{{"Name", "Zone"},
-                     {"Type", "Pid"},
-                     {"PCoefficient", 1.0},
-                     {"Inputs", {"CPU0"}}}});
+        setExposes(
+            {{{"Name", "Zone"},
+              {"Type", "Pid"},
+              {"Class", "temp"},
+              {"FFGainCoefficient", 0.0},
+              {"FFOffCoefficient", 0.0},
+              {"ICoefficient", 0.0},
+              {"ILimitMax", 100.0},
+              {"ILimitMin", 0.0},
+              {"OutLimitMax", 100.0},
+              {"OutLimitMin", 0.0},
+              {"SlewNeg", 0.0},
+              {"SlewPos", 0.0},
+              {"Zones", {"Zone 1"}},
+              {"FailSafePercent", 50.0},
+              {"PCoefficient", 1.0},
+              {"Inputs", {"CPU0"}}}});
         auto published = iface->createInterface(path, pid, kBoardId);
         iface->populateInterfaceFromJson(
             sysConfig, ConfigPointer(kBoardId, 0), published,
@@ -361,6 +374,99 @@ class SetPropertyTest : public ConfigObjectTest
         EXPECT_EQ(cached.at(kBoardId).at("Exposes").at(0).at(key), newValue);
     }
 };
+
+TEST_F(SetPropertyTest, CheckTheRecordBeforeChangingTheProperty)
+{
+    const std::string key = "FailSafePercent";
+    int signals = 0;
+    sdbusplus::match match(
+        *bus, sdbusplus::match_rules::propertiesChanged(path.str, pid),
+        [&](sdbusplus::message_t&) { ++signals; });
+
+    const auto error =
+        tryCall(path, properties, "Set", pid, key, std::variant<double>{101.0});
+    EXPECT_TRUE(error);
+    EXPECT_EQ(exposes().at(0).at(key), 50.0);
+    expectValue(key, 50.0);
+    EXPECT_EQ(signals, 0);
+    EXPECT_FALSE(std::filesystem::exists(tmpDir / "system.json"));
+
+    call(path, properties, "Set", pid, key, std::variant<double>{62.5});
+    expectValue(key, 62.5);
+    EXPECT_EQ(exposes().at(0).at(key), 62.5);
+    EXPECT_EQ(signals, 1);
+}
+
+TEST_F(ConfigObjectTest, ValidateOnlyTheObjectBeingChanged)
+{
+    auto record = expose("Sensor");
+    record["Address"] = 74;
+    record["Thresholds"] = nlohmann::json::array(
+        {{{"Name", "warning high"},
+          {"Direction", "greater than"},
+          {"Severity", 1},
+          {"Value", 90.0}}});
+    record["Polling"] = {{"Interval", 1.0}};
+    setExposes(nlohmann::json::array({record}));
+    const auto path = boardPath / "Sensor";
+    const std::string properties = "org.freedesktop.DBus.Properties";
+    const std::string threshold =
+        "xyz.openbmc_project.Configuration.TMP75.Thresholds0";
+    const std::string polling =
+        "xyz.openbmc_project.Configuration.TMP75.Polling";
+    auto thresholdIface = iface->createInterface(path, threshold, kBoardId);
+    auto pollingIface = iface->createInterface(path, polling, kBoardId);
+    iface->populateInterfaceFromJson(
+        sysConfig, ConfigPointer(kBoardId, 0, "Thresholds", 0), thresholdIface,
+        record.at("Thresholds")
+            .at(0)
+            .get_ref<const nlohmann::json::object_t&>(),
+        std::nullopt, sdbusplus::asio::PropertyPermission::readWrite);
+    iface->populateInterfaceFromJson(
+        sysConfig, ConfigPointer(kBoardId, 0, "Polling"), pollingIface,
+        record.at("Polling").get_ref<const nlohmann::json::object_t&>(),
+        std::nullopt, sdbusplus::asio::PropertyPermission::readWrite);
+
+    const std::string key = "Severity";
+    const auto error = tryCall(path, properties, "Set", threshold, key,
+                               std::variant<double>{5.0});
+    EXPECT_TRUE(error);
+    EXPECT_EQ(exposes().at(0).at("Thresholds").at(0).at(key), 1);
+
+    call(path, properties, "Set", threshold, key, std::variant<double>{2.0});
+    call(path, properties, "Set", polling, std::string{"Interval"},
+         std::variant<double>{2.5});
+    record["Thresholds"][0][key] = 2.0;
+    record["Polling"]["Interval"] = 2.5;
+    EXPECT_EQ(exposes(), nlohmann::json::array({record}));
+}
+
+TEST_F(ConfigObjectTest, RetryAPropertyWriteAfterRestoringTheSchema)
+{
+    const auto schemaDir = tmpDir / "schemas";
+    TestableEMDBusInterface local(io, *objServer, schemaDir, *configCache);
+    setExposes(nlohmann::json::array({expose("Sensor")}));
+    const auto path = boardPath / "Sensor";
+    const std::string type = "xyz.openbmc_project.Configuration.TMP75";
+    auto published = local.createInterface(path, type, kBoardId);
+    local.populateInterfaceFromJson(
+        sysConfig, ConfigPointer(kBoardId, 0), published,
+        sysConfig.at(kBoardId).exposesRecords.at(0).json, std::nullopt,
+        sdbusplus::asio::PropertyPermission::readWrite);
+
+    const std::string properties = "org.freedesktop.DBus.Properties";
+    const std::string key = "Name";
+    const auto error = tryCall(path, properties, "Set", type, key,
+                               std::variant<std::string>{"Changed"});
+    EXPECT_TRUE(error);
+    EXPECT_EQ(exposes().at(0).at(key), "Sensor");
+
+    std::filesystem::copy(SCHEMA_DIR, schemaDir,
+                          std::filesystem::copy_options::recursive);
+    call(path, properties, "Set", type, key,
+         std::variant<std::string>{"Retry"});
+    EXPECT_EQ(exposes().at(0).at(key), "Retry");
+}
 
 TEST_F(SetPropertyTest, FailedWriteLeavesThePropertyAvailableForRetry)
 {
