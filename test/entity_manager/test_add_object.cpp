@@ -11,6 +11,7 @@
 #include <org/freedesktop/DBus/Error/event.hpp>
 #include <sdbusplus/asio/connection.hpp>
 #include <sdbusplus/asio/object_server.hpp>
+#include <sdbusplus/bus/match.hpp>
 #include <xyz/openbmc_project/Configuration/Object/common.hpp>
 
 #include <chrono>
@@ -292,6 +293,94 @@ class ConfigObjectTest : public AddObjectExposesTest
         call(path, "xyz.openbmc_project.Configuration." + type, "Delete");
     }
 };
+
+class SetPropertyTest : public ConfigObjectTest
+{
+  protected:
+    const sdbusplus::object_path path = boardPath / "Zone";
+    const std::string pid = "xyz.openbmc_project.Configuration.Pid";
+    const std::string properties = "org.freedesktop.DBus.Properties";
+
+    void SetUp() override
+    {
+        ConfigObjectTest::SetUp();
+        setExposes({{{"Name", "Zone"},
+                     {"Type", "Pid"},
+                     {"PCoefficient", 1.0},
+                     {"Inputs", {"CPU0"}}}});
+        auto published = iface->createInterface(path, pid, kBoardId);
+        iface->populateInterfaceFromJson(
+            sysConfig, ConfigPointer(kBoardId, 0), published,
+            sysConfig.at(kBoardId).exposesRecords.at(0).json, pid,
+            sdbusplus::asio::PropertyPermission::readWrite);
+        ASSERT_TRUE(published->is_initialized());
+    }
+
+    template <typename T>
+    void expectValue(const std::string& key, const T& expected)
+    {
+        auto result = std::make_shared<std::optional<T>>();
+        bus->async_method_call(
+            [result](const boost::system::error_code& ec,
+                     const std::variant<T>& value) {
+                EXPECT_FALSE(ec);
+                *result = std::get<T>(value);
+            },
+            bus->get_unique_name(), path, properties, "Get", pid, key);
+        for (int i = 0; !*result && i < 100; ++i)
+        {
+            io.run_one_for(std::chrono::milliseconds(100));
+        }
+        EXPECT_EQ(*result, expected);
+    }
+
+    template <typename T>
+    void checkRetry(const std::string& key, const T& oldValue,
+                    const T& newValue)
+    {
+        int signals = 0;
+        sdbusplus::match match(
+            *bus, sdbusplus::match_rules::propertiesChanged(path.str, pid),
+            [&](sdbusplus::message_t&) { ++signals; });
+
+        std::filesystem::remove_all(tmpDir);
+        std::ofstream(tmpDir) << "blocked";
+        EXPECT_TRUE(tryCall(path, properties, "Set", pid, key,
+                            std::variant<T>{newValue}));
+        EXPECT_EQ(exposes().at(0).at(key), oldValue);
+        expectValue(key, oldValue);
+        EXPECT_EQ(signals, 0);
+
+        ASSERT_TRUE(std::filesystem::remove(tmpDir));
+        call(path, properties, "Set", pid, key, std::variant<T>{newValue});
+        expectValue(key, newValue);
+        EXPECT_EQ(signals, 1);
+        std::ifstream file{tmpDir / "system.json"};
+        ASSERT_TRUE(file.is_open());
+        const auto cached = nlohmann::json::parse(file);
+        EXPECT_EQ(cached.at(kBoardId).at("Exposes").at(0).at(key), newValue);
+    }
+};
+
+TEST_F(SetPropertyTest, FailedWriteLeavesThePropertyAvailableForRetry)
+{
+    if constexpr (!EM_CACHE_CONFIGURATION)
+    {
+        GTEST_SKIP() << "No cache to fail";
+    }
+    checkRetry("PCoefficient", 1.0, 2.0);
+    checkRetry<std::vector<std::string>>("Inputs", {"CPU0"}, {"CPU1"});
+}
+
+TEST_F(SetPropertyTest, SetFailsIfTheFieldHasGoneAway)
+{
+    const std::string key = "PCoefficient";
+    sysConfig.at(kBoardId).exposesRecords.at(0).json.erase(key);
+    EXPECT_TRUE(
+        tryCall(path, properties, "Set", pid, key, std::variant<double>{2.0}));
+    EXPECT_FALSE(exposes().at(0).contains(key));
+    expectValue(key, 1.0);
+}
 
 TEST_F(ConfigObjectTest, DeleteRemovesConfigObject)
 {

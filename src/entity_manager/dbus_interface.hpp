@@ -2,13 +2,11 @@
 
 #include "config_cache.hpp"
 #include "config_pointer.hpp"
-#include "configuration.hpp"
 #include "schema_dbus_types.hpp"
 #include "system_configuration.hpp"
 
 #include <boost/asio/io_context.hpp>
 #include <nlohmann/json.hpp>
-#include <phosphor-logging/lg2.hpp>
 #include <sdbusplus/asio/connection.hpp>
 #include <sdbusplus/asio/object_server.hpp>
 
@@ -20,6 +18,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <variant>
 #include <vector>
 
 namespace dbus_interface
@@ -29,6 +28,9 @@ using JsonVariantType =
     std::variant<std::vector<std::string>, std::vector<double>, std::string,
                  int64_t, uint64_t, double, int32_t, uint32_t, int16_t,
                  uint16_t, uint8_t, bool>;
+
+bool writeProperty(const ConfigPointer& target, const nlohmann::json& value,
+                   SystemConfiguration& configuration, ConfigCache& cache);
 
 class EMDBusInterface
 {
@@ -128,51 +130,6 @@ void tryIfaceInitialize(
     std::shared_ptr<sdbusplus::asio::dbus_interface>& iface);
 
 template <typename PropertyType>
-void addArrayToDbus(const std::string& name, const nlohmann::json& array,
-                    sdbusplus::asio::dbus_interface* iface,
-                    sdbusplus::asio::PropertyPermission permission,
-                    SystemConfiguration& systemConfiguration,
-                    const ConfigPointer& configPtr, ConfigCache& configCache)
-{
-    std::vector<PropertyType> values;
-    for (const auto& property : array)
-    {
-        auto ptr = property.get_ptr<const PropertyType*>();
-        if (ptr != nullptr)
-        {
-            values.emplace_back(*ptr);
-        }
-    }
-
-    if (permission == sdbusplus::asio::PropertyPermission::readOnly)
-    {
-        iface->register_property(name, values);
-    }
-    else
-    {
-        iface->register_property(
-            name, values,
-            [&systemConfiguration, &configCache, name,
-             configPtr](const std::vector<PropertyType>& newVal,
-                        std::vector<PropertyType>& val) {
-                val = newVal;
-                if (!setJsonFromPointer(configPtr.withName(name), val,
-                                        systemConfiguration))
-                {
-                    lg2::error("error setting json field");
-                    return -1;
-                }
-                if (!configCache.writeJsonFiles(systemConfiguration))
-                {
-                    lg2::error("error setting json file");
-                    return -1;
-                }
-                return 1;
-            });
-    }
-}
-
-template <typename PropertyType>
 void addProperty(const std::string& name, const PropertyType& value,
                  sdbusplus::asio::dbus_interface* iface,
                  SystemConfiguration& systemConfiguration,
@@ -189,19 +146,13 @@ void addProperty(const std::string& name, const PropertyType& value,
         name, value,
         [&systemConfiguration, &configCache, configPtr,
          name](const PropertyType& newVal, PropertyType& val) {
+            if (!writeProperty(configPtr.withName(name), newVal,
+                               systemConfiguration, configCache))
+            {
+                return false;
+            }
             val = newVal;
-            if (!setJsonFromPointer(configPtr.withName(name), val,
-                                    systemConfiguration))
-            {
-                lg2::error("error setting json field");
-                return -1;
-            }
-            if (!configCache.writeJsonFiles(systemConfiguration))
-            {
-                lg2::error("error setting json file");
-                return -1;
-            }
-            return 1;
+            return true;
         });
 }
 
@@ -214,9 +165,17 @@ void addValueToDBus(const std::string& key, const nlohmann::json& value,
 {
     if (value.is_array())
     {
-        addArrayToDbus<PropertyType>(key, value, &iface, permission,
-                                     systemConfiguration, configPtr,
-                                     configCache);
+        std::vector<PropertyType> values;
+        for (const auto& element : value)
+        {
+            const auto* ptr = element.get_ptr<const PropertyType*>();
+            if (ptr != nullptr)
+            {
+                values.emplace_back(*ptr);
+            }
+        }
+        addProperty(key, values, &iface, systemConfiguration, configPtr,
+                    permission, configCache);
     }
     else
     {
