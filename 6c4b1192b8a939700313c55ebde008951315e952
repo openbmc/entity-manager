@@ -1,0 +1,44 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "51aaa4b4_cd3d8fd2",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-18T15:03:42Z",
+      "side": 1,
+      "message": "Thanks for working on this.",
+      "revId": "6c4b1192b8a939700313c55ebde008951315e952",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "77b77e75_6e5e323f",
+        "filename": "configurations/meta/yv4/yosemite4_wailuafalls.json",
+        "patchSetId": 1
+      },
+      "lineNbr": 298,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-18T15:03:42Z",
+      "side": 1,
+      "message": "The primary concern with `\"BaseSpeedInHz\": \"maxint\",`\nis that there is nothing telling the reader that it\u0027s a template variable which will be substituted with another value.\n\nDid you consider to solve this instead via the template-variable mechanism already used for things like `$Bus` and `$Address` ?\n\nThat would give us `$maxint` which is still dependent on the targeted x-dbus-type.\nMeaning it cannot be used in expressions whose result is not an integer type value that is used for a property which has `x-dbus-type` configured.\n\nLooking into it further it appears there is more to unpack here if  we want to make it composable in expressions like\n\n`\"MaxValue\": \"$maxint(uint32) - 1\"` , `\"Name\": \"Port $maxint(uint8) + $index\"`\n\nWhat are your thoughts on this, can we make it more flexible and composable as `$maxint(\u003ctype\u003e)`, possibly using a loop over the various integer types to pre-fill the map which is used for template var replacement ?",
+      "range": {
+        "startLine": 298,
+        "startChar": 0,
+        "endLine": 298,
+        "endChar": 2
+      },
+      "revId": "6c4b1192b8a939700313c55ebde008951315e952",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
