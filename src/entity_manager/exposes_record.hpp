@@ -69,4 +69,5 @@ struct ExposesRecord
     // the record still needs its first evaluation.
     std::optional<bool> passed;
     bool published = false;
+    bool boardFound = false;
 };
