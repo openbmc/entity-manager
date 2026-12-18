@@ -1,7 +1,10 @@
 #pragma once
 
+#include "config_probe.hpp"
+
 #include <nlohmann/json.hpp>
 
+#include <optional>
 #include <string>
 #include <utility>
 
@@ -43,5 +46,22 @@ struct ExposesRecord
         return exposes_record::stringField(json, "Type");
     }
 
+    nlohmann::json toJson() const
+    {
+        if (deleted())
+        {
+            return nullptr;
+        }
+        nlohmann::json out = json;
+        if (probe && !probe->probeStmt.empty())
+        {
+            out["Probe"] = probe->toJson();
+        }
+        return out;
+    }
+
     nlohmann::json::object_t json;
+    // Only platform records have a Probe. Keep it out of the properties
+    // that undergo template substitution and are published on D-Bus.
+    std::optional<ConfigProbe> probe;
 };

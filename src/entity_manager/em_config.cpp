@@ -59,7 +59,8 @@ std::optional<EMConfig> EMConfig::fromJson(const nlohmann::json& config)
 }
 
 static bool parseExposesRecord(std::vector<ExposesRecord>& exposesRecords,
-                               const nlohmann::json::object_t* obj)
+                               const nlohmann::json::object_t* obj,
+                               bool isPlatform)
 {
     std::string value;
 
@@ -76,13 +77,48 @@ static bool parseExposesRecord(std::vector<ExposesRecord>& exposesRecords,
         return false;
     }
 
-    exposesRecords.emplace_back(*obj);
+    if (!isPlatform)
+    {
+        exposesRecords.emplace_back(*obj);
+        return true;
+    }
+
+    ExposesRecord record;
+    for (const auto& [key, property] : *obj)
+    {
+        if (key == "Probe")
+        {
+            record.probe = ConfigProbe::fromJson(property);
+            if (!record.probe)
+            {
+                lg2::error("Invalid Probe for platform record {NAME}", "NAME",
+                           obj->at("Name").get_ref<const std::string&>());
+                return false;
+            }
+        }
+        else
+        {
+            record.json.emplace(key, property);
+        }
+    }
+    if (!record.probe)
+    {
+        // An implicit TRUE must not add a Probe on write-back.
+        record.probe = ConfigProbe::fromJson("TRUE");
+        if (!record.probe)
+        {
+            return false;
+        }
+        record.probe->probeStmt.clear();
+    }
+    exposesRecords.push_back(std::move(record));
 
     return true;
 }
 
 static bool parseExposes(std::vector<ExposesRecord>& exposesRecords,
-                         const nlohmann::json::object_t& config)
+                         const nlohmann::json::object_t& config,
+                         bool isPlatform)
 {
     auto findExposes = config.find("Exposes");
 
@@ -110,7 +146,7 @@ static bool parseExposes(std::vector<ExposesRecord>& exposesRecords,
             lg2::error("record was not an object");
             return false;
         }
-        if (!parseExposesRecord(exposesRecords, obj))
+        if (!parseExposesRecord(exposesRecords, obj, isPlatform))
         {
             return false;
         }
@@ -169,7 +205,7 @@ EMConfig::EMConfig(const nlohmann::json::object_t& config)
             std::format("invalid Probe statement in configuration '{}'", name));
     }
     probe = std::move(*parsed);
-    if (!parseExposes(exposesRecords, config))
+    if (!parseExposes(exposesRecords, config, type == "Platform"))
     {
         throw std::invalid_argument("could not parse Exposes array");
     }
@@ -197,14 +233,7 @@ nlohmann::json::object_t EMConfig::toJsonObject() const
     res["Exposes"] = nlohmann::json::array_t();
     for (const ExposesRecord& record : exposesRecords)
     {
-        if (record.deleted())
-        {
-            res["Exposes"].push_back(nullptr);
-        }
-        else
-        {
-            res["Exposes"].push_back(record.json);
-        }
+        res["Exposes"].push_back(record.toJson());
     }
 
     for (const auto& [k, v] : extraInterfaces)
