@@ -205,6 +205,18 @@ TEST(TemplateCharReplace, preservesFailedExpressionMalformedOperand)
     EXPECT_EQ(value, "$index + 2junk");
 }
 
+TEST(TemplateCharReplace, PreservesInvalidMaximumExpressions)
+{
+    for (const std::string input :
+         {"$maxint(uint8) / 0", "$maxint(uint8) + invalid", "$maxint(uint128)"})
+    {
+        std::string value = input;
+        em_utils::templateCharReplaceStr(value, DBusInterface{}, 0,
+                                         std::nullopt);
+        EXPECT_EQ(value, input);
+    }
+}
+
 TEST(TemplateCharReplace, EvaluatesWideOperand)
 {
     std::string value = "$index + 999999999999999999999999999999999999999999";
