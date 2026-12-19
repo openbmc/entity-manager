@@ -45,6 +45,34 @@ TEST(TemplateCharReplace, replaceIndex)
     EXPECT_EQ(3, j["foo"]);
 }
 
+TEST(TemplateCharReplace, ResolvesTypedIntegerMaxima)
+{
+    nlohmann::json value = {
+        {"int8", "$maxint(int8)"},
+        {"byte", "$maxint(byte)"},
+        {"uint8", "$maxint(uint8)"},
+        {"int16", "$maxint(int16)"},
+        {"uint16", "$maxint(uint16)"},
+        {"int32", "$maxint(int32)"},
+        {"uint32", "$maxint(uint32)"},
+        {"int64", "$maxint(int64)"},
+        {"uint64", "$maxint(uint64)"},
+        {"array", {"$maxint(byte)", "$maxint(uint64)"}},
+    };
+    em_utils::templateCharReplace(value, DBusObject{}, 0);
+    EXPECT_EQ(value["int8"], std::numeric_limits<int8_t>::max());
+    EXPECT_EQ(value["byte"], std::numeric_limits<uint8_t>::max());
+    EXPECT_EQ(value["uint8"], std::numeric_limits<uint8_t>::max());
+    EXPECT_EQ(value["int16"], std::numeric_limits<int16_t>::max());
+    EXPECT_EQ(value["uint16"], std::numeric_limits<uint16_t>::max());
+    EXPECT_EQ(value["int32"], std::numeric_limits<int32_t>::max());
+    EXPECT_EQ(value["uint32"], std::numeric_limits<uint32_t>::max());
+    EXPECT_EQ(value["int64"], std::numeric_limits<int64_t>::max());
+    EXPECT_EQ(value["uint64"], std::numeric_limits<uint64_t>::max());
+    EXPECT_EQ(value["array"][0], std::numeric_limits<uint8_t>::max());
+    EXPECT_EQ(value["array"][1], std::numeric_limits<uint64_t>::max());
+}
+
 TEST(TemplateCharReplace, replaceOneInt)
 {
     nlohmann::json j = {{"foo", "$bus"}};
