@@ -105,6 +105,18 @@ TEST(TemplateCharReplace, replaceLastStr)
     EXPECT_EQ(expected, j["foo"]);
 }
 
+TEST(TemplateCharReplace, ReservesMaximumTokenFromPropertyPrefix)
+{
+    nlohmann::json value = {
+        {"maximum", "$maxint(uint8)"},
+        {"both", "$maxint(uint8) $maxint"},
+    };
+    em_utils::templateCharReplace(value, DBusInterface{{"maxint", uint64_t{7}}},
+                                  0);
+    EXPECT_EQ(value["maximum"], 255);
+    EXPECT_EQ(value["both"], "255 7");
+}
+
 TEST(TemplateCharReplace, replaceBeforeLastChar)
 {
     nlohmann::json j = {{"foo", "$TEST "}};
