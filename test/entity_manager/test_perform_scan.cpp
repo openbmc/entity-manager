@@ -549,6 +549,35 @@ TEST(TemplateFields, ResolvesExtraObjects)
               "020011223302");
 }
 
+TEST(TemplateFields, ResolvesAcceleratorMaximumForTrueProbe)
+{
+    const std::string interface =
+        "xyz.openbmc_project.Inventory.Item.Accelerator";
+    const json input = {
+        {"Name", "Test Board"},
+        {"Type", "Board"},
+        {"Probe", "TRUE"},
+        {"Exposes", json::array()},
+        {interface, {{"BaseSpeedInHz", "$maxint(uint64)"}}},
+    };
+    auto record = EMConfig::fromJson(input);
+    if (!record)
+    {
+        FAIL() << "could not parse accelerator configuration";
+    }
+
+    SystemConfiguration configuration;
+    std::optional<std::string> replaceStr;
+    scan::detail::applyTemplatesAndExposeActions(
+        record->name, *record, DBusObject{}, 0, replaceStr, configuration);
+
+    ASSERT_EQ(record->extraObjects.size(), 1U);
+    const json& speed =
+        record->extraObjects.front().interfaces.at(interface).at(
+            "BaseSpeedInHz");
+    EXPECT_EQ(speed, std::numeric_limits<uint64_t>::max());
+}
+
 using ManagedObjects = std::map<
     sdbusplus::object_path,
     std::map<std::string,
