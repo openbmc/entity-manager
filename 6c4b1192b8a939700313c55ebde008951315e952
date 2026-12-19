@@ -39,6 +39,30 @@
       },
       "revId": "6c4b1192b8a939700313c55ebde008951315e952",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "78147d26_612453c4",
+        "filename": "configurations/meta/yv4/yosemite4_wailuafalls.json",
+        "patchSetId": 1
+      },
+      "lineNbr": 298,
+      "author": {
+        "id": 1003207
+      },
+      "writtenOn": "2026-12-19T15:13:24Z",
+      "side": 1,
+      "message": "Thanks, I agree that the bare maxint value was unclear and did not compose well. In patch set 3, I changed this to typed template variables such as $maxint(uint32) and integrated them with the existing template replacement and expression evaluation.\n\nThe supported signed and unsigned integer maxima are available as expression operands, so expressions such as $maxint(uint32) - 1 and Port $maxint(uint8) + $index can be evaluated.",
+      "parentUuid": "77b77e75_6e5e323f",
+      "range": {
+        "startLine": 298,
+        "startChar": 0,
+        "endLine": 298,
+        "endChar": 2
+      },
+      "revId": "6c4b1192b8a939700313c55ebde008951315e952",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
