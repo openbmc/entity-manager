@@ -342,8 +342,18 @@ static std::optional<Number> toNumber(const nlohmann::json& value)
     }
     if (value.is_string())
     {
-        std::optional<uint64_t> number =
-            em_utils::parseAsNumber(value.get_ref<const std::string&>());
+        const auto& text = value.get_ref<const std::string&>();
+        if (text.starts_with('-') && !text.starts_with("-00"))
+        {
+            int64_t number = 0;
+            bool fullMatch = false;
+            const auto result = fromCharsWrapper(text, number, fullMatch);
+            if (result.ec == std::errc{} && fullMatch)
+            {
+                return number;
+            }
+        }
+        std::optional<uint64_t> number = em_utils::parseAsNumber(text);
         if (number)
         {
             return *number;
