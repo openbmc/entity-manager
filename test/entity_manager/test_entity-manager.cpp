@@ -4,6 +4,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include <limits>
 #include <string>
 #include <variant>
 
@@ -159,6 +160,39 @@ TEST(TemplateCharReplace, preservesFailedExpression)
     EXPECT_FALSE(
         em_utils::templateCharReplaceStr(value, data, 3, std::nullopt));
     EXPECT_EQ(value, "$index + 2 / 0");
+}
+
+TEST(TemplateCharReplace, EvaluatesWideIntermediate)
+{
+    std::string value =
+        "$TEST * 18446744073709551615 * 2 / 18446744073709551615";
+    DBusInterface data = {{"TEST", std::numeric_limits<uint64_t>::max()}};
+
+    EXPECT_FALSE(
+        em_utils::templateCharReplaceStr(value, data, 1, std::nullopt));
+    EXPECT_EQ(value, "36893488147419103230");
+}
+
+TEST(TemplateCharReplace, WidensUntypedArithmetic)
+{
+    DBusInterface data = {{"MAX", std::numeric_limits<uint64_t>::max()},
+                          {"ONE", uint64_t{1}}};
+    nlohmann::json value = {{"name", "value $MAX + 1"},
+                            {"number", "$ONE - 5 + 6"},
+                            {"negative", "$ONE - 5"}};
+    em_utils::templateCharReplace(value, data, 0);
+    EXPECT_EQ(value["name"], "value 18446744073709551616");
+    EXPECT_EQ(value["number"], 2);
+    EXPECT_EQ(value["negative"], "-4");
+}
+
+TEST(TemplateCharReplace, RejectsInvalidArithmeticInput)
+{
+    DBusInterface data = {{"VALUE", std::numeric_limits<double>::infinity()}};
+    std::string value = "$VALUE + 1";
+    EXPECT_FALSE(
+        em_utils::templateCharReplaceStr(value, data, 0, std::nullopt));
+    EXPECT_EQ(value, "$VALUE + 1");
 }
 
 TEST(TemplateCharReplace, preservesFailedExpressionMalformedOperand)

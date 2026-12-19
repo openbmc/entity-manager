@@ -1,10 +1,12 @@
 #include "entity_manager/schema_dbus_types.hpp"
+#include "entity_manager/utils.hpp"
 
 #include <nlohmann/json.hpp>
 
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
+#include <limits>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -39,6 +41,34 @@ TEST(ToDBusValue, RejectsOutOfRangeIntegers)
     EXPECT_EQ(toDBusValue("byte", 256), std::nullopt);
     EXPECT_EQ(toDBusValue("uint64", -1), std::nullopt);
     EXPECT_EQ(toDBusValue("int64", -1), DBusValue{int64_t{-1}});
+}
+
+TEST(ToDBusValue, ConvertsWidenedUnsignedTemplateResults)
+{
+    const uint64_t max = std::numeric_limits<uint64_t>::max();
+    const DBusInterface data = {{"MAX", max}, {"ONE", uint64_t{1}}};
+
+    nlohmann::json u64 = "$MAX + 0";
+    em_utils::templateCharReplace(u64, data, 0);
+    EXPECT_EQ(toDBusValue("uint64", u64), DBusValue{max});
+    EXPECT_EQ(toDBusValue("int64", u64), std::nullopt);
+
+    nlohmann::json negativeIntermediate = "$ONE - 5 + 6";
+    em_utils::templateCharReplace(negativeIntermediate, data, 0);
+    EXPECT_EQ(toDBusValue("uint64", negativeIntermediate),
+              DBusValue{uint64_t{2}});
+
+    nlohmann::json wideOperand = "$ONE + 18446744073709551616 - 2";
+    em_utils::templateCharReplace(wideOperand, data, 0);
+    EXPECT_EQ(toDBusValue("uint64", wideOperand), DBusValue{max});
+
+    nlohmann::json tooLarge = "$MAX + 1";
+    em_utils::templateCharReplace(tooLarge, data, 0);
+    EXPECT_EQ(toDBusValue("uint64", tooLarge), std::nullopt);
+
+    nlohmann::json tooLargeForByte = "$ONE + 255";
+    em_utils::templateCharReplace(tooLargeForByte, data, 0);
+    EXPECT_EQ(toDBusValue("byte", tooLargeForByte), std::nullopt);
 }
 
 TEST(ToDBusValue, RejectsFractionForInteger)
