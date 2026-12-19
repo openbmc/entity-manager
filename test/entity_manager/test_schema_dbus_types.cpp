@@ -24,6 +24,8 @@ TEST(ToDBusValue, ParsesNumericStringsLikeTemplateSubstitution)
 {
     EXPECT_EQ(toDBusValue("uint64", "0x1d"), DBusValue{uint64_t{0x1d}});
     EXPECT_EQ(toDBusValue("uint64", "15"), DBusValue{uint64_t{15}});
+    EXPECT_EQ(toDBusValue("uint64", "18446744073709551615"),
+              DBusValue{std::numeric_limits<uint64_t>::max()});
     EXPECT_EQ(toDBusValue("uint64", 15), DBusValue{uint64_t{15}});
 }
 
