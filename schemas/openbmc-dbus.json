@@ -201,13 +201,16 @@
                             "additionalProperties": false,
                             "properties": {
                                 "BaseSpeedInHz": {
-                                    "type": "string"
+                                    "type": "string",
+                                    "x-dbus-type": "uint64"
                                 },
                                 "MaxSpeedInHz": {
-                                    "type": "string"
+                                    "type": "string",
+                                    "x-dbus-type": "uint64"
                                 },
                                 "MinSpeedInHz": {
-                                    "type": "string"
+                                    "type": "string",
+                                    "x-dbus-type": "uint64"
                                 },
                                 "Type": {
                                     "enum": [
@@ -218,7 +221,12 @@
                                     ]
                                 }
                             },
-                            "required": ["Type"],
+                            "required": [
+                                "BaseSpeedInHz",
+                                "MaxSpeedInHz",
+                                "MinSpeedInHz",
+                                "Type"
+                            ],
                             "type": "object"
                         },
                         "Dimm": {
