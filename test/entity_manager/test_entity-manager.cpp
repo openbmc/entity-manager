@@ -162,6 +162,37 @@ TEST(TemplateCharReplace, preservesFailedExpression)
     EXPECT_EQ(value, "$index + 2 / 0");
 }
 
+TEST(TemplateCharReplace, ComposesMaximaWithTemplateVariables)
+{
+    nlohmann::json value = {
+        {"reviewer", "$maxint(uint32) - 1"},
+        {"name", "Port $maxint(uint8) + $index"},
+        {"indexFirst", "$index + $maxint(uint8)"},
+        {"propertyFirst", "$BUS + $maxint(uint32)"},
+        {"propertyLast", "$maxint(uint32) - $BUS"},
+        {"interfaces", "$BUS + $ADDRESS + $maxint(uint8)"},
+        {"maximumFirst", "$maxint(uint8) + $ADDRESS + $BUS"},
+        {"twoMaxima", "$maxint(uint32) - $maxint(uint8)"},
+        {"wide", "$maxint(uint64) - 1"},
+        {"negative", "$maxint(int8) - 128"},
+    };
+    const DBusObject object = {
+        {"a", {{"BUS", uint64_t{4}}}},
+        {"b", {{"ADDRESS", uint64_t{7}}}},
+    };
+    em_utils::templateCharReplace(value, object, 3);
+    EXPECT_EQ(value["reviewer"], 4294967294U);
+    EXPECT_EQ(value["name"], "Port 258");
+    EXPECT_EQ(value["indexFirst"], 258);
+    EXPECT_EQ(value["propertyFirst"], 4294967299ULL);
+    EXPECT_EQ(value["propertyLast"], 4294967291U);
+    EXPECT_EQ(value["interfaces"], 266);
+    EXPECT_EQ(value["maximumFirst"], 266);
+    EXPECT_EQ(value["twoMaxima"], 4294967040U);
+    EXPECT_EQ(value["wide"], std::numeric_limits<uint64_t>::max() - 1);
+    EXPECT_EQ(value["negative"], "-1");
+}
+
 TEST(TemplateCharReplace, EvaluatesWideIntermediate)
 {
     std::string value =
