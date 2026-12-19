@@ -102,6 +102,12 @@ files. The following table describes the template strings currently defined.
 | "$address"      | When the "probe" is successful, this template string is substituted with the (7-bit) I2C address of the FRU device.                                                                                                                  |
 | "$index"        | A run-time enumeration. This template string is substituted with a unique index value when the "probe" command is successful. This allows multiple identical devices (e.g., HSBPs) to exist in a system but each with a unique name. |
 
+The `$maxint(type)` template provides the largest value of an integer type.
+Supported types are `byte`, `int8`, `uint8`, `int16`, `uint16`, `int32`,
+`uint32`, `int64`, and `uint64`. For example, `$maxint(uint32) - 1` yields
+`4294967294`, and `Port $maxint(uint8) + $index` combines a maximum with a probe
+index.
+
 ## Configuration HowTos
 
 If you're just getting started and your goal is to add sensors dynamically,

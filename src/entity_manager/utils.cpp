@@ -159,6 +159,35 @@ void handleLeftOverTemplateVars(std::string& value)
     {}
 }
 
+static DBusInterface combineInterfaces(const DBusObject& object)
+{
+    DBusInterface combined;
+    for (const auto& [_, interface] : object)
+    {
+        combined.insert(interface.begin(), interface.end());
+    }
+    return combined;
+}
+
+static void replaceMaximaInObject(nlohmann::json& value,
+                                  const DBusObject& object, size_t index,
+                                  const std::optional<std::string>& replaceStr)
+{
+    if (value.is_structured())
+    {
+        for (auto& child : value)
+        {
+            replaceMaximaInObject(child, object, index, replaceStr);
+        }
+    }
+    else if (value.is_string() &&
+             iFindFirst(value.get_ref<std::string&>(), "$maxint("))
+    {
+        templateCharReplace(value, combineInterfaces(object), index,
+                            replaceStr);
+    }
+}
+
 // Replaces the template character like the other version of this function,
 // but checks all properties on all interfaces provided to do the substitution
 // with.
@@ -166,6 +195,7 @@ std::optional<std::string> templateCharReplace(
     nlohmann::json& value, const DBusObject& object, const size_t index,
     const std::optional<std::string>& replaceStr, bool handleLeftOver)
 {
+    replaceMaximaInObject(value, object, index, replaceStr);
     for (const auto& [_, interface] : object)
     {
         auto ret = templateCharReplace(value, interface, index, replaceStr);
@@ -185,13 +215,41 @@ std::optional<std::string> templateCharReplace(
     return std::nullopt;
 }
 
+static const DBusInterface& integerMaxima()
+{
+    static const DBusInterface maxima = {
+        {"maxint(int8)", uint64_t{std::numeric_limits<int8_t>::max()}},
+        {"maxint(uint8)", uint64_t{std::numeric_limits<uint8_t>::max()}},
+        {"maxint(byte)", uint64_t{std::numeric_limits<uint8_t>::max()}},
+        {"maxint(int16)", uint64_t{std::numeric_limits<int16_t>::max()}},
+        {"maxint(uint16)", uint64_t{std::numeric_limits<uint16_t>::max()}},
+        {"maxint(int32)", uint64_t{std::numeric_limits<int32_t>::max()}},
+        {"maxint(uint32)", uint64_t{std::numeric_limits<uint32_t>::max()}},
+        {"maxint(int64)", uint64_t{std::numeric_limits<int64_t>::max()}},
+        {"maxint(uint64)", std::numeric_limits<uint64_t>::max()},
+    };
+    return maxima;
+}
+
 static bool templateCharReplaceOneProperty(
     std::string& str, const std::string& propName,
-    const DBusValueVariant& propValue, std::optional<std::string>& ret)
+    const DBusValueVariant& propValue, std::optional<std::string>& ret,
+    const DBusInterface* operands = nullptr, bool maximum = false)
 {
     std::string templateName = templateChar + propName;
     std::ranges::subrange<std::string::const_iterator> find =
         iFindFirst(str, templateName);
+    while (!maximum && find)
+    {
+        auto remaining = std::ranges::subrange(find.begin(), str.cend());
+        auto reserved = iFindFirst(remaining, "$maxint(");
+        if (!reserved || reserved.begin() != find.begin())
+        {
+            break;
+        }
+        remaining = {std::next(find.begin()), str.cend()};
+        find = iFindFirst(remaining, templateName);
+    }
     if (!find)
     {
         return false;
@@ -214,7 +272,32 @@ static bool templateCharReplaceOneProperty(
             mathChars.end())
     {
         std::string val = std::visit(VariantToStringVisitor(), propValue);
-        iReplaceAll(str, templateName, val);
+        if (maximum)
+        {
+            iReplaceAll(str, templateName, val);
+            return false;
+        }
+        size_t pos = 0;
+        while (pos < str.size())
+        {
+            auto next = iFindFirst(
+                std::ranges::subrange(std::next(str.cbegin(), pos), str.cend()),
+                templateName);
+            if (!next)
+            {
+                break;
+            }
+            pos = next.begin() - str.cbegin();
+            auto reserved = iFindFirst(
+                std::ranges::subrange(next.begin(), str.cend()), "$maxint(");
+            if (reserved && reserved.begin() == next.begin())
+            {
+                ++pos;
+                continue;
+            }
+            str.replace(pos, templateName.size(), val);
+            pos += val.size();
+        }
         return false;
     }
 
@@ -273,6 +356,26 @@ static bool templateCharReplaceOneProperty(
     auto exprBegin = splitResult.begin();
     auto exprEnd = splitResult.end();
 
+    if (operands != nullptr)
+    {
+        for (size_t i = 1; i < splitResult.size(); i += 2)
+        {
+            std::string& operand = splitResult[i];
+            if (!operand.starts_with('$'))
+            {
+                continue;
+            }
+            auto found =
+                std::ranges::find_if(*operands, [&operand](const auto& entry) {
+                    return toLowerCopy(entry.first) ==
+                           toLowerCopy(operand.substr(1));
+                });
+            if (found != operands->end())
+            {
+                operand = std::visit(VariantToStringVisitor(), found->second);
+            }
+        }
+    }
     auto result = expression::evaluate(*number, exprBegin, exprEnd);
     if (!result)
     {
@@ -297,11 +400,13 @@ static bool templateCharReplaceOneProperty(
 
 static std::optional<DBusValueVariant> templateCharReplaceLoop(
     std::string& str, const DBusInterface& interface,
-    std::optional<std::string>& ret)
+    std::optional<std::string>& ret, const DBusInterface* operands = nullptr,
+    bool maximum = false)
 {
     for (const auto& [propName, propValue] : interface)
     {
-        if (templateCharReplaceOneProperty(str, propName, propValue, ret))
+        if (templateCharReplaceOneProperty(str, propName, propValue, ret,
+                                           operands, maximum))
         {
             return propValue;
         }
@@ -374,8 +479,25 @@ std::optional<DBusValueVariant> templateCharReplaceStr(
         replaceAll(str, *replaceStr, std::to_string(index));
     }
 
-    templateCharReplaceOneProperty(str, "index", index, ret);
-    return templateCharReplaceLoop(str, interface, ret);
+    if (!iFindFirst(str, "$maxint("))
+    {
+        templateCharReplaceOneProperty(str, "index", index, ret);
+        return templateCharReplaceLoop(str, interface, ret);
+    }
+
+    DBusInterface operands = interface;
+    operands.insert_or_assign("index", index);
+    for (const auto& [name, maximum] : integerMaxima())
+    {
+        operands.insert_or_assign(name, maximum);
+    }
+    templateCharReplaceOneProperty(str, "index", index, ret, &operands);
+    auto result = templateCharReplaceLoop(str, interface, ret, &operands);
+    if (result)
+    {
+        return result;
+    }
+    return templateCharReplaceLoop(str, integerMaxima(), ret, &operands, true);
 }
 
 // finds the template character (currently set to $) and replaces the value with
@@ -436,6 +558,19 @@ std::optional<std::string> templateCharReplaceStr(
     std::string& value, const DBusObject& object, size_t index,
     const std::optional<std::string>& replaceStr, bool handleLeftOver)
 {
+    if (iFindFirst(value, "$maxint("))
+    {
+        auto ret = templateCharReplaceStr(value, combineInterfaces(object),
+                                          index, replaceStr);
+        if (ret)
+        {
+            if (handleLeftOver)
+            {
+                handleLeftOverTemplateVars(value);
+            }
+            return value;
+        }
+    }
     for (const auto& [_, interface] : object)
     {
         auto ret = templateCharReplaceStr(value, interface, index, replaceStr);
