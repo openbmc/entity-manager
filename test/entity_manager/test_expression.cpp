@@ -31,12 +31,13 @@ TEST(Expression, RejectsNonNumericOperand)
     EXPECT_EQ(expression::evaluate(3, tokens.begin(), end), std::nullopt);
 }
 
-TEST(Expression, RejectsOutOfRangeOperand)
+TEST(Expression, EvaluatesOperandBeyondIntRange)
 {
-    std::vector<std::string> tokens = {"+", "9999999999999999999999999"};
+    std::vector<std::string> tokens = {"+", "2147483648"};
     auto end = tokens.end();
 
-    EXPECT_EQ(expression::evaluate(3, tokens.begin(), end), std::nullopt);
+    EXPECT_EQ(expression::evaluate(0, tokens.begin(), end),
+              expression::Integer(2147483648LL));
 }
 
 TEST(Expression, RejectsDivisionByZero)

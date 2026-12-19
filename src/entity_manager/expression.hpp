@@ -3,12 +3,16 @@
 
 #pragma once
 
+#include <boost/multiprecision/cpp_int.hpp>
+
 #include <optional>
 #include <string>
 #include <vector>
 
 namespace expression
 {
+using Integer = boost::multiprecision::cpp_int;
+
 enum class Operation
 {
     addition,
@@ -19,8 +23,9 @@ enum class Operation
 };
 
 std::optional<Operation> parseOperation(const std::string& op);
-std::optional<int> evaluate(int a, Operation op, int b);
-std::optional<int> evaluate(int substitute,
-                            std::vector<std::string>::iterator curr,
-                            std::vector<std::string>::iterator& end);
+std::optional<Integer> evaluate(const Integer& a, Operation op,
+                                const Integer& b);
+std::optional<Integer> evaluate(Integer substitute,
+                                std::vector<std::string>::iterator curr,
+                                std::vector<std::string>::iterator& end);
 } // namespace expression

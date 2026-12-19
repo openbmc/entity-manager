@@ -8,7 +8,9 @@
 #include <phosphor-logging/lg2.hpp>
 #include <sdbusplus/bus/match.hpp>
 
+#include <cmath>
 #include <fstream>
+#include <limits>
 #include <regex>
 
 namespace em_utils
@@ -236,14 +238,42 @@ static bool templateCharReplaceOneProperty(
         return false;
     }
 
-    // we assume that the replacement is a number, because we can
-    // only do math on numbers.. we might concatenate strings in the
-    // future, but that's later
-    int number = std::visit(VariantToIntVisitor(), propValue);
+    std::optional<expression::Integer> number = std::visit(
+        [](const auto& value) -> std::optional<expression::Integer> {
+            using T = std::decay_t<decltype(value)>;
+            if constexpr (std::is_floating_point_v<T>)
+            {
+                if (!std::isfinite(value) ||
+                    value < -std::ldexp(1.0,
+                                        std::numeric_limits<int64_t>::digits) ||
+                    value >=
+                        std::ldexp(1.0, std::numeric_limits<uint64_t>::digits))
+                {
+                    return std::nullopt;
+                }
+                if (value < 0)
+                {
+                    return expression::Integer(static_cast<int64_t>(value));
+                }
+                return expression::Integer(static_cast<uint64_t>(value));
+            }
+            else if constexpr (std::is_integral_v<T>)
+            {
+                return expression::Integer(value);
+            }
+            return std::nullopt;
+        },
+        propValue);
+    if (!number)
+    {
+        lg2::error("Invalid template expression value for {PROPERTY}",
+                   "PROPERTY", propName);
+        return false;
+    }
     auto exprBegin = splitResult.begin();
     auto exprEnd = splitResult.end();
 
-    auto result = expression::evaluate(number, exprBegin, exprEnd);
+    auto result = expression::evaluate(*number, exprBegin, exprEnd);
     if (!result)
     {
         return false;
@@ -256,13 +286,12 @@ static bool templateCharReplaceOneProperty(
     }
     ret = replaced;
 
-    std::string replacement = prefix + std::to_string(*result);
+    std::string replacement = prefix + result->str();
     while (exprEnd != splitResult.end())
     {
         replacement.append(" ").append(*exprEnd++);
     }
     str = replacement;
-
     return false;
 }
 
@@ -346,7 +375,6 @@ std::optional<DBusValueVariant> templateCharReplaceStr(
     }
 
     templateCharReplaceOneProperty(str, "index", index, ret);
-
     return templateCharReplaceLoop(str, interface, ret);
 }
 

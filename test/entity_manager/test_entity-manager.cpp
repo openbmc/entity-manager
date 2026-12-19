@@ -171,14 +171,14 @@ TEST(TemplateCharReplace, preservesFailedExpressionMalformedOperand)
     EXPECT_EQ(value, "$index + 2junk");
 }
 
-TEST(TemplateCharReplace, preservesFailedExpressionValueOutOfRang)
+TEST(TemplateCharReplace, EvaluatesWideOperand)
 {
-    std::string value = "$index + 9999999999999999999999999";
+    std::string value = "$index + 999999999999999999999999999999999999999999";
     DBusInterface data;
 
     EXPECT_FALSE(
         em_utils::templateCharReplaceStr(value, data, 3, std::nullopt));
-    EXPECT_EQ(value, "$index + 9999999999999999999999999");
+    EXPECT_EQ(value, "1000000000000000000000000000000000000000002");
 }
 
 TEST(TemplateCharReplace, decrement)
