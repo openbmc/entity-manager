@@ -524,7 +524,7 @@
         "Probe": [
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd0$'})",
             "AND",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 40, 'ADDRESS': 83})",
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 40, 'ADDRESS': 83})",
             "MATCH_ONE"
         ],
         "Type": "Board",
@@ -577,7 +577,7 @@
         "Probe": [
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd1$'})",
             "AND",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 41, 'ADDRESS': 83})",
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 41, 'ADDRESS': 83})",
             "MATCH_ONE"
         ],
         "Type": "Board",
@@ -630,7 +630,7 @@
         "Probe": [
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd2$'})",
             "AND",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 42, 'ADDRESS': 83})",
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 42, 'ADDRESS': 83})",
             "MATCH_ONE"
         ],
         "Type": "Board",
@@ -683,7 +683,7 @@
         "Probe": [
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd3$'})",
             "AND",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 43, 'ADDRESS': 83})",
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 43, 'ADDRESS': 83})",
             "MATCH_ONE"
         ],
         "Type": "Board",
@@ -736,7 +736,7 @@
         "Probe": [
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd4$'})",
             "AND",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 44, 'ADDRESS': 83})",
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 44, 'ADDRESS': 83})",
             "MATCH_ONE"
         ],
         "Type": "Board",
@@ -789,7 +789,7 @@
         "Probe": [
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd5$'})",
             "AND",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 45, 'ADDRESS': 83})",
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 45, 'ADDRESS': 83})",
             "MATCH_ONE"
         ],
         "Type": "Board",
@@ -842,7 +842,7 @@
         "Probe": [
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd6$'})",
             "AND",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 46, 'ADDRESS': 83})",
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 46, 'ADDRESS': 83})",
             "MATCH_ONE"
         ],
         "Type": "Board",
@@ -895,7 +895,7 @@
         "Probe": [
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd7$'})",
             "AND",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 47, 'ADDRESS': 83})",
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 47, 'ADDRESS': 83})",
             "MATCH_ONE"
         ],
         "Type": "Board",
@@ -948,7 +948,7 @@
         "Probe": [
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd8$'})",
             "AND",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 48, 'ADDRESS': 83})",
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 48, 'ADDRESS': 83})",
             "MATCH_ONE"
         ],
         "Type": "Board",
@@ -1001,7 +1001,7 @@
         "Probe": [
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd9$'})",
             "AND",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 49, 'ADDRESS': 83})",
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 49, 'ADDRESS': 83})",
             "MATCH_ONE"
         ],
         "Type": "Board",
@@ -1054,7 +1054,7 @@
         "Probe": [
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd10$'})",
             "AND",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 50, 'ADDRESS': 83})",
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 50, 'ADDRESS': 83})",
             "MATCH_ONE"
         ],
         "Type": "Board",
@@ -1107,7 +1107,7 @@
         "Probe": [
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd11$'})",
             "AND",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 51, 'ADDRESS': 83})",
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 51, 'ADDRESS': 83})",
             "MATCH_ONE"
         ],
         "Type": "Board",
@@ -1160,7 +1160,7 @@
         "Probe": [
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd12$'})",
             "AND",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 52, 'ADDRESS': 83})",
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 52, 'ADDRESS': 83})",
             "MATCH_ONE"
         ],
         "Type": "Board",
@@ -1213,7 +1213,7 @@
         "Probe": [
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd13$'})",
             "AND",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 53, 'ADDRESS': 83})",
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 53, 'ADDRESS': 83})",
             "MATCH_ONE"
         ],
         "Type": "Board",
@@ -1266,7 +1266,7 @@
         "Probe": [
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd14$'})",
             "AND",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 54, 'ADDRESS': 83})",
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 54, 'ADDRESS': 83})",
             "MATCH_ONE"
         ],
         "Type": "Board",
@@ -1319,7 +1319,7 @@
         "Probe": [
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd15$'})",
             "AND",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 55, 'ADDRESS': 83})",
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 55, 'ADDRESS': 83})",
             "MATCH_ONE"
         ],
         "Type": "Board",
@@ -1372,7 +1372,7 @@
         "Probe": [
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd16$'})",
             "AND",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 56, 'ADDRESS': 83})",
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 56, 'ADDRESS': 83})",
             "MATCH_ONE"
         ],
         "Type": "Board",
@@ -1425,7 +1425,7 @@
         "Probe": [
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd17$'})",
             "AND",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 57, 'ADDRESS': 83})",
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 57, 'ADDRESS': 83})",
             "MATCH_ONE"
         ],
         "Type": "Board",
@@ -1478,7 +1478,7 @@
         "Probe": [
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd18$'})",
             "AND",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 58, 'ADDRESS': 83})",
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 58, 'ADDRESS': 83})",
             "MATCH_ONE"
         ],
         "Type": "Board",
@@ -1531,7 +1531,7 @@
         "Probe": [
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd19$'})",
             "AND",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 59, 'ADDRESS': 83})",
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 59, 'ADDRESS': 83})",
             "MATCH_ONE"
         ],
         "Type": "Board",
@@ -1584,7 +1584,7 @@
         "Probe": [
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd20$'})",
             "AND",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 60, 'ADDRESS': 83})",
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 60, 'ADDRESS': 83})",
             "MATCH_ONE"
         ],
         "Type": "Board",
@@ -1637,7 +1637,7 @@
         "Probe": [
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd21$'})",
             "AND",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 61, 'ADDRESS': 83})",
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 61, 'ADDRESS': 83})",
             "MATCH_ONE"
         ],
         "Type": "Board",
@@ -1690,7 +1690,7 @@
         "Probe": [
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd22$'})",
             "AND",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 62, 'ADDRESS': 83})",
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 62, 'ADDRESS': 83})",
             "MATCH_ONE"
         ],
         "Type": "Board",
@@ -1743,7 +1743,7 @@
         "Probe": [
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd23$'})",
             "AND",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 63, 'ADDRESS': 83})",
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 63, 'ADDRESS': 83})",
             "MATCH_ONE"
         ],
         "Type": "Board",
@@ -1791,7 +1791,7 @@
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd0$'})",
             "AND",
             "NOT",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 40, 'ADDRESS': 83})"
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 40, 'ADDRESS': 83})"
         ],
         "Type": "Board",
         "xyz.openbmc_project.Inventory.Decorator.Asset": {
@@ -1838,7 +1838,7 @@
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd1$'})",
             "AND",
             "NOT",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 41, 'ADDRESS': 83})"
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 41, 'ADDRESS': 83})"
         ],
         "Type": "Board",
         "xyz.openbmc_project.Inventory.Decorator.Asset": {
@@ -1885,7 +1885,7 @@
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd2$'})",
             "AND",
             "NOT",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 42, 'ADDRESS': 83})"
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 42, 'ADDRESS': 83})"
         ],
         "Type": "Board",
         "xyz.openbmc_project.Inventory.Decorator.Asset": {
@@ -1932,7 +1932,7 @@
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd3$'})",
             "AND",
             "NOT",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 43, 'ADDRESS': 83})"
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 43, 'ADDRESS': 83})"
         ],
         "Type": "Board",
         "xyz.openbmc_project.Inventory.Decorator.Asset": {
@@ -1979,7 +1979,7 @@
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd4$'})",
             "AND",
             "NOT",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 44, 'ADDRESS': 83})"
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 44, 'ADDRESS': 83})"
         ],
         "Type": "Board",
         "xyz.openbmc_project.Inventory.Decorator.Asset": {
@@ -2026,7 +2026,7 @@
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd5$'})",
             "AND",
             "NOT",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 45, 'ADDRESS': 83})"
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 45, 'ADDRESS': 83})"
         ],
         "Type": "Board",
         "xyz.openbmc_project.Inventory.Decorator.Asset": {
@@ -2073,7 +2073,7 @@
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd6$'})",
             "AND",
             "NOT",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 46, 'ADDRESS': 83})"
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 46, 'ADDRESS': 83})"
         ],
         "Type": "Board",
         "xyz.openbmc_project.Inventory.Decorator.Asset": {
@@ -2120,7 +2120,7 @@
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd7$'})",
             "AND",
             "NOT",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 47, 'ADDRESS': 83})"
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 47, 'ADDRESS': 83})"
         ],
         "Type": "Board",
         "xyz.openbmc_project.Inventory.Decorator.Asset": {
@@ -2167,7 +2167,7 @@
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd8$'})",
             "AND",
             "NOT",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 48, 'ADDRESS': 83})"
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 48, 'ADDRESS': 83})"
         ],
         "Type": "Board",
         "xyz.openbmc_project.Inventory.Decorator.Asset": {
@@ -2214,7 +2214,7 @@
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd9$'})",
             "AND",
             "NOT",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 49, 'ADDRESS': 83})"
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 49, 'ADDRESS': 83})"
         ],
         "Type": "Board",
         "xyz.openbmc_project.Inventory.Decorator.Asset": {
@@ -2261,7 +2261,7 @@
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd10$'})",
             "AND",
             "NOT",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 50, 'ADDRESS': 83})"
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 50, 'ADDRESS': 83})"
         ],
         "Type": "Board",
         "xyz.openbmc_project.Inventory.Decorator.Asset": {
@@ -2308,7 +2308,7 @@
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd11$'})",
             "AND",
             "NOT",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 51, 'ADDRESS': 83})"
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 51, 'ADDRESS': 83})"
         ],
         "Type": "Board",
         "xyz.openbmc_project.Inventory.Decorator.Asset": {
@@ -2355,7 +2355,7 @@
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd12$'})",
             "AND",
             "NOT",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 52, 'ADDRESS': 83})"
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 52, 'ADDRESS': 83})"
         ],
         "Type": "Board",
         "xyz.openbmc_project.Inventory.Decorator.Asset": {
@@ -2402,7 +2402,7 @@
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd13$'})",
             "AND",
             "NOT",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 53, 'ADDRESS': 83})"
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 53, 'ADDRESS': 83})"
         ],
         "Type": "Board",
         "xyz.openbmc_project.Inventory.Decorator.Asset": {
@@ -2449,7 +2449,7 @@
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd14$'})",
             "AND",
             "NOT",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 54, 'ADDRESS': 83})"
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 54, 'ADDRESS': 83})"
         ],
         "Type": "Board",
         "xyz.openbmc_project.Inventory.Decorator.Asset": {
@@ -2496,7 +2496,7 @@
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd15$'})",
             "AND",
             "NOT",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 55, 'ADDRESS': 83})"
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 55, 'ADDRESS': 83})"
         ],
         "Type": "Board",
         "xyz.openbmc_project.Inventory.Decorator.Asset": {
@@ -2543,7 +2543,7 @@
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd16$'})",
             "AND",
             "NOT",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 56, 'ADDRESS': 83})"
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 56, 'ADDRESS': 83})"
         ],
         "Type": "Board",
         "xyz.openbmc_project.Inventory.Decorator.Asset": {
@@ -2590,7 +2590,7 @@
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd17$'})",
             "AND",
             "NOT",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 57, 'ADDRESS': 83})"
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 57, 'ADDRESS': 83})"
         ],
         "Type": "Board",
         "xyz.openbmc_project.Inventory.Decorator.Asset": {
@@ -2637,7 +2637,7 @@
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd18$'})",
             "AND",
             "NOT",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 58, 'ADDRESS': 83})"
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 58, 'ADDRESS': 83})"
         ],
         "Type": "Board",
         "xyz.openbmc_project.Inventory.Decorator.Asset": {
@@ -2684,7 +2684,7 @@
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd19$'})",
             "AND",
             "NOT",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 59, 'ADDRESS': 83})"
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 59, 'ADDRESS': 83})"
         ],
         "Type": "Board",
         "xyz.openbmc_project.Inventory.Decorator.Asset": {
@@ -2731,7 +2731,7 @@
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd20$'})",
             "AND",
             "NOT",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 60, 'ADDRESS': 83})"
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 60, 'ADDRESS': 83})"
         ],
         "Type": "Board",
         "xyz.openbmc_project.Inventory.Decorator.Asset": {
@@ -2778,7 +2778,7 @@
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd21$'})",
             "AND",
             "NOT",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 61, 'ADDRESS': 83})"
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 61, 'ADDRESS': 83})"
         ],
         "Type": "Board",
         "xyz.openbmc_project.Inventory.Decorator.Asset": {
@@ -2825,7 +2825,7 @@
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd22$'})",
             "AND",
             "NOT",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 62, 'ADDRESS': 83})"
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 62, 'ADDRESS': 83})"
         ],
         "Type": "Board",
         "xyz.openbmc_project.Inventory.Decorator.Asset": {
@@ -2872,7 +2872,7 @@
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'ssd23$'})",
             "AND",
             "NOT",
-            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix)', 'BUS': 63, 'ADDRESS': 83})"
+            "xyz.openbmc_project.FruDevice({'PRODUCT_PRODUCT_NAME': '(SN670|PS1101|DFM5589)', 'PRODUCT_MANUFACTURER': '(SanDisk|SK hynix|Everpure)', 'BUS': 63, 'ADDRESS': 83})"
         ],
         "Type": "Board",
         "xyz.openbmc_project.Inventory.Decorator.Asset": {
