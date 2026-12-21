@@ -1331,6 +1331,15 @@
                         },
                         "Value": {
                             "type": "number"
+                        },
+                        "ThresholdLabel": {
+                            "enum": ["iout_oc_warn_limit"]
+                        },
+                        "ThresholdPercent": {
+                            "description": "Percentage of the ThresholdLabel value used as the threshold.",
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "maximum": 100
                         }
                     },
                     "required": ["Direction", "Name", "Severity", "Value"],
