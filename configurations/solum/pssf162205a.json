@@ -92,6 +92,8 @@
                         "Label": "iout1",
                         "Name": "upper critical",
                         "Severity": 1,
+                        "ThresholdLabel": "iout_oc_warn_limit",
+                        "ThresholdPercent": 100,
                         "Value": 122
                     },
                     {
@@ -99,6 +101,8 @@
                         "Label": "iout1",
                         "Name": "upper non critical",
                         "Severity": 0,
+                        "ThresholdLabel": "iout_oc_warn_limit",
+                        "ThresholdPercent": 91,
                         "Value": 100
                     },
                     {
