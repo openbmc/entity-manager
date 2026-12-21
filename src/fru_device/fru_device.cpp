@@ -68,6 +68,24 @@ const static constexpr char* baseboardFruLocation =
 // NOLINTBEGIN(cppcoreguidelines-avoid-non-const-global-variables)
 static DBusIntfMap foundDevices;
 
+template <typename Predicate>
+static void pruneFoundDevices(sdbusplus::asio::object_server& objServer,
+                              Predicate&& shouldRemove)
+{
+    for (auto it = foundDevices.begin(); it != foundDevices.end();)
+    {
+        if (shouldRemove(it->first))
+        {
+            objServer.remove_interface(it->second);
+            it = foundDevices.erase(it);
+        }
+        else
+        {
+            ++it;
+        }
+    }
+}
+
 static std::flat_map<size_t, std::flat_set<size_t>> failedAddresses;
 static std::flat_map<size_t, std::flat_set<size_t>> fruAddresses;
 
@@ -93,12 +111,17 @@ int busStrToInt(const std::string_view busName)
     return val;
 }
 
-static void makeProbeInterface(size_t bus, size_t address,
-                               sdbusplus::asio::object_server& objServer)
+static void makeProbeInterface(
+    size_t bus, size_t address, sdbusplus::asio::object_server& objServer,
+    std::set<std::pair<size_t, size_t>>* probedDevices = nullptr)
 {
     if (isMuxBus(bus))
     {
         return; // the mux buses are random, no need to publish
+    }
+    if (probedDevices != nullptr)
+    {
+        probedDevices->emplace(bus, address);
     }
     if (foundDevices.contains(std::make_pair(bus, address)))
     {
@@ -108,11 +131,12 @@ static void makeProbeInterface(size_t bus, size_t address,
                          createProbeInterface(bus, address, objServer));
 }
 
-static int getBusFRUsCallback(int file, int first, int last, int bus,
-                              const std::shared_ptr<DeviceMap>& devices,
-                              const bool powerIsOn,
-                              const std::set<size_t>& addressBlocklist,
-                              sdbusplus::asio::object_server& objServer)
+static int getBusFRUsCallback(
+    int file, int first, int last, int bus,
+    const std::shared_ptr<DeviceMap>& devices, const bool powerIsOn,
+    const std::set<size_t>& addressBlocklist,
+    sdbusplus::asio::object_server& objServer,
+    std::set<std::pair<size_t, size_t>>* probedDevices = nullptr)
 {
     // NOTE: When reading the devices raw on the bus, it can interfere with
     // the driver's ability to operate, therefore read eeproms first before
@@ -188,7 +212,7 @@ static int getBusFRUsCallback(int file, int first, int last, int bus,
             continue;
         }
 
-        makeProbeInterface(bus, ii, objServer);
+        makeProbeInterface(bus, ii, objServer, probedDevices);
 
         if (failedItems.contains(ii))
         {
@@ -258,11 +282,12 @@ static int getBusFRUsCallback(int file, int first, int last, int bus,
 int getBusFRUs(int file, int first, int last, int bus,
                std::shared_ptr<DeviceMap> devices, const bool& powerIsOn,
                const std::set<size_t>& addressBlocklist,
-               sdbusplus::asio::object_server& objServer)
+               sdbusplus::asio::object_server& objServer,
+               std::set<std::pair<size_t, size_t>>* probedDevices = nullptr)
 {
     std::future<int> future = std::async(std::launch::async, [&]() {
         return getBusFRUsCallback(file, first, last, bus, devices, powerIsOn,
-                                  addressBlocklist, objServer);
+                                  addressBlocklist, objServer, probedDevices);
     });
     std::future_status status =
         future.wait_for(std::chrono::seconds(busTimeoutSeconds));
@@ -281,10 +306,11 @@ int getBusFRUs(int file, int first, int last, int bus,
     return future.get();
 }
 
-static void findI2CDevices(const std::vector<fs::path>& i2cBuses,
-                           BusMap& busmap, const bool& powerIsOn,
-                           const std::set<size_t>& addressBlocklist,
-                           sdbusplus::asio::object_server& objServer)
+static void findI2CDevices(
+    const std::vector<fs::path>& i2cBuses, BusMap& busmap,
+    const bool& powerIsOn, const std::set<size_t>& addressBlocklist,
+    sdbusplus::asio::object_server& objServer,
+    std::set<std::pair<size_t, size_t>>* probedDevices = nullptr)
 {
     for (const auto& i2cBus : i2cBuses)
     {
@@ -328,7 +354,7 @@ static void findI2CDevices(const std::vector<fs::path>& i2cBuses,
 
         // fd is closed in this function in case the bus locks up
         getBusFRUs(file, 0x03, 0x77, bus, device, powerIsOn, addressBlocklist,
-                   objServer);
+                   objServer, probedDevices);
 
         lg2::debug("Done scanning bus {BUS}", "BUS", bus);
     }
@@ -842,25 +868,39 @@ static void publishAllFrus(BusMap& busmap, FruDetails& fruDetails,
                                objServer);
 }
 
+static void runRescan(const std::vector<fs::path>& i2cBuses, BusMap& busmap,
+                      const FruDetails& fruDetails,
+                      sdbusplus::asio::object_server& objServer,
+                      std::optional<size_t> targetBus = std::nullopt)
+{
+    std::set<std::pair<size_t, size_t>> probedDevices;
+    findI2CDevices(i2cBuses, busmap, fruDetails.powerIsOn,
+                   fruDetails.addressBlocklist, objServer, &probedDevices);
+    pruneFoundDevices(objServer, [&probedDevices, targetBus](const auto& dev) {
+        if (targetBus.has_value() && dev.first != *targetBus)
+        {
+            return false;
+        }
+        return !probedDevices.contains(dev);
+    });
+}
+
 void rescanOneBus(BusMap& busmap, uint16_t busNum, FruDetails& fruDetails,
                   bool dbusCall, sdbusplus::asio::object_server& objServer)
 {
-    for (auto device = foundDevices.begin(); device != foundDevices.end();)
-    {
-        if (device->first.first == static_cast<size_t>(busNum))
-        {
-            objServer.remove_interface(device->second);
-            device = foundDevices.erase(device);
-        }
-        else
-        {
-            device++;
-        }
-    }
-
     fs::path busPath = fs::path("/dev/i2c-" + std::to_string(busNum));
     if (!i2cBusExists(busNum))
     {
+        pruneFoundDevices(objServer, [busNum](const auto& dev) {
+            return dev.first == static_cast<size_t>(busNum);
+        });
+        PendingRemoveList pendingRemove;
+        PendingAddList pendingAdd;
+        busmap.erase(busNum);
+        publishFrusOnBus(busmap, busNum, fruDetails, pendingRemove, pendingAdd);
+        applyPendingAddRemoveLists(pendingRemove, pendingAdd, fruDetails,
+                                   objServer);
+
         if (dbusCall)
         {
             lg2::error("Unable to access i2c bus {BUS}", "BUS",
@@ -873,8 +913,8 @@ void rescanOneBus(BusMap& busmap, uint16_t busNum, FruDetails& fruDetails,
     std::vector<fs::path> i2cBuses;
     i2cBuses.emplace_back(busPath);
 
-    findI2CDevices(i2cBuses, busmap, fruDetails.powerIsOn,
-                   fruDetails.addressBlocklist, objServer);
+    runRescan(i2cBuses, busmap, fruDetails, objServer,
+              static_cast<size_t>(busNum));
     PendingRemoveList pendingRemove;
     PendingAddList pendingAdd;
     publishFrusOnBus(busmap, busNum, fruDetails, pendingRemove, pendingAdd);
@@ -882,8 +922,8 @@ void rescanOneBus(BusMap& busmap, uint16_t busNum, FruDetails& fruDetails,
                                objServer);
 }
 
-static void rescanBussesCallback(BusMap& busmap, FruDetails& fruDetails,
-                                 sdbusplus::asio::object_server& objServer)
+void rescanBussesCallback(BusMap& busmap, FruDetails& fruDetails,
+                          sdbusplus::asio::object_server& objServer)
 {
     std::vector<fs::path> i2cBuses;
 
@@ -900,14 +940,8 @@ static void rescanBussesCallback(BusMap& busmap, FruDetails& fruDetails,
     }
 
     busmap.clear();
-    for (auto [pair, interface] : foundDevices)
-    {
-        objServer.remove_interface(interface);
-    }
-    foundDevices.clear();
 
-    findI2CDevices(i2cBuses, busmap, fruDetails.powerIsOn,
-                   fruDetails.addressBlocklist, objServer);
+    runRescan(i2cBuses, busmap, fruDetails, objServer);
     publishAllFrus(busmap, fruDetails, objServer);
 }
 

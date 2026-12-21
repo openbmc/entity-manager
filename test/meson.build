@@ -50,6 +50,29 @@ test(
 )
 
 test(
+    'test_fru_device',
+    executable(
+        'test_fru_device',
+        'fru_device/test_fru_device.cpp',
+        cpp_args: test_boost_args,
+        dependencies: [
+            boost,
+            gtest,
+            i2c,
+            libxml2_dep,
+            nlohmann_json_dep,
+            phosphor_logging_dep,
+            sdbusplus,
+            threads,
+            valijson,
+            zlib_dep,
+        ],
+        link_with: [fru_device_lib, utils_lib],
+        include_directories: test_include_dir,
+    ),
+)
+
+test(
     'test_topology',
     executable(
         'test_topology',

@@ -44,5 +44,7 @@ int busStrToInt(std::string_view busName);
 bool writeFRU(uint8_t bus, uint8_t address, const std::vector<uint8_t>& fru);
 void rescanOneBus(BusMap& busmap, uint16_t busNum, FruDetails& fruDetails,
                   bool dbusCall, sdbusplus::asio::object_server& objServer);
+void rescanBussesCallback(BusMap& busmap, FruDetails& fruDetails,
+                          sdbusplus::asio::object_server& objServer);
 void rescanBusses(BusMap& busmap, FruDetails& fruDetails,
                   sdbusplus::asio::object_server& objServer);
