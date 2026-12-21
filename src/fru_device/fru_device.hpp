@@ -41,7 +41,6 @@ void addFruObjectToDbus(std::vector<uint8_t>& device, FruDetails& fruDetails,
                         sdbusplus::asio::object_server& objServer);
 
 int busStrToInt(std::string_view busName);
-int getRootBus(size_t bus);
 bool writeFRU(uint8_t bus, uint8_t address, const std::vector<uint8_t>& fru);
 void rescanOneBus(BusMap& busmap, uint16_t busNum, FruDetails& fruDetails,
                   bool dbusCall, sdbusplus::asio::object_server& objServer);

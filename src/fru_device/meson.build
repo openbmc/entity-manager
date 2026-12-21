@@ -39,7 +39,9 @@ fru_device_lib = static_library(
 
 executable(
     'fru-device',
+    'i2c.cpp',
     'main.cpp',
+    'sysfs.cpp',
     cpp_args: cpp_args_fd,
     dependencies: fru_device_deps,
     link_with: fru_device_lib,

@@ -6,6 +6,7 @@
 #include "fru_device.hpp"
 #include "fru_utils.hpp"
 #include "nfc.hpp"
+#include "sysfs.hpp"
 
 #include <sys/inotify.h>
 

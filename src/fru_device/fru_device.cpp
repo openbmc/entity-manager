@@ -6,8 +6,10 @@
 #include "../utils.hpp"
 #include "block_list.hpp"
 #include "fru_utils.hpp"
+#include "i2c.hpp"
 #include "neard_dbus.hpp"
 #include "nfc.hpp"
+#include "sysfs.hpp"
 
 #include <fcntl.h>
 #include <sys/ioctl.h>
@@ -62,8 +64,6 @@ const static constexpr uint8_t baseboardFruAddress = 0;
 const static constexpr char* baseboardFruLocation =
     "/etc/fru/baseboard.fru.bin";
 
-constexpr const char* fruDevice16BitDetectMode = FRU_DEVICE_16BITDETECTMODE;
-
 // TODO Refactor these to not be globals
 // NOLINTBEGIN(cppcoreguidelines-avoid-non-const-global-variables)
 static DBusIntfMap foundDevices;
@@ -79,41 +79,6 @@ bool updateFruProperty(const std::string& propertyValue, uint32_t bus,
                        FruDetails& fruDetails,
                        sdbusplus::asio::object_server& objServer);
 
-// Given a bus/address, produce the path in sysfs for an eeprom.
-static std::string getEepromPath(size_t bus, size_t address)
-{
-    std::stringstream output;
-    output << "/sys/bus/i2c/devices/" << bus << "-" << std::right
-           << std::setfill('0') << std::setw(4) << std::hex << address
-           << "/eeprom";
-    return output.str();
-}
-
-static bool hasEepromFile(size_t bus, size_t address)
-{
-    auto path = getEepromPath(bus, address);
-    try
-    {
-        return fs::exists(path);
-    }
-    catch (...)
-    {
-        return false;
-    }
-}
-
-static int64_t readFromEeprom(int fd, off_t offset, size_t len, uint8_t* buf)
-{
-    auto result = lseek(fd, offset, SEEK_SET);
-    if (result < 0)
-    {
-        lg2::error("failed to seek");
-        return -1;
-    }
-
-    return read(fd, buf, len);
-}
-
 int busStrToInt(const std::string_view busName)
 {
     auto findBus = busName.rfind('-');
@@ -126,32 +91,6 @@ int busStrToInt(const std::string_view busName)
     bool fullMatch = false;
     fromCharsWrapper(num, val, fullMatch);
     return val;
-}
-
-// @returns -1 on error
-int getRootBus(size_t bus)
-{
-    auto ec = std::error_code();
-    auto path = std::filesystem::read_symlink(
-        std::filesystem::path(
-            "/sys/bus/i2c/devices/i2c-" + std::to_string(bus) + "/mux_device"),
-        ec);
-    if (ec)
-    {
-        return -1;
-    }
-
-    return parseMuxDeviceRootBus(path.filename().string());
-}
-
-static bool isMuxBus(size_t bus)
-{
-    auto ec = std::error_code();
-    auto isSymlink =
-        is_symlink(std::filesystem::path("/sys/bus/i2c/devices/i2c-" +
-                                         std::to_string(bus) + "/mux_device"),
-                   ec);
-    return (!ec && isSymlink);
 }
 
 static void makeProbeInterface(size_t bus, size_t address,
@@ -167,258 +106,6 @@ static void makeProbeInterface(size_t bus, size_t address,
     }
     foundDevices.emplace(std::make_pair(bus, address),
                          createProbeInterface(bus, address, objServer));
-}
-
-// Issue an I2C transaction to first write to_target_buf_len bytes,then read
-// from_target_buf_len bytes.
-static int i2cSmbusWriteThenRead(
-    int file, uint16_t address, uint8_t* toTargetBuf, uint8_t toTargetBufLen,
-    uint8_t* fromTargetBuf, uint8_t fromTargetBufLen)
-{
-    if (toTargetBuf == nullptr || toTargetBufLen == 0 ||
-        fromTargetBuf == nullptr || fromTargetBufLen == 0)
-    {
-        return -1;
-    }
-
-    constexpr size_t smbusWriteThenReadMsgCount = 2;
-    std::array<struct i2c_msg, smbusWriteThenReadMsgCount> msgs{};
-    struct i2c_rdwr_ioctl_data rdwr{};
-
-    msgs[0].addr = address;
-    msgs[0].flags = 0;
-    msgs[0].len = toTargetBufLen;
-    msgs[0].buf = toTargetBuf;
-    msgs[1].addr = address;
-    msgs[1].flags = I2C_M_RD;
-    msgs[1].len = fromTargetBufLen;
-    msgs[1].buf = fromTargetBuf;
-
-    rdwr.msgs = msgs.data();
-    rdwr.nmsgs = msgs.size();
-
-    int ret = ioctl(file, I2C_RDWR, &rdwr);
-
-    return (ret == static_cast<int>(msgs.size())) ? msgs[1].len : -1;
-}
-
-static int64_t readData(bool is16bit, bool isBytewise, int file,
-                        uint16_t address, off_t offset, size_t len,
-                        uint8_t* buf)
-{
-    if (!is16bit)
-    {
-        if (!isBytewise)
-        {
-            return i2c_smbus_read_i2c_block_data(
-                file, static_cast<uint8_t>(offset), len, buf);
-        }
-
-        std::span<uint8_t> bufspan{buf, len};
-        for (size_t i = 0; i < len; i++)
-        {
-            int byte = i2c_smbus_read_byte_data(
-                file, static_cast<uint8_t>(offset + i));
-            if (byte < 0)
-            {
-                return static_cast<int64_t>(byte);
-            }
-            bufspan[i] = static_cast<uint8_t>(byte);
-        }
-        return static_cast<int64_t>(len);
-    }
-
-    offset = htobe16(offset);
-    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
-    uint8_t* u8Offset = reinterpret_cast<uint8_t*>(&offset);
-    return i2cSmbusWriteThenRead(file, address, u8Offset, 2, buf, len);
-}
-
-// Mode_1:
-// --------
-// Please refer to document docs/address_size_detection_modes.md for
-// more details and explanations.
-static std::optional<bool> isDevice16BitMode1(int file)
-{
-    // Set the higher data word address bits to 0. It's safe on 8-bit
-    // addressing EEPROMs because it doesn't write any actual data.
-    int ret = i2c_smbus_write_byte(file, 0);
-    if (ret < 0)
-    {
-        return std::nullopt;
-    }
-
-    /* Get first byte */
-    int byte1 = i2c_smbus_read_byte_data(file, 0);
-    if (byte1 < 0)
-    {
-        return std::nullopt;
-    }
-    /* Read 7 more bytes, it will read same first byte in case of
-     * 8 bit but it will read next byte in case of 16 bit
-     */
-    for (int i = 0; i < 7; i++)
-    {
-        int byte2 = i2c_smbus_read_byte_data(file, 0);
-        if (byte2 < 0)
-        {
-            return std::nullopt;
-        }
-        if (byte2 != byte1)
-        {
-            return true;
-        }
-    }
-    return false;
-}
-
-// Mode_2:
-// --------
-// Please refer to document docs/address_size_detection_modes.md for
-// more details and explanations.
-static std::optional<bool> isDevice16BitMode2(int file, uint16_t address)
-{
-    uint8_t first = 0;
-    uint8_t cur = 0;
-    uint16_t v = 0;
-    int ret = 0;
-    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
-    uint8_t* p = reinterpret_cast<uint8_t*>(&v);
-
-    /*
-     * Write 2 bytes byte0 = 0, byte1 = {0..7} and then subsequent read byte
-     * It will read same first byte in case of 8 bit but
-     * it will read next byte in case of 16 bit
-     */
-    for (int i = 0; i < 8; i++)
-    {
-        v = htobe16(i);
-
-        ret = i2cSmbusWriteThenRead(file, address, p, 2, &cur, 1);
-        if (ret < 0)
-        {
-            return std::nullopt;
-        }
-
-        if (i == 0)
-        {
-            first = cur;
-        }
-
-        if (first != cur)
-        {
-            return true;
-        }
-    }
-    return false;
-}
-
-static std::optional<bool> isDevice16Bit(int file, uint16_t address)
-{
-    std::string mode(fruDevice16BitDetectMode);
-
-    if (mode == "MODE_2")
-    {
-        return isDevice16BitMode2(file, address);
-    }
-
-    return isDevice16BitMode1(file);
-}
-
-// TODO: This code is very similar to the non-eeprom version and can be merged
-// with some tweaks.
-static std::vector<uint8_t> processEeprom(int bus, int address)
-{
-    auto path = getEepromPath(bus, address);
-
-    int file = open(path.c_str(), O_RDONLY);
-    if (file < 0)
-    {
-        lg2::error("Unable to open eeprom file: {PATH}: {ERROR}", "PATH", path,
-                   "ERROR", std::strerror(errno));
-        return {};
-    }
-
-    std::string errorMessage = "eeprom at " + std::to_string(bus) +
-                               " address " + std::to_string(address);
-    auto readFunc = [file](off_t offset, size_t length, uint8_t* outbuf) {
-        return readFromEeprom(file, offset, length, outbuf);
-    };
-    FRUReader reader(std::move(readFunc));
-    std::pair<std::vector<uint8_t>, bool> pair =
-        readFRUContents(reader, errorMessage);
-
-    close(file);
-    return pair.first;
-}
-
-std::set<size_t> findI2CEeproms(int i2cBus,
-                                const std::shared_ptr<DeviceMap>& devices)
-{
-    std::set<size_t> foundList;
-
-    std::string path = "/sys/bus/i2c/devices/i2c-" + std::to_string(i2cBus);
-
-    // For each file listed under the i2c device
-    // NOTE: This should be faster than just checking for each possible address
-    // path.
-    auto ec = std::error_code();
-    for (const auto& p : fs::directory_iterator(path, ec))
-    {
-        if (ec)
-        {
-            lg2::error("directory_iterator err {ERR}", "ERR", ec.message());
-            break;
-        }
-        const std::string node = p.path().string();
-        std::smatch m;
-        bool found =
-            std::regex_match(node, m, std::regex(".+\\d+-([0-9abcdef]+$)"));
-
-        if (!found)
-        {
-            continue;
-        }
-        if (m.size() != 2)
-        {
-            lg2::error("regex didn't capture");
-            continue;
-        }
-
-        std::ssub_match subMatch = m[1];
-        std::string addressString = subMatch.str();
-        std::string_view addressStringView(addressString);
-
-        size_t address = 0;
-        std::from_chars(addressStringView.begin(), addressStringView.end(),
-                        address, 16);
-
-        const std::string eeprom = node + "/eeprom";
-
-        try
-        {
-            if (!fs::exists(eeprom))
-            {
-                continue;
-            }
-        }
-        catch (...)
-        {
-            continue;
-        }
-
-        // There is an eeprom file at this address, it may have invalid
-        // contents, but we found it.
-        foundList.insert(address);
-
-        std::vector<uint8_t> device = processEeprom(i2cBus, address);
-        if (!device.empty())
-        {
-            devices->emplace(address, device);
-        }
-    }
-
-    return foundList;
 }
 
 static int getBusFRUsCallback(int file, int first, int last, int bus,
@@ -496,21 +183,10 @@ static int getBusFRUsCallback(int file, int first, int last, int bus,
         {
             continue;
         }
-        // Set target address
-        if (ioctl(file, I2C_SLAVE, ii) < 0)
-        {
-            lg2::error("device at bus {BUS} address {ADDR} busy", "BUS", bus,
-                       "ADDR", ii);
-            continue;
-        }
-        // probe
-        if (i2c_smbus_read_byte(file) < 0)
+        if (!i2cProbeDevice(file, bus, ii))
         {
             continue;
         }
-
-        lg2::debug("something at bus {BUS}, addr {ADDR}", "BUS", bus, "ADDR",
-                   ii);
 
         makeProbeInterface(bus, ii, objServer);
 
@@ -544,8 +220,8 @@ static int getBusFRUsCallback(int file, int first, int last, int bus,
 
         auto readFunc = [is16BitBool, file,
                          ii](off_t offset, size_t length, uint8_t* outbuf) {
-            return readData(is16BitBool, false, file, ii, offset, length,
-                            outbuf);
+            return readI2CData(is16BitBool, false, file, ii, offset, length,
+                               outbuf);
         };
         FRUReader reader(std::move(readFunc));
         std::string errorMessage =
@@ -561,8 +237,8 @@ static int getBusFRUsCallback(int file, int first, int last, int bus,
 
             auto readFunc = [is16BitBool, file,
                              ii](off_t offset, size_t length, uint8_t* outbuf) {
-                return readData(is16BitBool, true, file, ii, offset, length,
-                                outbuf);
+                return readI2CData(is16BitBool, true, file, ii, offset, length,
+                                   outbuf);
             };
             FRUReader readerBytewise(std::move(readFunc));
             pair = readFRUContents(readerBytewise, errorMessage);
@@ -597,11 +273,11 @@ int getBusFRUs(int file, int first, int last, int bus,
         {
             busBlocklist[bus] = std::nullopt;
         }
-        close(file);
+        closeI2CBus(file);
         return -1;
     }
 
-    close(file);
+    closeI2CBus(file);
     return future.get();
 }
 
@@ -637,29 +313,9 @@ static void findI2CDevices(const std::vector<fs::path>& i2cBuses,
             }
         }
 
-        auto file = open(i2cBus.c_str(), O_RDWR);
+        int file = openI2CBus(i2cBus, bus);
         if (file < 0)
         {
-            lg2::error("unable to open i2c device {PATH}", "PATH",
-                       i2cBus.string());
-            continue;
-        }
-        unsigned long funcs = 0;
-
-        if (ioctl(file, I2C_FUNCS, &funcs) < 0)
-        {
-            lg2::error(
-                "Error: Could not get the adapter functionality matrix bus {BUS}",
-                "BUS", bus);
-            close(file);
-            continue;
-        }
-        if (((funcs & I2C_FUNC_SMBUS_READ_BYTE) == 0U) ||
-            ((funcs & I2C_FUNC_SMBUS_READ_I2C_BLOCK) == 0U))
-        {
-            lg2::error("Error: Can't use SMBus Receive Byte command bus {BUS}",
-                       "BUS", bus);
-            close(file);
             continue;
         }
         auto& device = busmap[bus];
@@ -1203,7 +859,7 @@ void rescanOneBus(BusMap& busmap, uint16_t busNum, FruDetails& fruDetails,
     }
 
     fs::path busPath = fs::path("/dev/i2c-" + std::to_string(busNum));
-    if (!fs::exists(busPath))
+    if (!i2cBusExists(busNum))
     {
         if (dbusCall)
         {
@@ -1229,11 +885,10 @@ void rescanOneBus(BusMap& busmap, uint16_t busNum, FruDetails& fruDetails,
 static void rescanBussesCallback(BusMap& busmap, FruDetails& fruDetails,
                                  sdbusplus::asio::object_server& objServer)
 {
-    auto devDir = fs::path("/dev/");
     std::vector<fs::path> i2cBuses;
 
     std::flat_map<size_t, fs::path> busPaths;
-    if (!getI2cDevicePaths(devDir, busPaths))
+    if (!findI2CBusPaths(busPaths))
     {
         lg2::error("unable to find i2c devices");
         return;
