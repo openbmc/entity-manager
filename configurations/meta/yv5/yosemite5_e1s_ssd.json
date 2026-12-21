@@ -2,6 +2,12 @@
     {
         "Exposes": [
             {
+                "Address": "$address",
+                "Bus": "$bus",
+                "Name": "E1S EB E1S2 FRU",
+                "Type": "EEPROM"
+            },
+            {
                 "Address": "0x6a",
                 "Bus": 20,
                 "Name": "E1S_EB_E1S2_TEMP_C",
@@ -28,22 +34,31 @@
         ],
         "Name": "Yosemite5 E1S EB E1S2",
         "Probe": [
+            "(",
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'E1S_EB_E1S2', 'Compatible': 'com.meta.Hardware.Yosemite5.Boards.E1S_x4_Expansion_Board'})",
             "AND",
             "xyz.openbmc_project.FruDevice({'PRODUCT_VERSION': '^(?!DVT$).*', 'BOARD_PRODUCT_NAME': 'E1.S x4 Expansion Board'})",
+            ")",
+            "AND",
+            "xyz.openbmc_project.FruDevice({'BUS': 20, 'ADDRESS': 83})",
             "MATCH_ONE"
         ],
         "Type": "Board",
         "xyz.openbmc_project.Inventory.Decorator.Asset": {
-            "Manufacturer": "NOT_SUPPORTED",
-            "Model": "NOT_SUPPORTED",
-            "PartNumber": "NOT_SUPPORTED",
-            "SerialNumber": "NOT_SUPPORTED",
-            "SparePartNumber": "NOT_SUPPORTED"
+            "Manufacturer": "$PRODUCT_MANUFACTURER",
+            "Model": "$PRODUCT_PRODUCT_NAME",
+            "PartNumber": "$PRODUCT_PART_NUMBER",
+            "SerialNumber": "$PRODUCT_SERIAL_NUMBER"
         }
     },
     {
         "Exposes": [
+            {
+                "Address": "$address",
+                "Bus": "$bus",
+                "Name": "E1S EB E1S3 FRU",
+                "Type": "EEPROM"
+            },
             {
                 "Address": "0x6a",
                 "Bus": 21,
@@ -71,18 +86,21 @@
         ],
         "Name": "Yosemite5 E1S EB E1S3",
         "Probe": [
+            "(",
             "xyz.openbmc_project.Inventory.Source.DevicePresence({'Name': 'E1S_EB_E1S3', 'Compatible': 'com.meta.Hardware.Yosemite5.Boards.E1S_x4_Expansion_Board'})",
             "AND",
             "xyz.openbmc_project.FruDevice({'PRODUCT_VERSION': '^(?!DVT$).*', 'BOARD_PRODUCT_NAME': 'E1.S x4 Expansion Board'})",
+            ")",
+            "AND",
+            "xyz.openbmc_project.FruDevice({'BUS': 21, 'ADDRESS': 83})",
             "MATCH_ONE"
         ],
         "Type": "Board",
         "xyz.openbmc_project.Inventory.Decorator.Asset": {
-            "Manufacturer": "NOT_SUPPORTED",
-            "Model": "NOT_SUPPORTED",
-            "PartNumber": "NOT_SUPPORTED",
-            "SerialNumber": "NOT_SUPPORTED",
-            "SparePartNumber": "NOT_SUPPORTED"
+            "Manufacturer": "$PRODUCT_MANUFACTURER",
+            "Model": "$PRODUCT_PRODUCT_NAME",
+            "PartNumber": "$PRODUCT_PART_NUMBER",
+            "SerialNumber": "$PRODUCT_SERIAL_NUMBER"
         }
     }
 ]
