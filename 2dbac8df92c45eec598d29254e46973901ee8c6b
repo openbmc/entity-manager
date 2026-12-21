@@ -16,6 +16,24 @@
       "message": "https://github.com/openbmc/entity-manager/blob/9b1f528d2ef3a2266a9fcb10f5195bc4b8b2d7bb/configurations/CONTRIBUTING.md?plain\u003d1#L22\n\ni see some of these EM configs are very similar, would a subfolder also work to keep them together?",
       "revId": "2dbac8df92c45eec598d29254e46973901ee8c6b",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "822ff855_8a66ec37",
+        "filename": "configurations/meta/baliisland/baliisland_storage_backplane.json",
+        "patchSetId": 1
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1001906
+      },
+      "writtenOn": "2026-12-21T01:23:02Z",
+      "side": 1,
+      "message": "All of these NVMe_E1S_SSD* entries represent drive slots on the same StorageBackplane_0 board and all depend on FOUND(\u0027StorageBackplane_0\u0027) via BPNPort0. Each entry is only ~14 lines and differs only by slot index/LocationCode, so keeping them together in one file makes it easier to view and maintain the backplane as a single unit compared to splitting into 9 tiny files. Would it be acceptable to keep them in baliisland_storage_backplane.json.",
+      "parentUuid": "bd4391ed_9222b49a",
+      "revId": "2dbac8df92c45eec598d29254e46973901ee8c6b",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
