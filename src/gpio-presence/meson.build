@@ -2,6 +2,7 @@ gpio_presence_lib = static_library(
     'gpio_presence_lib',
     'device_presence.cpp',
     'device_presence.hpp',
+    'gpio_line.hpp',
     'gpio_presence_manager.cpp',
     'gpio_presence_manager.hpp',
     'config_provider.cpp',
@@ -17,6 +18,7 @@ gpio_presence_lib = static_library(
 
 executable(
     'gpio-presence-sensor',
+    'gpio_line.cpp',
     'main.cpp',
     dependencies: [
         boost,
