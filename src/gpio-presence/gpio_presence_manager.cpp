@@ -246,6 +246,12 @@ auto GPIOPresenceManager::removeConfig(const std::string& objPath) -> void
 
         gpioLines.erase(trackedGPIO);
         fdios.erase(fdios.find(trackedGPIO));
+
+        // The level was read while the line was watched. A configuration
+        // added later would be announced from it before the line is read
+        // again, and would stay announced when the line cannot be set up by
+        // then.
+        gpioState.erase(trackedGPIO);
     }
 }
 
