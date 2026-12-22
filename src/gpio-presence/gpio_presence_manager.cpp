@@ -95,9 +95,10 @@ auto GPIOPresenceManager::addConfig(const sdbusplus::object_path& obj,
             continue;
         }
 
+        gpiod::line line;
         try
         {
-            gpioLines[gpioName] = gpiod::find_line(gpioName);
+            line = gpiod::find_line(gpioName);
         }
         catch (std::exception& e)
         {
@@ -112,9 +113,9 @@ auto GPIOPresenceManager::addConfig(const sdbusplus::object_path& obj,
         int lineFd = -1;
         try
         {
-            gpioLines[gpioName].request(lineConfig);
+            line.request(lineConfig);
 
-            lineFd = gpioLines[gpioName].event_get_fd();
+            lineFd = line.event_get_fd();
         }
         catch (std::exception& e)
         {
@@ -126,6 +127,10 @@ auto GPIOPresenceManager::addConfig(const sdbusplus::object_path& obj,
             error("could not get event fd for gpio '{NAME}'", "NAME", gpioName);
             return;
         }
+
+        // A recorded line is skipped when its configuration is added again, so
+        // recording one that failed would keep it from being tried again.
+        gpioLines.emplace(gpioName, std::move(line));
 
         if (!fdios.contains(gpioName))
         {
