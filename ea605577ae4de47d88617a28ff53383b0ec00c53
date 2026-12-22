@@ -16,6 +16,24 @@
       "message": "Could we preserve schema validation for configurations supplied by platform layers? Entity Manager loads both package and sysconf configuration directories, but the build-time validate-configs target only checks this repository’s config_files; platform-layer additions or replacements aren’t covered. After this removal, malformed Exposes records in those configs can pass EMConfig::fromJson and be used during scans. Could we validate the final installed/runtime configuration set with the reference-aware validator, or otherwise retain validation for these overlays?",
       "revId": "ea605577ae4de47d88617a28ff53383b0ec00c53",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "614debee_7d12c246",
+        "filename": "src/entity_manager/configuration.cpp",
+        "patchSetId": 4
+      },
+      "lineNbr": 44,
+      "author": {
+        "id": 1002134
+      },
+      "writtenOn": "2026-12-22T08:32:49Z",
+      "side": 1,
+      "message": "I think the files that layers add were not validated before this change either, since the check removed here only ran with `runtime-validate-json` enabled and that option is off by default. That is still a gap worth closing, so thanks for pointing it out.\n\nTo close it at build time I pushed change [98736]. With `validate-json` enabled the EM recipe also runs `validate-configs` on the installed files, after the layers have added theirs. Does that cover the case you have in mind?\n\n@spinler@us.ibm.com @alexander.hansen@9elements.com I would also like to hear what you think of change [98736] before I mark it active.\n\nThanks.\n\n[98736]: https://gerrit.openbmc.org/c/openbmc/openbmc/+/98736",
+      "parentUuid": "e3e09753_6d0aae32",
+      "revId": "ea605577ae4de47d88617a28ff53383b0ec00c53",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
