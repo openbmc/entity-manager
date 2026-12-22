@@ -227,3 +227,29 @@ TEST(GpioPresence, ReAddConfigRestoresPresenceDbus)
     ctx.spawn(testReAddConfigRestoresPresenceDbus(ctx));
     ctx.run();
 }
+
+// The tests run where no line is named TEST_GPIO, so this configuration is
+// added without its line being set up. Removing it must not release a line
+// that was not requested, which throws.
+TEST(GpioPresence, RemoveConfigOfMissingLine)
+{
+    sdbusplus::async::context ctx;
+
+    gpio_presence::GPIOPresenceManager sensor(ctx);
+
+    std::string name = "cable0";
+
+    std::vector<std::string> gpioNames = {"TEST_GPIO"};
+    std::vector<uint64_t> gpioValues = {0};
+
+    std::vector<std::string> parentInvCompatible = {};
+
+    sensor.addConfig(name, std::make_unique<gpio_presence::DevicePresence>(
+                               ctx, gpioNames, gpioValues, name,
+                               sensor.gpioState, parentInvCompatible));
+
+    EXPECT_NO_THROW(sensor.removeConfig(name));
+
+    ctx.spawn(requestStop(ctx));
+    ctx.run();
+}
