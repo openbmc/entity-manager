@@ -6,9 +6,8 @@
 
 #include "config_provider.hpp"
 #include "device_presence.hpp"
+#include "gpio_line.hpp"
 #include "sdbusplus/async/fdio.hpp"
-
-#include <gpiod.hpp>
 
 #include <string>
 #include <unordered_map>
@@ -85,8 +84,8 @@ class GPIOPresenceManager
     // maps gpio names to fdios
     std::unordered_map<std::string, std::unique_ptr<sdbusplus::async::fdio>>
         fdios;
-    // maps gpio names to libgpiod lines
-    std::unordered_map<std::string, ::gpiod::line> gpioLines;
+    // maps gpio names to gpio lines
+    std::unordered_map<std::string, GpioLine> gpioLines;
 
     sdbusplus::async::context& ctx;
     sdbusplus::server::manager_t manager;
