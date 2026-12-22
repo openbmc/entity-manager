@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "69ef6698_49ed3a5c",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 29,
+      "author": {
+        "id": 1002134
+      },
+      "writtenOn": "2026-12-22T07:54:33Z",
+      "side": 1,
+      "message": "Does T2 support E1.S hot plug? If so, could you swap a drive and check that the temperature sensor comes back and `SerialNumber` is updated?",
+      "revId": "cfd455bd41d99a11280065df785bce725c64d72c",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b1d432cf_aae49be3",
+        "filename": "configurations/meta/yv5/yosemite5_mb_ssd.json",
+        "patchSetId": 2
+      },
+      "lineNbr": 339,
+      "author": {
+        "id": 1002134
+      },
+      "writtenOn": "2026-12-22T07:54:33Z",
+      "side": 1,
+      "message": "The E1.S temperature sensor and `MB_PMON_E1S1` now load only after the drive FRU is found. Do all the drives used on T2 have a FRU?",
+      "revId": "cfd455bd41d99a11280065df785bce725c64d72c",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
