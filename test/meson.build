@@ -66,6 +66,7 @@ test(
     executable(
         'test_gpio_presence',
         'gpio-presence/test_gpio_presence.cpp',
+        '../src/gpio-presence/gpio_line.cpp',
         cpp_args: test_boost_args,
         include_directories: test_include_dir,
         dependencies: [boost, gtest, gmock, phosphor_logging_dep, libgpio_dep],

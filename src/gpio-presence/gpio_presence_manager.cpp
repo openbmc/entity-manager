@@ -16,7 +16,6 @@
 #include <xyz/openbmc_project/Configuration/GPIODeviceDetect/common.hpp>
 #include <xyz/openbmc_project/Inventory/Decorator/Compatible/client.hpp>
 
-#include <chrono>
 #include <functional>
 #include <memory>
 #include <ranges>
@@ -95,10 +94,10 @@ auto GPIOPresenceManager::addConfig(const sdbusplus::object_path& obj,
             continue;
         }
 
-        gpiod::line line;
+        GpioLine line;
         try
         {
-            line = gpiod::find_line(gpioName);
+            line = GpioLine::find(gpioName);
         }
         catch (std::exception& e)
         {
@@ -106,16 +105,12 @@ auto GPIOPresenceManager::addConfig(const sdbusplus::object_path& obj,
             return;
         }
 
-        gpiod::line_request lineConfig;
-        lineConfig.consumer = "gpio-presence";
-        lineConfig.request_type = gpiod::line_request::EVENT_BOTH_EDGES;
-
         int lineFd = -1;
         try
         {
-            line.request(lineConfig);
+            line.requestEvents();
 
-            lineFd = line.event_get_fd();
+            lineFd = line.eventFd();
         }
         catch (std::exception& e)
         {
@@ -284,7 +279,7 @@ auto GPIOPresenceManager::readGPIOAsyncEvent(std::string gpioLine)
 
     try
     {
-        const int lineValue = gpioLines[gpioLine].get_value();
+        const int lineValue = gpioLines[gpioLine].getValue();
 
         updatePresence(gpioLine, lineValue == gpiod::line_event::RISING_EDGE);
     }
@@ -301,18 +296,18 @@ auto GPIOPresenceManager::readGPIOAsyncEvent(std::string gpioLine)
 
         debug("Received gpio event for {LINENAME}", "LINENAME", gpioLine);
 
-        // event_read() does not clear the EPOLLIN flag immediately; it is
-        // cleared during the subsequent epoll check. Therefore, call event_wait
-        // with a zero timeout to ensure that event_read() is only invoked when
-        // an event is available, preventing it from blocking.
-        if (!gpioLines[gpioLine].event_wait(std::chrono::milliseconds(0)))
+        // readEvent() does not clear the EPOLLIN flag immediately; it is
+        // cleared during the subsequent epoll check. Therefore, check
+        // eventPending() to ensure that readEvent() is only invoked when an
+        // event is available, preventing it from blocking.
+        if (!gpioLines[gpioLine].eventPending())
         {
             continue;
         }
 
-        gpioLines[gpioLine].event_read();
+        gpioLines[gpioLine].readEvent();
 
-        auto lineValue = gpioLines[gpioLine].get_value();
+        auto lineValue = gpioLines[gpioLine].getValue();
 
         if (lineValue < 0)
         {
