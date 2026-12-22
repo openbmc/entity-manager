@@ -75,6 +75,17 @@ test(
 )
 
 test(
+    'test_gpio_presence_lines',
+    executable(
+        'test_gpio_presence_lines',
+        'gpio-presence/test_gpio_presence_lines.cpp',
+        include_directories: test_include_dir,
+        dependencies: [gtest, phosphor_dbus_interfaces_dep, sdbusplus],
+        link_with: gpio_presence_lib,
+    ),
+)
+
+test(
     'test_utils',
     executable(
         'test_utils',
