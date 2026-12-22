@@ -39,6 +39,10 @@ class GPIOPresenceManager
     auto addConfig(const sdbusplus::object_path& obj,
                    std::unique_ptr<DevicePresence> config) -> void;
 
+    // delete our configuration for the object at 'objPath'
+    // @param[in] objPath         path of the object we want to forget
+    auto removeConfig(const std::string& objPath) -> void;
+
     // update presence information based on new gpio state
     // @param[in] gpioLine       name of the gpio line
     // @param[in] state          new state of the gpio line
@@ -58,10 +62,6 @@ class GPIOPresenceManager
     // @param[in] obj object path of our configuration
     auto getParentInventoryCompatible(const sdbusplus::object_path& obj)
         -> sdbusplus::async::task<std::vector<std::string>>;
-
-    // delete our configuration for the object at 'objPath'
-    // @param[in] objPath         path of the object we want to forget
-    auto removeConfig(const std::string& objPath) -> void;
 
     // fetch configuration from dbus via object mapper
     // and register dbus matches for configuration
