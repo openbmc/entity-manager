@@ -438,3 +438,28 @@ nlohmann::json::object_t EMConfig::toJsonObject() const
 
     return res;
 }
+
+EMConfigProbe EMConfigProbe::fromConfig(EMConfig config)
+{
+    EMConfigProbe probe;
+    probe.name = config.name;
+    probe.type = config.type;
+    probe.probeStmt = config.probeStmt;
+    probe.probeTokens = config.probeTokens;
+    probe.probeAst = config.probeAst;
+    probe.inMemoryConfig = std::make_shared<const EMConfig>(std::move(config));
+    return probe;
+}
+
+EMConfigProbe EMConfigProbe::fromParsed(EMConfig&& config,
+                                        EMConfigSource source)
+{
+    EMConfigProbe probe;
+    probe.name = std::move(config.name);
+    probe.type = std::move(config.type);
+    probe.probeStmt = std::move(config.probeStmt);
+    probe.probeTokens = std::move(config.probeTokens);
+    probe.probeAst = std::move(config.probeAst);
+    probe.source = std::move(source);
+    return probe;
+}

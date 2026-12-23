@@ -220,9 +220,10 @@ std::string scan::detail::getRecordName(const DBusInterface& probe,
     return std::to_string(std::hash<std::string>{}(probeName + device.dump()));
 }
 
-scan::PerformScan::PerformScan(
-    EntityManager& em, SystemConfiguration& missingConfigurations,
-    std::vector<EMConfig>& configurations, std::function<void()>&& callback) :
+scan::PerformScan::PerformScan(EntityManager& em,
+                               SystemConfiguration& missingConfigurations,
+                               std::vector<EMConfigProbe>& configurations,
+                               std::function<void()>&& callback) :
     _em(em), _missingConfigurations(missingConfigurations),
     _configurations(configurations), _callback(std::move(callback))
 {}
@@ -594,12 +595,11 @@ void scan::detail::updateSystemConfigurationForDevice(
     missingConfigurations.erase(recordName);
 }
 
-void scan::PerformScan::updateSystemConfiguration(const EMConfig& recordRef,
-                                                  const std::string& probeName,
-                                                  FoundDevices& foundDevices)
+void scan::PerformScan::updateSystemConfiguration(
+    const EMConfigProbe& recordRef, const std::string& probeName,
+    FoundDevices& foundDevices)
 {
-    _passed = true;
-    passedProbes.push_back(probeName);
+    const size_t initialFoundCount = foundDevices.size();
 
     std::set<nlohmann::json> usedNames;
     std::list<size_t> indexes(foundDevices.size());
@@ -608,13 +608,36 @@ void scan::PerformScan::updateSystemConfiguration(const EMConfig& recordRef,
     detail::restorePersistedConfigurations(
         foundDevices, probeName, _em.systemConfiguration, _em.lastConfig,
         _missingConfigurations, passedProbes, usedNames, indexes);
+    const bool restoredAny = foundDevices.size() < initialFoundCount;
+
+    if (foundDevices.empty())
+    {
+        _passed = true;
+        passedProbes.push_back(probeName);
+        return;
+    }
+
+    std::shared_ptr<const EMConfig> hydrated =
+        _em.configuration.hydrate(recordRef);
+    if (!hydrated)
+    {
+        if (restoredAny)
+        {
+            _passed = true;
+            passedProbes.push_back(probeName);
+        }
+        return;
+    }
+
+    _passed = true;
+    passedProbes.push_back(probeName);
 
     std::optional<std::string> replaceStr;
 
     for (const DBusDeviceDescriptor& device : foundDevices)
     {
         detail::updateSystemConfigurationForDevice(
-            recordRef, probeName, device, dbusProbeObjects,
+            *hydrated, probeName, device, dbusProbeObjects,
             _em.systemConfiguration, _em.topology, _missingConfigurations,
             passedProbes, usedNames, indexes, replaceStr);
     }
@@ -652,7 +675,7 @@ void scan::PerformScan::processConfigurations(
             continue;
         }
 
-        EMConfig& recordRef = *it;
+        EMConfigProbe& recordRef = *it;
         // store reference to this to children to makes sure we don't get
         // destroyed too early
         auto thisRef = shared_from_this();

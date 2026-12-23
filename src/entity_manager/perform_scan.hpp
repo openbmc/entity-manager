@@ -37,10 +37,10 @@ using FoundDevices = std::vector<DBusDeviceDescriptor>;
 struct PerformScan final : std::enable_shared_from_this<PerformScan>
 {
     PerformScan(EntityManager& em, SystemConfiguration& missingConfigurations,
-                std::vector<EMConfig>& configurations,
+                std::vector<EMConfigProbe>& configurations,
                 std::function<void()>&& callback);
 
-    void updateSystemConfiguration(const EMConfig& recordRef,
+    void updateSystemConfiguration(const EMConfigProbe& recordRef,
                                    const std::string& probeName,
                                    FoundDevices& foundDevices);
     void run();
@@ -58,7 +58,7 @@ struct PerformScan final : std::enable_shared_from_this<PerformScan>
         std::vector<std::shared_ptr<probe::PerformProbe>>& dbusProbePointers);
 
     SystemConfiguration& _missingConfigurations;
-    std::vector<EMConfig> _configurations;
+    std::vector<EMConfigProbe> _configurations;
     std::function<void()> _callback;
     bool _passed = false;
 };
