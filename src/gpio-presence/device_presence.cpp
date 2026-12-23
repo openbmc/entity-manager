@@ -54,6 +54,13 @@ auto DevicePresence::getObjPath() const -> sdbusplus::object_path
            deviceName;
 }
 
+auto DevicePresence::sameConfig(const DevicePresence& other) const -> bool
+{
+    return deviceName == other.deviceName &&
+           gpioPolarity == other.gpioPolarity &&
+           parentInventoryCompatible == other.parentInventoryCompatible;
+}
+
 auto DevicePresence::isPresent() -> bool
 {
     for (auto& [name, polarity] : gpioPolarity)

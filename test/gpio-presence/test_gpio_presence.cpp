@@ -227,3 +227,63 @@ TEST(GpioPresence, ReAddConfigRestoresPresenceDbus)
     ctx.spawn(testReAddConfigRestoresPresenceDbus(ctx));
     ctx.run();
 }
+
+// Re-adding an identical config keeps the device present.
+TEST(GpioPresence, ReAddSameConfigKeepsPresence)
+{
+    sdbusplus::async::context ctx;
+    gpio_presence::GPIOPresenceManager sensor(ctx);
+
+    std::string name = "cable0";
+    std::string gpioName = "TEST_GPIO";
+    std::vector<std::string> gpioNames = {gpioName};
+    std::vector<uint64_t> gpioValues = {0};
+    std::vector<std::string> parentInvCompatible = {};
+
+    auto c1 = std::make_unique<gpio_presence::DevicePresence>(
+        ctx, gpioNames, gpioValues, name, sensor.gpioState,
+        parentInvCompatible);
+    sensor.addConfig(name, std::move(c1));
+    sensor.updatePresence(gpioName, false);
+    EXPECT_EQ(sensor.getPresence(name), true);
+
+    auto c2 = std::make_unique<gpio_presence::DevicePresence>(
+        ctx, gpioNames, gpioValues, name, sensor.gpioState,
+        parentInvCompatible);
+    sensor.addConfig(name, std::move(c2));
+    EXPECT_EQ(sensor.getPresence(name), true);
+
+    ctx.spawn(requestStop(ctx));
+    ctx.run();
+}
+
+// Re-adding a config with a different polarity must replace the old one.
+TEST(GpioPresence, ReAddChangedConfigReplacesOld)
+{
+    sdbusplus::async::context ctx;
+    gpio_presence::GPIOPresenceManager sensor(ctx);
+
+    std::string name = "cable0";
+    std::string gpioName = "TEST_GPIO";
+    std::vector<std::string> gpioNames = {gpioName};
+    std::vector<uint64_t> activeLow = {0};
+    std::vector<uint64_t> activeHigh = {1};
+    std::vector<std::string> parentInvCompatible = {};
+
+    // Active low: gpio low => present
+    auto c1 = std::make_unique<gpio_presence::DevicePresence>(
+        ctx, gpioNames, activeLow, name, sensor.gpioState, parentInvCompatible);
+    sensor.addConfig(name, std::move(c1));
+    sensor.updatePresence(gpioName, false);
+    EXPECT_EQ(sensor.getPresence(name), true);
+
+    // Active high: gpio low => not present
+    auto c2 = std::make_unique<gpio_presence::DevicePresence>(
+        ctx, gpioNames, activeHigh, name, sensor.gpioState,
+        parentInvCompatible);
+    sensor.addConfig(name, std::move(c2));
+    EXPECT_EQ(sensor.getPresence(name), false);
+
+    ctx.spawn(requestStop(ctx));
+    ctx.run();
+}

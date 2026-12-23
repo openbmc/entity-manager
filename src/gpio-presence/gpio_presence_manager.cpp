@@ -72,7 +72,13 @@ auto GPIOPresenceManager::addConfig(const sdbusplus::object_path& obj,
     -> void
 {
     debug("adding configuration for {NAME}", "NAME", obj);
-    presenceMap.insert_or_assign(obj, std::move(config));
+
+    // Keep the existing object if unchanged, to avoid re-adding its interface.
+    auto existing = presenceMap.find(obj);
+    if (existing == presenceMap.end() || !existing->second->sameConfig(*config))
+    {
+        presenceMap.insert_or_assign(obj, std::move(config));
+    }
 
     debug("found valid configuration at object path {OBJPATH}", "OBJPATH", obj);
 

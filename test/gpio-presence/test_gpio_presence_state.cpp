@@ -196,3 +196,85 @@ TEST_F(DevicePresenceDetailedTest, GetObjPathTest)
 
     EXPECT_EQ(objPath.str, expectedPath);
 }
+
+// Test DevicePresence sameConfig method with identical configuration
+TEST_F(DevicePresenceDetailedTest, SameConfigIdentical)
+{
+    std::vector<std::string> gpioNames = {"GPIO1", "GPIO2"};
+    std::vector<uint64_t> gpioValues = {0, 1};
+    std::string deviceName = "device1";
+    std::vector<std::string> parentInvCompatible = {"com.example.Chassis"};
+
+    DevicePresence device(ctx, gpioNames, gpioValues, deviceName, gpioState,
+                          parentInvCompatible);
+    DevicePresence other(ctx, gpioNames, gpioValues, deviceName, gpioState,
+                         parentInvCompatible);
+
+    EXPECT_TRUE(device.sameConfig(other));
+}
+
+// Test DevicePresence sameConfig method with different device names
+TEST_F(DevicePresenceDetailedTest, SameConfigDifferentDeviceName)
+{
+    std::vector<std::string> gpioNames = {"GPIO1"};
+    std::vector<uint64_t> gpioValues = {0};
+    std::string deviceName = "device1";
+    std::string otherDeviceName = "device2";
+
+    DevicePresence device(ctx, gpioNames, gpioValues, deviceName, gpioState,
+                          {});
+    DevicePresence other(ctx, gpioNames, gpioValues, otherDeviceName, gpioState,
+                         {});
+
+    EXPECT_FALSE(device.sameConfig(other));
+}
+
+// Test DevicePresence sameConfig method with different GPIO names
+TEST_F(DevicePresenceDetailedTest, SameConfigDifferentGpioNames)
+{
+    std::vector<std::string> gpioNames = {"GPIO1"};
+    std::vector<std::string> otherGpioNames = {"GPIO2"};
+    std::vector<uint64_t> gpioValues = {0};
+    std::string deviceName = "device1";
+
+    DevicePresence device(ctx, gpioNames, gpioValues, deviceName, gpioState,
+                          {});
+    DevicePresence other(ctx, otherGpioNames, gpioValues, deviceName, gpioState,
+                         {});
+
+    EXPECT_FALSE(device.sameConfig(other));
+}
+
+// Test DevicePresence sameConfig method with different GPIO polarities
+TEST_F(DevicePresenceDetailedTest, SameConfigDifferentPolarity)
+{
+    std::vector<std::string> gpioNames = {"GPIO1"};
+    std::vector<uint64_t> gpioValues = {0};
+    std::vector<uint64_t> otherGpioValues = {1};
+    std::string deviceName = "device1";
+
+    DevicePresence device(ctx, gpioNames, gpioValues, deviceName, gpioState,
+                          {});
+    DevicePresence other(ctx, gpioNames, otherGpioValues, deviceName, gpioState,
+                         {});
+
+    EXPECT_FALSE(device.sameConfig(other));
+}
+
+// Test DevicePresence sameConfig method with different parent compatible
+// strings
+TEST_F(DevicePresenceDetailedTest, SameConfigDifferentParentCompatible)
+{
+    std::vector<std::string> gpioNames = {"GPIO1"};
+    std::vector<uint64_t> gpioValues = {0};
+    std::string deviceName = "device1";
+    std::vector<std::string> parentInvCompatible = {"com.example.A"};
+    std::vector<std::string> otherParentInvCompatible = {"com.example.B"};
+
+    DevicePresence device(ctx, gpioNames, gpioValues, deviceName, gpioState,
+                          parentInvCompatible);
+    DevicePresence other(ctx, gpioNames, gpioValues, deviceName, gpioState,
+                         otherParentInvCompatible);
+
+    EXPECT_FALSE(device.sameConfig(other));
+}

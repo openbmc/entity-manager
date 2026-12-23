@@ -46,6 +46,9 @@ class DevicePresence
     // computed from the state of the configured gpios
     auto isPresent() -> bool;
 
+    // @returns true if other is built from the same configuration
+    auto sameConfig(const DevicePresence& other) const -> bool;
+
     // name of the device to detect, e.g. 'cable0'
     // (taken from EM config)
     const std::string deviceName;
