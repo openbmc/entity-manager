@@ -159,7 +159,7 @@ bool probe::detail::doProbe(
 namespace probe
 {
 
-PerformProbe::PerformProbe(EMConfig& recordRef, std::string probeName,
+PerformProbe::PerformProbe(EMConfigProbe& recordRef, std::string probeName,
                            std::shared_ptr<scan::PerformScan>& scanPtr) :
     recordRef(recordRef), probeName(std::move(probeName)), scan(scanPtr)
 {}

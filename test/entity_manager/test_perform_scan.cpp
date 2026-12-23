@@ -4,6 +4,8 @@
 #include "exposes_records.hpp"
 #include "utils.hpp"
 
+#include <unistd.h>
+
 #include <boost/asio/io_context.hpp>
 #include <nlohmann/json.hpp>
 #include <sdbusplus/asio/connection.hpp>
@@ -12,6 +14,8 @@
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
+#include <filesystem>
+#include <fstream>
 #include <functional>
 #include <limits>
 #include <list>
@@ -25,6 +29,10 @@
 #include <vector>
 
 #include <gtest/gtest.h>
+
+#ifndef SCHEMA_DIR
+#define SCHEMA_DIR "."
+#endif
 
 using json = nlohmann::json;
 
@@ -246,7 +254,8 @@ TEST(PerformScan, ProcessesConfigurationWithTrueProbe)
     }
     const EMConfig& valid = optValid.value();
 
-    std::vector<EMConfig> configurations = {valid};
+    std::vector<EMConfigProbe> configurations = {
+        EMConfigProbe::fromConfig(valid)};
 
     size_t completions = 0;
     auto scan = std::make_shared<scan::PerformScan>(
@@ -270,6 +279,325 @@ TEST(PerformScan, ProcessesConfigurationWithTrueProbe)
     // Complete the initial power-state query while its callback target is
     // alive. sd-bus reports an infinite timeout once no method calls are
     // pending.
+    ASSERT_NO_FATAL_FAILURE(drainPendingBusCalls(*bus));
+}
+
+TEST(PerformScan, HydratesMatchedConfigCachesAcrossRescanAndSkipsMissingFile)
+{
+    struct TempDir
+    {
+        std::filesystem::path path;
+        explicit TempDir(const std::filesystem::path& p) : path(p)
+        {
+            std::filesystem::create_directories(path);
+        }
+        ~TempDir()
+        {
+            std::filesystem::remove_all(path);
+        }
+    };
+
+    const TempDir tmpDir(std::filesystem::temp_directory_path() /
+                         ("em_perform_scan_test_" + std::to_string(getpid())));
+    const std::filesystem::path configDir = tmpDir.path / "configs";
+    std::filesystem::create_directories(configDir);
+
+    const json validInput = {
+        {"Name", "Hydrated Board"},
+        {"Type", "Board"},
+        {"Probe", "TRUE"},
+        {"Exposes", json::array({{{"Address", "0x48"},
+                                  {"Bus", 1},
+                                  {"Name", "Sensor"},
+                                  {"Type", "TMP75"}}})}};
+    json expectedValid = validInput;
+    // PerformScan converts hex-string Address values to integers.
+    expectedValid["Exposes"][0]["Address"] = 72;
+    const json missingInput = {{"Name", "Missing Board"},
+                               {"Type", "Board"},
+                               {"Probe", "TRUE"},
+                               {"Exposes", json::array()}};
+
+    {
+        std::ofstream validFile{configDir / "valid.json"};
+        validFile << validInput.dump();
+        std::ofstream missingFile{configDir / "missing.json"};
+        missingFile << missingInput.dump();
+    }
+
+    boost::asio::io_context busIo;
+    auto bus = std::make_shared<sdbusplus::asio::connection>(
+        busIo, sdbusplus::bus::new_default_user());
+
+    boost::asio::io_context io;
+    EntityManager em(bus, io, {configDir}, std::filesystem::path{SCHEMA_DIR},
+                     tmpDir.path / "cache");
+    ASSERT_EQ(em.configuration.configurations.size(), 2U);
+
+    // Delete missing.json before the first scan to verify graceful failure.
+    std::filesystem::remove(configDir / "missing.json");
+
+    SystemConfiguration missing;
+    size_t completions = 0;
+    auto scan = std::make_shared<scan::PerformScan>(
+        em, missing, em.configuration.configurations,
+        std::bind_front(recordScanCompletion, std::ref(completions)));
+
+    scan->run();
+    scan.reset();
+    io.run();
+
+    EXPECT_EQ(completions, 1U);
+    ASSERT_EQ(em.systemConfiguration.size(), 1U);
+    EXPECT_TRUE(em.systemConfiguration.contains("Hydrated Board"));
+    EXPECT_EQ(em.systemConfiguration.at("Hydrated Board").toJson(),
+              expectedValid);
+    EXPECT_FALSE(em.systemConfiguration.contains("Missing Board"));
+
+    // Remove valid.json and clear systemConfiguration so the second scan must
+    // hydrate from the in-memory cache rather than persisted state or disk.
+    std::filesystem::remove(configDir / "valid.json");
+    em.systemConfiguration.clear();
+    io.restart();
+
+    size_t secondCompletions = 0;
+    auto rescan = std::make_shared<scan::PerformScan>(
+        em, missing, em.configuration.configurations,
+        std::bind_front(recordScanCompletion, std::ref(secondCompletions)));
+
+    rescan->run();
+    rescan.reset();
+    io.run();
+
+    EXPECT_EQ(secondCompletions, 1U);
+    ASSERT_EQ(em.systemConfiguration.size(), 1U);
+    EXPECT_TRUE(em.systemConfiguration.contains("Hydrated Board"));
+    EXPECT_EQ(em.systemConfiguration.at("Hydrated Board").toJson(),
+              expectedValid);
+    EXPECT_FALSE(em.systemConfiguration.contains("Missing Board"));
+
+    ASSERT_NO_FATAL_FAILURE(drainPendingBusCalls(*bus));
+}
+
+TEST(PerformScan, AllRestoredSkipsHydrationAndSatisfiesFoundProbe)
+{
+    struct TempDir
+    {
+        std::filesystem::path path;
+        explicit TempDir(const std::filesystem::path& p) : path(p)
+        {
+            std::filesystem::create_directories(path);
+        }
+        ~TempDir()
+        {
+            std::filesystem::remove_all(path);
+        }
+    };
+
+    const TempDir tmpDir(
+        std::filesystem::temp_directory_path() /
+        ("em_perform_scan_restored_" + std::to_string(getpid())));
+    const std::filesystem::path configDir = tmpDir.path / "configs";
+    std::filesystem::create_directories(configDir);
+
+    const json restoredInput = {
+        {"Name", "Restored Board"},
+        {"Type", "Board"},
+        {"Probe", "TRUE"},
+        {"Exposes", json::array({{{"Address", "0x48"},
+                                  {"Bus", 1},
+                                  {"Name", "Sensor"},
+                                  {"Type", "TMP75"}}})}};
+    const json dependentInput = {{"Name", "Dependent Board"},
+                                 {"Type", "Board"},
+                                 {"Probe", "FOUND('Restored Board')"},
+                                 {"Exposes", json::array()}};
+
+    {
+        std::ofstream restoredFile{configDir / "restored.json"};
+        restoredFile << restoredInput.dump();
+    }
+
+    boost::asio::io_context busIo;
+    auto bus = std::make_shared<sdbusplus::asio::connection>(
+        busIo, sdbusplus::bus::new_default_user());
+
+    boost::asio::io_context io;
+    EntityManager em(bus, io, {configDir}, std::filesystem::path{SCHEMA_DIR},
+                     tmpDir.path / "cache");
+    ASSERT_EQ(em.configuration.configurations.size(), 1U);
+
+    // Keep the dependent probe in memory so the hydration attempt counter
+    // measures only the restored disk-backed entry.
+    auto dependentCfg = EMConfig::fromJson(dependentInput);
+    ASSERT_TRUE(dependentCfg.has_value());
+    em.configuration.configurations.emplace_back(
+        EMConfigProbe::fromConfig(dependentCfg.value()));
+
+    auto restoredCfg = EMConfig::fromJson(restoredInput);
+    ASSERT_TRUE(restoredCfg.has_value());
+    em.lastConfig.insert_or_assign("Restored Board", restoredCfg.value());
+
+    // Deleting the backing file proves full restoration skips hydration while
+    // still registering the restored name for downstream FOUND() probes.
+    std::filesystem::remove(configDir / "restored.json");
+
+    SystemConfiguration missing;
+    size_t completions = 0;
+    auto scan = std::make_shared<scan::PerformScan>(
+        em, missing, em.configuration.configurations,
+        std::bind_front(recordScanCompletion, std::ref(completions)));
+
+    scan->run();
+    scan.reset();
+    io.run();
+
+    EXPECT_EQ(completions, 1U);
+    EXPECT_EQ(em.configuration.getDiskHydrationAttempts(), 0U);
+    ASSERT_EQ(em.systemConfiguration.size(), 2U);
+    ASSERT_TRUE(em.systemConfiguration.contains("Restored Board"));
+    EXPECT_EQ(em.systemConfiguration.at("Restored Board").toJson(),
+              restoredInput);
+    ASSERT_TRUE(em.systemConfiguration.contains("Dependent Board"));
+    EXPECT_EQ(em.systemConfiguration.at("Dependent Board").toJson(),
+              dependentInput);
+
+    ASSERT_NO_FATAL_FAILURE(drainPendingBusCalls(*bus));
+}
+
+TEST(PerformScan, PartialRestoreWithHydrationFailureAndRetry)
+{
+    struct TempDir
+    {
+        std::filesystem::path path;
+        explicit TempDir(const std::filesystem::path& p) : path(p)
+        {
+            std::filesystem::create_directories(path);
+        }
+        ~TempDir()
+        {
+            std::filesystem::remove_all(path);
+        }
+    };
+
+    const TempDir tmpDir(
+        std::filesystem::temp_directory_path() /
+        ("em_perform_scan_partial_" + std::to_string(getpid())));
+    const std::filesystem::path configDir = tmpDir.path / "configs";
+    std::filesystem::create_directories(configDir);
+
+    const std::string probeName = "Slot Board $index";
+    const json slotInput = {
+        {"Name", probeName},
+        {"Type", "Board"},
+        {"Probe", "xyz.openbmc_project.FruDevice({'PRODUCT': 'Slot'})"},
+        {"Exposes", json::array({{{"Address", "0x48"},
+                                  {"Bus", 1},
+                                  {"Name", "Sensor"},
+                                  {"Type", "TMP75"}}})}};
+    const json seenTemplate = {{"Name", "Seen Template"},
+                               {"Type", "Board"},
+                               {"Probe", "FOUND('Slot Board $index')"},
+                               {"Exposes", json::array()}};
+    const json seenSlot1 = {{"Name", "Seen Slot 1"},
+                            {"Type", "Board"},
+                            {"Probe", "FOUND('Slot Board 1')"},
+                            {"Exposes", json::array()}};
+    const json seenSlot2 = {{"Name", "Seen Slot 2"},
+                            {"Type", "Board"},
+                            {"Probe", "FOUND('Slot Board 2')"},
+                            {"Exposes", json::array()}};
+
+    {
+        std::ofstream f{configDir / "slot.json"};
+        f << slotInput.dump();
+        std::ofstream f1{configDir / "seen_template.json"};
+        f1 << seenTemplate.dump();
+        std::ofstream f2{configDir / "seen_slot1.json"};
+        f2 << seenSlot1.dump();
+        std::ofstream f3{configDir / "seen_slot2.json"};
+        f3 << seenSlot2.dump();
+    }
+
+    boost::asio::io_context busIo;
+    auto bus = std::make_shared<sdbusplus::asio::connection>(
+        busIo, sdbusplus::bus::new_default_user());
+
+    boost::asio::io_context io;
+    EntityManager em(bus, io, {configDir}, std::filesystem::path{SCHEMA_DIR},
+                     tmpDir.path / "cache");
+    ASSERT_EQ(em.configuration.configurations.size(), 4U);
+
+    const DBusInterface dev1Props = {{"PRODUCT", std::string("Slot")},
+                                     {"ADDRESS", uint64_t{1}}};
+    const DBusInterface dev2Props = {{"PRODUCT", std::string("Slot")},
+                                     {"ADDRESS", uint64_t{2}}};
+    const std::string dev1Id =
+        scan::detail::getRecordName(dev1Props, probeName);
+    const std::string dev2Id =
+        scan::detail::getRecordName(dev2Props, probeName);
+
+    auto slot1Restored = EMConfig::fromJson(slotInput);
+    ASSERT_TRUE(slot1Restored.has_value());
+    slot1Restored.value().name = "Slot Board 1";
+    em.lastConfig.insert_or_assign(dev1Id, slot1Restored.value());
+
+    // Pre-populate dbusProbeObjects so PerformScan skips mapper IPC.
+    MapperGetSubTreeResponse fakeObjects = {
+        {"/xyz/openbmc_project/FruDevice/1",
+         {{"xyz.openbmc_project.FruDevice", dev1Props}}},
+        {"/xyz/openbmc_project/FruDevice/2",
+         {{"xyz.openbmc_project.FruDevice", dev2Props}}}};
+
+    // Delete slot.json before the first scan so device 1 restores while
+    // device 2 fails hydration.
+    std::filesystem::remove(configDir / "slot.json");
+
+    SystemConfiguration missing;
+    size_t completions = 0;
+    auto scan = std::make_shared<scan::PerformScan>(
+        em, missing, em.configuration.configurations,
+        std::bind_front(recordScanCompletion, std::ref(completions)));
+    scan->dbusProbeObjects = fakeObjects;
+
+    scan->run();
+    scan.reset();
+    io.run();
+
+    EXPECT_EQ(completions, 1U);
+    EXPECT_TRUE(em.systemConfiguration.contains(dev1Id));
+    EXPECT_EQ(em.systemConfiguration.at(dev1Id).name, "Slot Board 1");
+    EXPECT_TRUE(em.systemConfiguration.contains("Seen Template"));
+    EXPECT_TRUE(em.systemConfiguration.contains("Seen Slot 1"));
+    EXPECT_FALSE(em.systemConfiguration.contains(dev2Id));
+    EXPECT_FALSE(em.systemConfiguration.contains("Seen Slot 2"));
+
+    // Restore slot.json and rescan; the failed hydration was not cached, so
+    // device 2 now hydrates and exposes its resolved name to FOUND().
+    {
+        std::ofstream f{configDir / "slot.json"};
+        f << slotInput.dump();
+    }
+    io.restart();
+
+    size_t secondCompletions = 0;
+    auto rescan = std::make_shared<scan::PerformScan>(
+        em, missing, em.configuration.configurations,
+        std::bind_front(recordScanCompletion, std::ref(secondCompletions)));
+    rescan->dbusProbeObjects = fakeObjects;
+
+    rescan->run();
+    rescan.reset();
+    io.run();
+
+    EXPECT_EQ(secondCompletions, 1U);
+    EXPECT_TRUE(em.systemConfiguration.contains(dev1Id));
+    EXPECT_TRUE(em.systemConfiguration.contains(dev2Id));
+    EXPECT_EQ(em.systemConfiguration.at(dev2Id).name, "Slot Board 2");
+    EXPECT_TRUE(em.systemConfiguration.contains("Seen Template"));
+    EXPECT_TRUE(em.systemConfiguration.contains("Seen Slot 1"));
+    EXPECT_TRUE(em.systemConfiguration.contains("Seen Slot 2"));
+
     ASSERT_NO_FATAL_FAILURE(drainPendingBusCalls(*bus));
 }
 

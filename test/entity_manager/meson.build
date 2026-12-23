@@ -38,7 +38,9 @@ test(
 test_perform_scan = executable(
     'test_perform_scan',
     'test_perform_scan.cpp',
-    cpp_args: test_boost_args,
+    cpp_args: test_boost_args + [
+        '-DSCHEMA_DIR="' + meson.project_source_root() / 'schemas' + '"',
+    ],
     dependencies: [
         boost,
         gtest,
