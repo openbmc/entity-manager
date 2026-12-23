@@ -45,16 +45,16 @@ class GPIOPresenceManager
     // @param[in] state          new state of the gpio line
     auto updatePresence(const std::string& gpioLine, bool state) -> void;
 
-    // maps gpio names to cached gpio state
-    // true <=> High
-    std::unordered_map<std::string, bool> gpioState;
-
-  private:
     // fetch our configuration from dbus
     // @param[in] obj object path of the configuration
     auto addConfigFromDbusAsync(sdbusplus::object_path obj)
         -> sdbusplus::async::task<void>;
 
+    // maps gpio names to cached gpio state
+    // true <=> High
+    std::unordered_map<std::string, bool> gpioState;
+
+  private:
     // fetch the parent inventory items 'Compatible' Decorator
     // @param[in] obj object path of our configuration
     auto getParentInventoryCompatible(const sdbusplus::object_path& obj)

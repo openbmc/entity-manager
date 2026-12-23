@@ -227,3 +227,28 @@ TEST(GpioPresence, ReAddConfigRestoresPresenceDbus)
     ctx.spawn(testReAddConfigRestoresPresenceDbus(ctx));
     ctx.run();
 }
+
+auto testUnreadableConfigIsSkipped(sdbusplus::async::context& ctx)
+    -> sdbusplus::async::task<>
+{
+    gpio_presence::GPIOPresenceManager sensor(ctx);
+
+    // Nothing on the test bus owns the Entity Manager name.
+    const sdbusplus::object_path obj("/xyz/openbmc_project/inventory/system/"
+                                     "board/Yosemite_4_Spider_Board/NIC0");
+
+    co_await sensor.addConfigFromDbusAsync(obj);
+    EXPECT_FALSE(sensor.getPresence(obj));
+
+    ctx.request_stop();
+    co_return;
+}
+
+// A configuration that cannot be read from Entity Manager is skipped. An
+// exception leaving the task would end the daemon instead.
+TEST(GpioPresence, UnreadableConfigIsSkipped)
+{
+    sdbusplus::async::context ctx;
+    ctx.spawn(testUnreadableConfigIsSkipped(ctx));
+    ctx.run();
+}

@@ -150,11 +150,24 @@ auto GPIOPresenceManager::addConfigFromDbusAsync(
     const sdbusplus::object_path obj) -> sdbusplus::async::task<void>
 // NOLINTEND(performance-unnecessary-value-param)
 {
-    auto props = co_await sdbusplus::client::xyz::openbmc_project::
-                     configuration::GPIODeviceDetect<>(ctx)
-                         .service(entityManagerBusName)
-                         .path(obj.str)
-                         .properties();
+    sdbusplus::common::xyz::openbmc_project::configuration::GPIODeviceDetect::
+        properties_t props;
+
+    try
+    {
+        props = co_await sdbusplus::client::xyz::openbmc_project::
+                    configuration::GPIODeviceDetect<>(ctx)
+                        .service(entityManagerBusName)
+                        .path(obj.str)
+                        .properties();
+    }
+    catch (std::exception& e)
+    {
+        // An exception leaving a spawned task terminates the daemon.
+        error("Failed to read configuration at {PATH}: {ERROR}", "PATH", obj,
+              "ERROR", e);
+        co_return;
+    }
 
     if (props.presence_pin_names.size() != props.presence_pin_values.size())
     {
