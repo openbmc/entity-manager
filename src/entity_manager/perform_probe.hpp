@@ -14,12 +14,12 @@ namespace probe
 // this class finds the needed dbus fields and on destruction runs the probe
 struct PerformProbe final
 {
-    PerformProbe(EMConfig& recordRef, std::string probeName,
+    PerformProbe(EMConfigProbe& recordRef, std::string probeName,
                  std::shared_ptr<scan::PerformScan>& scanPtr);
     ~PerformProbe();
 
   private:
-    EMConfig& recordRef;
+    EMConfigProbe& recordRef;
     std::string probeName;
     std::shared_ptr<scan::PerformScan> scan;
 };

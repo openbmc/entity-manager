@@ -6,6 +6,10 @@
 
 #include <nlohmann/json.hpp>
 
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <filesystem>
 #include <flat_map>
 #include <memory>
 #include <optional>
@@ -64,4 +68,33 @@ class EMConfig
   private:
     // @throws exception on error, prefer 'fromJson' function
     explicit EMConfig(const nlohmann::json::object_t& config);
+};
+
+using EMConfigDigest = std::array<uint8_t, 32>;
+
+struct EMConfigSource
+{
+    std::filesystem::path path;
+    size_t arrayIndex = 0;
+    bool isArray = false;
+    uint64_t expectedSize = 0;
+    EMConfigDigest digest{};
+};
+
+class EMConfigProbe
+{
+  public:
+    explicit EMConfigProbe() = default;
+
+    static EMConfigProbe fromConfig(EMConfig config);
+    static EMConfigProbe fromParsed(EMConfig&& config, EMConfigSource source);
+
+    std::string name;
+    std::string type;
+    std::vector<std::string> probeStmt;
+    std::vector<probe::Token> probeTokens;
+    std::shared_ptr<const probe::Ast> probeAst;
+
+    std::optional<EMConfigSource> source;
+    std::shared_ptr<const EMConfig> inMemoryConfig;
 };
