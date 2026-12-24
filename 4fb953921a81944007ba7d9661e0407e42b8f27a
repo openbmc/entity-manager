@@ -94,6 +94,30 @@
       },
       "revId": "4fb953921a81944007ba7d9661e0407e42b8f27a",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fd17a6f4_7f832115",
+        "filename": "configurations/nvidia/vr_nvl72.json",
+        "patchSetId": 4
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 1002462
+      },
+      "writtenOn": "2026-12-24T01:35:32Z",
+      "side": 1,
+      "message": "Following Matt\u0027s suggestion, I\u0027d like to add a brace form to entity-manager\u0027s template expressions, e.g. \"B${address - 80}_vLeakDetect1Status0-I\" -\u003e \"B0_vLeakDetect1Status0-I\". The closing brace marks the end of the expression, so no trailing space is needed, and the existing $address - 80 form keeps working as before. Does this approach sound OK before I push a patch?",
+      "parentUuid": "518d2a28_e6a2ee7e",
+      "range": {
+        "startLine": 12,
+        "startChar": 166,
+        "endLine": 12,
+        "endChar": 190
+      },
+      "revId": "4fb953921a81944007ba7d9661e0407e42b8f27a",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
